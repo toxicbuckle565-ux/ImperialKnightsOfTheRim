@@ -128,6 +128,13 @@ namespace LIK
             return false;
         }
 
+        /// <summary>Is this damage from a player Knight that must not land on t (setting off)?</summary>
+        public static bool Spares(Thing t, DamageInfo dinfo)
+        {
+            if (LIKMod.I.friendlyFire) return false;
+            return dinfo.Instigator is VehiclePawn v && v.Faction == Faction.OfPlayer && KnightLoadout.ClassFor(v.VehicleDef) != null && Friendly(t);
+        }
+
         public static bool Friendly(Thing t)
         {
             if (t == null) return false;
@@ -139,6 +146,27 @@ namespace LIK
             }
             if (f == null) return false;                           // unowned walls, ruins, trees
             return f == Faction.OfPlayer || !f.HostileTo(Faction.OfPlayer);
+        }
+    }
+
+    /// <summary>
+    /// Steam 2026-11-27 (Rigel): friendly fire off, but stormspear rockets still hurt friendly Knights. Vehicle Framework sends blast damage on
+    /// a vehicle straight to its parts, past Thing.TakeDamage (and so past the patch above). Every hit on a vehicle ends here, so the rule is
+    /// checked here too - for all Knight weapons and vehicles. A Knight's own burning tank / ammo (instigator = itself) still hurts it.
+    /// </summary>
+    [HarmonyPatch(typeof(VehicleStatHandler), nameof(VehicleStatHandler.ApplyDamage))]
+    [HarmonyPriority(Priority.First)]
+    [HarmonyBefore("CETeam.CombatExtended")]
+    public static class Patch_KnightNoFriendlyFireVehicles
+    {
+        static readonly AccessTools.FieldRef<VehicleStatHandler, VehiclePawn> vehicleRef = AccessTools.FieldRefAccess<VehicleStatHandler, VehiclePawn>("vehicle");
+
+        static bool Prefix(VehicleStatHandler __instance, DamageInfo __0)
+        {
+            VehiclePawn v = vehicleRef(__instance);
+            if (v == null || __0.Instigator == v || !Patch_KnightNoFriendlyFire.Spares(v, __0)) return true;
+            __instance.DeregisterImpacter(__0.Instigator);
+            return false;
         }
     }
 }

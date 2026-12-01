@@ -64,7 +64,8 @@ namespace LIK
             Scribe_Values.Look(ref c3, "c3", new Color(0.85f, 0.7f, 0.15f));
         }
 
-        public static string LayerLabel(int layer) { return layer == 128 ? "shoulder pad" : layer == 192 ? "leg" : "carapace"; }
+        public static bool CraftNames;             // the sticker editor is open for an aircraft (its 'shoulder pad' layer is the wing)
+        public static string LayerLabel(int layer) { if (CraftNames) return layer == 128 ? "wing" : "hull"; return layer == 128 ? "shoulder pad" : layer == 192 ? "leg" : "carapace"; }
     }
 
     /// <summary>One surface map (one body picture, one facing).</summary>
@@ -88,9 +89,9 @@ namespace LIK
 
         public bool In(int x, int y) { return x >= 0 && y >= 0 && x < w && y < h; }
         /// <summary>The armour part of an ARMOUR pixel (64 / 128 / 192), 0 for anything else (trim included).</summary>
-        public int Layer(int x, int y) { if (!In(x, y)) return 0; int b = px[Idx(x, y)].b; return b == 64 || b == 128 || b == 192 ? b : 0; }
+        public int Layer(int x, int y) { if (!In(x, y)) return 0; Color32 c = px[Idx(x, y)]; int b = c.a == 0 ? 0 : c.b; return b == 64 || b == 128 || b == 192 ? b : 0; }
         /// <summary>The part of an armour OR trim pixel (trim is stored as part + 32 by Tools/sticker_maps.py), 0 for anything else.</summary>
-        public int Part(int x, int y) { if (!In(x, y)) return 0; int b = px[Idx(x, y)].b; return b == 0 ? 0 : b & 0xC0; }
+        public int Part(int x, int y) { if (!In(x, y)) return 0; Color32 c = px[Idx(x, y)]; int b = c.a == 0 ? 0 : c.b; return b == 0 ? 0 : b & 0xC0; }
         public float Shade(int x, int y) { return px[Idx(x, y)].a / 255f; }
 
         // piece id per pixel (<variant>_<facing>_pid.png from Tools/sticker_maps.py; one connected mesh part each), null = this map has none
@@ -104,7 +105,7 @@ namespace LIK
             p = default;
             if (!In(x, y)) return false;
             Color32 c = px[Idx(x, y)];
-            int d = (c.r << 8) | c.g;
+            int d = c.a == 0 ? 0 : (c.r << 8) | c.g;
             if (d == 0) return false;
             p = m.MultiplyPoint3x4(new Vector3(x, y, (d - 1) / 65534f));
             return true;
@@ -657,6 +658,12 @@ namespace LIK
             bool side = s.sideOnly; float scx = side ? CentreX(cls) : 0f; bool sRight = P.x >= scx;
             float tiles = s.tiles;
             Color c1 = s.c1, c2 = s.c2, c3 = s.c3;
+            // EDGES (2026-12-01, user: 'the armiger edges are showing through on the carapace'): where rounded armour turns away from the view the sticker was
+            // placed in, the picture stopped in a jagged line and left slivers of paint along the rim. Those pixels are remembered and covered too when they
+            // are within EdgePx of the covered area (the sticker's own picture, carried on over the rim), no further.
+            int EdgePx = CraftPaint.IsCraft(cls) ? 72 : 14;        // the aircraft's wing edges are thick (user 2026-12-01)
+            Color32[] rim = proj && !erase ? new Color32[w * h] : null;
+            byte[] state = rim != null ? new byte[w * h] : null;          // 1 = covered surface, 2 = turned away
             // PERF (2026-11-13): rows in parallel (pure maths on arrays, no Unity calls); per pixel the cheap tests come first
             System.Threading.Tasks.Parallel.For(ay, by + 1, y =>
             {
@@ -666,6 +673,7 @@ namespace LIK
                     if (piece != 0 && m.Piece(x, y) != piece) continue;
                     if (side && (q.x >= scx) != sRight) continue;
                     float u, v;
+                    bool away = false;
                     if (wrap)
                     {
                         // round the part: the picture is tiled (tile = size / repeat), turned by the angle, anchored at the sticker's spot
@@ -689,12 +697,19 @@ namespace LIK
                         {
                             // projector: surfaces facing the view it was placed in take it; close to its spot a piece-only sticker also covers
                             // faces turned away (a curled lip all round)
-                            if (n != Vector3.zero && Vector3.Dot(n, V) < (piece != 0 && dep <= thick ? -1.01f : 0.05f)) continue;
+                            float face = n == Vector3.zero ? 1f : Vector3.Dot(n, V);
+                            if (face < (piece != 0 && dep <= thick ? -1.01f : 0.05f))
+                            {
+                                if (rim == null) continue;
+                                away = true;
+                            }
                         }
                         else if (n != Vector3.zero && Vector3.Dot(n, N) < cull) continue;
                         if (flip) u = 1f - u;
                         if (tiles > 1.01f) { u = u * tiles; u -= Mathf.Floor(u); v = v * tiles; v -= Mathf.Floor(v); }
                     }
+                    int bi = (h - 1 - (y - y0)) * w + (x - x0);
+                    if (state != null) state[bi] = (byte)(away ? 2 : 1);
                     Color32 dp = d[Mathf.Clamp((int)(v * dh), 0, dh - 1) * dw + Mathf.Clamp((int)(u * dw), 0, dw - 1)];
                     if (dp.a < 8) continue;
                     Color col;
@@ -706,7 +721,7 @@ namespace LIK
                     }
                     float sh = m.Shade(x, y);
                     col = new Color(col.r * sh, col.g * sh, col.b * sh, 1f);
-                    int bi = (h - 1 - (y - y0)) * w + (x - x0);
+                    if (away) { rim[bi] = new Color32((byte)(col.r * 255f), (byte)(col.g * 255f), (byte)(col.b * 255f), dp.a); continue; }
                     if (erase)
                     {
                         Color32 ob = buf[bi];
@@ -717,6 +732,28 @@ namespace LIK
                     anyHit = 1;
                 }
             });
+            if (state != null && anyHit != 0)
+            {
+                // distance to the covered surface (two passes over the buffer), then the rim pixels that are close enough
+                const int Far = 9999;
+                var dist = new int[w * h];
+                for (int i = 0; i < dist.Length; i++) dist[i] = state[i] == 1 ? 0 : Far;
+                for (int yy = 0; yy < h; yy++)
+                    for (int xx = 0; xx < w; xx++)
+                    {
+                        int i = yy * w + xx;
+                        if (xx > 0) dist[i] = Mathf.Min(dist[i], dist[i - 1] + 1);
+                        if (yy > 0) dist[i] = Mathf.Min(dist[i], dist[i - w] + 1);
+                    }
+                for (int yy = h - 1; yy >= 0; yy--)
+                    for (int xx = w - 1; xx >= 0; xx--)
+                    {
+                        int i = yy * w + xx;
+                        if (xx < w - 1) dist[i] = Mathf.Min(dist[i], dist[i + 1] + 1);
+                        if (yy < h - 1) dist[i] = Mathf.Min(dist[i], dist[i + w] + 1);
+                        if (state[i] == 2 && dist[i] <= EdgePx && rim[i].a >= 8) buf[i] = rim[i];
+                    }
+            }
             return anyHit != 0;
         }
 
@@ -1094,6 +1131,7 @@ namespace LIK
         public Window_StickerEditor(KnightClassDef cls, PaintChoice p, Action onChange)
         {
             this.cls = cls; this.p = p; this.onChange = onChange;
+            KnightSticker.CraftNames = CraftPaint.IsCraft(cls);
             doCloseX = true; absorbInputAroundWindow = true; forcePause = true;
             if (p.stickers.Count > 0) selected = 0;
         }
@@ -1101,7 +1139,18 @@ namespace LIK
         public override void PostClose()
         {
             if (StickerRecorder.On) { StickerRecorder.Snapshot(cls, p.stickers, "editor closed"); StickerRecorder.Stop(); }
+            KnightSticker.CraftNames = false;
             Stickers.Release(built); onChange?.Invoke();
+        }
+
+        /// <summary>The next side that has a picture (the aircraft have no east one: it is the west one mirrored).</summary>
+        void Turn(int by)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                facingIdx = (facingIdx + by) % 4;
+                if (!CraftPaint.IsCraft(cls) || Stickers.Map(cls, "base", Stickers.Facings[facingIdx]) != null) return;
+            }
         }
 
         void Changed() { version++; fullRebuild = true; }
@@ -1119,8 +1168,8 @@ namespace LIK
             // ---- the Knight, big
             float side = Mathf.Max(400f, Mathf.Min(inRect.height - 80f, inRect.width - 600f));
             Rect view = new Rect(0f, 74f, side, side);
-            if (Btn(new Rect(0f, 38f, 130f, 30f), "< Turn")) facingIdx = (facingIdx + 1) % 4;
-            if (Btn(new Rect(140f, 38f, 130f, 30f), "Turn >")) facingIdx = (facingIdx + 3) % 4;
+            if (Btn(new Rect(0f, 38f, 130f, 30f), "< Turn")) Turn(1);
+            if (Btn(new Rect(140f, 38f, 130f, 30f), "Turn >")) Turn(3);
             Lab(new Rect(284f, 42f, side - 284f - 160f, 26f), "Facing " + facing + (armed != null ? "   -   click the armour to place: " + Stickers.DesignLabel(armed) :
                 selected >= 0 ? "   -   click the armour to move the selected sticker" : ""));
             // bug recorder (user 2026-11-17): every change -> a 4-facing picture + log in <RimWorld>/LIK_StickerRecorder

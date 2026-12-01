@@ -42,6 +42,7 @@ namespace LIK
         public float fxGlow = 0.35f;       // user 2026-11-22: weapon impact glow strength (1 = the old full glare that hid the fight)
         public bool raidDropOnBase = false; // user 2026-11-25: enemy Knights of a pod raid may drop into the Home area / onto buildings (KnightRaids.cs)
         public bool friendlyFire = false;   // user 2026-11-13: off = Knight weapons, blasts and stomps never hurt anything friendly (KnightCombat.cs)
+        public bool instantBuild = false;   // user 2026-11-30: testing buttons on the hangar, manufactorum and landing pad (InstantBuild.cs)
         public bool strainPaused = true;    // user 2026-11-13: TEMPORARY - neural strain switched off (and cleared) until it is reworked
         public int dropGapSeconds = 0;      // group orbital drop: 0 = all at once, else seconds between Knights (hangar button)
 
@@ -78,6 +79,7 @@ namespace LIK
             Scribe_Values.Look(ref weaponGlow, "weaponGlow", 0.7f);
             Scribe_Values.Look(ref weaponLight, "weaponLight", true);
             Scribe_Values.Look(ref strainPaused, "strainPaused", true);
+            Scribe_Values.Look(ref instantBuild, "instantBuild", false);
         }
     }
 
@@ -157,9 +159,9 @@ namespace LIK
 
             // ================= right column: forge, combat, visuals
             l.NewColumn();
-            Header(l, "Forge costs");
+            Header(l, "Costs");
             CostConfig.Tier tier = CostConfig.Current;
-            if (l.ButtonTextLabeled("Cost level (parts, weapons, modules)", tier.label))
+            if (l.ButtonTextLabeled("Cost level (forging, buildings, Thunderhawk)", tier.label))
             {
                 var menu = new List<FloatMenuOption>();
                 for (int i = 0; i < CostConfig.Tiers.Length; i++)
@@ -197,6 +199,9 @@ namespace LIK
             l.CheckboxLabeled("Top guns turn to aim", ref s.aimPictures, "Questoris and Dominus top weapons show the picture for where they aim (off = where the Knight faces).");
             l.CheckboxLabeled("Smooth aim between steps", ref s.aimTurnBetween, "Guns with 3D aim pictures also tilt the picture between steps (off = clean steps only).");
 
+            Header(l, "Testing");
+            l.CheckboxLabeled("Instant build buttons", ref s.instantBuild, "Adds free, instant buttons to the Knight hangar (assembly, refit, service), the manufactorum (forge) and the landing pad (assembly, rearm). Works without Dev mode. Meant for testing.");
+
             if (Prefs.DevMode)      // art alignment helper: modding tool, only shown in Dev mode (2026-11-23)
             {
                 Header(l, "Dev: weapon alignment");
@@ -208,7 +213,7 @@ namespace LIK
                 }
             }
             l.Gap(12f);
-            if (l.ButtonText("Reset all to defaults")) { s.costTier = CostConfig.DefaultTier; s.costExtra = 1f; CostConfig.Apply(); s.aimPictures = true; s.aimTurnBetween = false; s.strainMult = 1f; s.wrathMult = 1f; s.ageMult = 1f; s.traitMult = 1f; s.sizeMult = 1f; s.combatMult = 1f; s.requireSkill = true; s.skillEffect = 1f; s.trainingMult = 1f; s.alignHelper = false; s.alignTint = false; s.alignCross = false; s.stomp = true; s.friendlyFire = false; s.raidDropOnBase = false; s.dropWar = true; s.dropWarWaves = 1f; s.dropWarStrength = 1f; s.fxGlow = 0.35f; s.smokeAmount = 0.5f; s.craterDays = 5f; s.statusPanel = true; s.weaponGlow = 0.7f; s.weaponLight = true; }
+            if (l.ButtonText("Reset all to defaults")) { s.costTier = CostConfig.DefaultTier; s.costExtra = 1f; CostConfig.Apply(); s.aimPictures = true; s.aimTurnBetween = false; s.strainMult = 1f; s.wrathMult = 1f; s.ageMult = 1f; s.traitMult = 1f; s.sizeMult = 1f; s.combatMult = 1f; s.requireSkill = true; s.skillEffect = 1f; s.trainingMult = 1f; s.alignHelper = false; s.alignTint = false; s.alignCross = false; s.stomp = true; s.friendlyFire = false; s.raidDropOnBase = false; s.dropWar = true; s.dropWarWaves = 1f; s.dropWarStrength = 1f; s.fxGlow = 0.35f; s.smokeAmount = 0.5f; s.craterDays = 5f; s.statusPanel = true; s.weaponGlow = 0.7f; s.weaponLight = true; s.instantBuild = false; }
             float rightH = l.CurHeight;
             l.End();
             Widgets.EndScrollView();

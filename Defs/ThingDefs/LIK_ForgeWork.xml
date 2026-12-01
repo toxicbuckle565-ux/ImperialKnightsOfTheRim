@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<!-- Forging happens inside the manufactorum (user 2026-11-30, Source/ForgeWork.cs). Priority just above LIK_DoBillsManufactorum (45). -->
+	<JobDef>
+		<defName>LIK_ForgeWork</defName>
+		<driverClass>LIK.JobDriver_ForgeWork</driverClass>
+		<reportString>forging at TargetA.</reportString>
+		<suspendable>false</suspendable>
+	</JobDef>
+
+	<WorkGiverDef>
+		<defName>LIK_ForgeWork</defName>
+		<label>work the forge of the Mechanicum manufactorum</label>
+		<giverClass>LIK.WorkGiver_ForgeWork</giverClass>
+		<workType>Construction</workType>
+		<verb>forge</verb>
+		<gerund>forging at</gerund>
+		<priorityInType>46</priorityInType>
+		<requiredCapacities>
+			<li>Manipulation</li>
+		</requiredCapacities>
+		<canBeDoneByMechs>false</canBeDoneByMechs>
+		<prioritizeSustains>true</prioritizeSustains>
+	</WorkGiverDef>
+</Defs>

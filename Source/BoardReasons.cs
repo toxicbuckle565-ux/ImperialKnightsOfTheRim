@@ -30,6 +30,7 @@ namespace LIK
             if (!p.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)) return n + " can't use their hands (no manipulation)";
             if (p.Faction != h.vehicle.Faction) return n + " is not of this Knight's faction";
             HandlingType ht = h.role.HandlingTypes;
+            if ((ht & HandlingType.Movement) != 0 && PilotingUtil.Incapable(p)) return n + " is incapable of violence and cannot pilot a Knight";
             if ((ht & HandlingType.Turret) != 0 && p.WorkTagIsDisabled(WorkTags.Violent)) return n + " is incapable of violence (this seat fires the weapons)";
             if ((ht & HandlingType.Movement) != 0 && LIKMod.I.requireSkill)
             {

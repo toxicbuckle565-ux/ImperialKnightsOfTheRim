@@ -168,6 +168,7 @@ namespace LIK
     }
 
     /// <summary>The shield direction button on the player's Knights: Auto or one of the Knight's four sides.</summary>
+    [StaticConstructorOnStartup]
     [HarmonyPatch(typeof(VehiclePawn), nameof(VehiclePawn.GetGizmos))]
     public static class Patch_IonShieldTorsoGizmo
     {

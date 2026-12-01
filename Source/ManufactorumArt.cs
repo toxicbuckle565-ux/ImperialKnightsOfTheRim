@@ -123,7 +123,7 @@ namespace LIK
             ThingDef item = b.Carried;
             for (int i = 0; ManufactorumArtData.Layers.ContainsKey("candles_" + i); i++)     // candle glow, each cluster on its own flicker
             {
-                float fl = CandleFlicker.Value(b.thingIDNumber * 31 + i + 100);
+                float fl = CandleFlicker.Value(b.thingIDNumber * 31 + i + 100) * ShipCover.Seen(b.Map, new Vector3(pic.x + ManufactorumArtData.Layers["candles_" + i][0], 0f, pic.z + ManufactorumArtData.Layers["candles_" + i][1]), 2f, 2f);
                 Quad(pic, "candles_" + i, alt + 0.0005f, new Color(fl, fl, fl, fl));
             }
             if (f > 0.001f)
@@ -142,7 +142,7 @@ namespace LIK
     }
 
     /// <summary>Mechanicum manufactorum: a normal work table that also runs the crafting animation (see ManufactorumArt).</summary>
-    public class Building_Manufactorum : Building_WorkTable
+    public partial class Building_Manufactorum : Building_WorkTable       // forging: ForgeWork.cs
     {
         // animation state only (not saved: after a load the next work tick starts a fresh load cycle)
         public int state, stateTick, lastWorkTick = -9999, depotUntil;
@@ -176,7 +176,7 @@ namespace LIK
         public void Advance(int now)
         {
             if (state == 1 && now - stateTick >= ManufactorumArt.LoadSteps * ManufactorumArt.Step) { state = produced ? 3 : 2; stateTick = now; }
-            if (state == 2 && now - lastWorkTick > 45) { state = 3; stateTick = now; }           // work stopped: take the ingredient back out
+            if (state == 2 && !Forging && now - lastWorkTick > 45) { state = 3; stateTick = now; }           // work stopped: take the ingredient back out
             if (state == 3 && now - stateTick >= ManufactorumArt.UnloadSteps * ManufactorumArt.Step)
             {
                 depotItem = Carried; depotUntil = now + ManufactorumArt.DepotShowTicks;
@@ -187,6 +187,7 @@ namespace LIK
         RecipeDef CurrentRecipe()
         {
             if (!Spawned) return null;
+            if (Forging) return forging;
             foreach (Thing t in InteractionCell.GetThingList(Map))
                 if (t is Pawn p && p.CurJob != null && p.CurJob.bill != null && p.CurJob.bill.billStack?.billGiver == this) return p.CurJob.bill.recipe;
             return null;

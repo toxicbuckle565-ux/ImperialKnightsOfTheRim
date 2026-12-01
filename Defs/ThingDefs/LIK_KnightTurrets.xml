@@ -2370,7 +2370,21 @@
 				<shotsPerBurst>1</shotsPerBurst>
 				<ticksBetweenShots>1</ticksBetweenShots>
 				<ticksBetweenBursts>45</ticksBetweenBursts>
-				<label>Burst</label>
+				<label>Auto: claw close, cleanser far</label>
+				<texPath>UI/Gizmos/FireRate_Auto</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>45</ticksBetweenBursts>
+				<label>Siege claw</label>
+				<texPath>UI/Gizmos/FireRate_Single</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>45</ticksBetweenBursts>
+				<label>Rad cleanser</label>
 				<texPath>UI/Gizmos/FireRate_Burst</texPath>
 			</li>
 		</fireModes>
@@ -2786,7 +2800,21 @@
 				<shotsPerBurst>1</shotsPerBurst>
 				<ticksBetweenShots>1</ticksBetweenShots>
 				<ticksBetweenBursts>50</ticksBetweenBursts>
-				<label>Burst</label>
+				<label>Auto: claw close, cleanser far</label>
+				<texPath>UI/Gizmos/FireRate_Auto</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>50</ticksBetweenBursts>
+				<label>Siege claw</label>
+				<texPath>UI/Gizmos/FireRate_Single</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>50</ticksBetweenBursts>
+				<label>Rad cleanser</label>
 				<texPath>UI/Gizmos/FireRate_Burst</texPath>
 			</li>
 		</fireModes>
@@ -4617,7 +4645,23 @@
 				<ticksBetweenShots>5</ticksBetweenShots>
 				<ticksBetweenBursts>60</ticksBetweenBursts>
 				<canMiss>false</canMiss>
-				<label>Burst</label>
+				<label>Auto: claw close, cleanser far</label>
+				<texPath>UI/Gizmos/FireRate_Auto</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>6</shotsPerBurst>
+				<ticksBetweenShots>5</ticksBetweenShots>
+				<ticksBetweenBursts>60</ticksBetweenBursts>
+				<canMiss>false</canMiss>
+				<label>Siege claw</label>
+				<texPath>UI/Gizmos/FireRate_Single</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>6</shotsPerBurst>
+				<ticksBetweenShots>5</ticksBetweenShots>
+				<ticksBetweenBursts>60</ticksBetweenBursts>
+				<canMiss>false</canMiss>
+				<label>Rad cleanser</label>
 				<texPath>UI/Gizmos/FireRate_Burst</texPath>
 			</li>
 		</fireModes>
@@ -4915,7 +4959,21 @@
 				<shotsPerBurst>8</shotsPerBurst>
 				<ticksBetweenShots>4</ticksBetweenShots>
 				<ticksBetweenBursts>60</ticksBetweenBursts>
-				<label>Burst</label>
+				<label>Auto: claw close, cleanser far</label>
+				<texPath>UI/Gizmos/FireRate_Auto</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>8</shotsPerBurst>
+				<ticksBetweenShots>4</ticksBetweenShots>
+				<ticksBetweenBursts>60</ticksBetweenBursts>
+				<label>Siege claw</label>
+				<texPath>UI/Gizmos/FireRate_Single</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>8</shotsPerBurst>
+				<ticksBetweenShots>4</ticksBetweenShots>
+				<ticksBetweenBursts>60</ticksBetweenBursts>
+				<label>Rad cleanser</label>
 				<texPath>UI/Gizmos/FireRate_Burst</texPath>
 			</li>
 		</fireModes>

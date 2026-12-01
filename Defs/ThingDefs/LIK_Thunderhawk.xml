@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Landing pad (user 2026-11-29): works like the Knight hangar - a craft is ordered at it and assembled on it. Code: Source/LandingPad.cs, Thunderhawk.cs -->
+<Defs>
+	<ThingDef ParentName="BuildingBase" MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_LandingPad</defName>
+		<label>landing pad</label>
+		<description>A raised, reinforced landing pad, big enough for any Imperial lander. Use "Configure craft assembly" to choose a craft; haulers bring the materials and builders assemble it on the pad. Build it on your gravship and keep it unroofed. The rim and stairs reach past the edges.</description>
+		<thingClass>LIK.Building_LandingPad</thingClass>
+		<drawerType>MapMeshAndRealTime</drawerType>
+		<tickerType>Rare</tickerType>
+		<blockPlants>true</blockPlants>
+		<wipesPlants>true</wipesPlants>
+		<graphicData>
+			<texPath>Things/Knights/LandingPad/landing_pad</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(27,17)</drawSize>
+			<drawOffset>(0,0,0.6)</drawOffset>
+		</graphicData>
+		<size>(22,10)</size>
+		<altitudeLayer>FloorEmplacement</altitudeLayer>
+		<passability>Standable</passability>
+		<fillPercent>0</fillPercent>
+		<rotatable>false</rotatable>
+		<selectable>true</selectable>
+		<building>
+			<isEdifice>false</isEdifice>
+		</building>
+		<costList>
+			<Steel>800</Steel>
+			<Plasteel>100</Plasteel>
+			<ComponentIndustrial>20</ComponentIndustrial>
+		</costList>
+		<statBases>
+			<MaxHitPoints>2000</MaxHitPoints>
+			<WorkToBuild>30000</WorkToBuild>
+			<Flammability>0</Flammability>
+		</statBases>
+		<constructionSkillPrerequisite>8</constructionSkillPrerequisite>
+		<researchPrerequisites>
+			<li>LIK_ArmigerKnights</li>
+		</researchPrerequisites>
+		<designationCategory>Production</designationCategory>
+	</ThingDef>
+
+	<JobDef>
+		<defName>LIK_HaulToPad</defName>
+		<driverClass>LIK.JobDriver_HaulToPad</driverClass>
+		<reportString>hauling TargetB to TargetA.</reportString>
+	</JobDef>
+
+	<JobDef>
+		<defName>LIK_AssembleCraft</defName>
+		<driverClass>LIK.JobDriver_AssembleCraft</driverClass>
+		<reportString>assembling a craft on TargetA.</reportString>
+	</JobDef>
+
+	<WorkGiverDef>
+		<defName>LIK_AssembleCraft</defName>
+		<label>assemble craft on landing pad</label>
+		<giverClass>LIK.WorkGiver_AssembleCraft</giverClass>
+		<workType>Construction</workType>
+		<verb>assemble a craft on</verb>
+		<gerund>assembling a craft on</gerund>
+		<priorityInType>59</priorityInType>
+		<requiredCapacities>
+			<li>Manipulation</li>
+		</requiredCapacities>
+		<canBeDoneByMechs>false</canBeDoneByMechs>
+	</WorkGiverDef>
+
+	<!-- The Thunderhawk as a shuttle (user 2026-11-29), modelled on the Odyssey passenger shuttle. Code: Source/ThunderhawkShuttle.cs -->
+	<ThingDef ParentName="BuildingBase" MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_ThunderhawkCraft</defName>
+		<label>Thunderhawk</label>
+		<description>A Thunderhawk gunship. It carries people and cargo to other places and to orbit, and from its landing pad on a gravship in orbit it can fly down and bring Knights back to the ship's hangars.</description>
+		<thingClass>LIK.Building_ThunderhawkCraft</thingClass>
+		<preventDroppingThingsOn>true</preventDroppingThingsOn>
+		<altitudeLayer>Building</altitudeLayer>
+		<pathCost>50</pathCost>
+		<blockWind>true</blockWind>
+		<passability>PassThroughOnly</passability>
+		<fillPercent>0.5</fillPercent>
+		<size>(20,10)</size>
+		<graphicData>
+			<graphicClass>Graphic_Single</graphicClass>
+			<texPath>Things/Knights/Thunderhawk/hull_parked</texPath>
+			<shaderType>Transparent</shaderType>
+			<drawSize>(21.5,21.5)</drawSize>
+			<drawOffset>(0,0,2.3)</drawOffset>
+		</graphicData>
+		<statBases>
+			<MaxHitPoints>3000</MaxHitPoints>
+			<Flammability>0.2</Flammability>
+			<WorkToBuild>90000</WorkToBuild>
+			<Mass>500</Mass>
+		</statBases>
+		<tickerType>Normal</tickerType>
+		<costList>
+			<Steel>1500</Steel>
+			<Plasteel>600</Plasteel>
+			<ComponentIndustrial>60</ComponentIndustrial>
+			<ComponentSpacer>25</ComponentSpacer>
+		</costList>
+		<canOverlapZones>true</canOverlapZones>
+		<rotatable>false</rotatable>
+		<defaultPlacingRot>North</defaultPlacingRot>
+		<hasInteractionCell>true</hasInteractionCell>
+		<interactionCellOffset>(0,0,-6)</interactionCellOffset>
+		<selectable>true</selectable>
+		<terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+		<soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+		<preventSkyfallersLandingOn>true</preventSkyfallersLandingOn>
+		<drawerType>RealtimeOnly</drawerType>
+		<repairEffect>ConstructMetal</repairEffect>
+		<building>
+			<claimable>false</claimable>
+			<destroySound>BuildingDestroyed_Metal_Big</destroySound>
+			<isInert>true</isInert>
+		</building>
+		<inspectorTabs>
+			<li>ITab_ContentsTransporter</li>
+		</inspectorTabs>
+		<comps>
+			<li Class="CompProperties_Shuttle">
+				<shipDef>LIK_Ship_Thunderhawk</shipDef>
+			</li>
+			<li Class="CompProperties_Launchable">
+				<fuelPerTile>4</fuelPerTile>
+				<minFuelCost>100</minFuelCost>
+				<skyfallerLeaving>LIK_ThunderhawkLeaving</skyfallerLeaving>
+				<worldObjectDef>LIK_ThunderhawkFlying</worldObjectDef>
+				<cooldownTicks>3750</cooldownTicks>
+				<fixedLaunchDistanceMax>200</fixedLaunchDistanceMax>
+				<cooldownEndedMessage>{0} is ready to launch again.</cooldownEndedMessage>
+			</li>
+			<li Class="CompProperties_Transporter">
+				<massCapacity>3000</massCapacity>
+				<max1PerGroup>true</max1PerGroup>
+				<canChangeAssignedThingsAfterStarting>true</canChangeAssignedThingsAfterStarting>
+				<pawnLoadedSound>Shuttle_PawnLoaded</pawnLoadedSound>
+				<pawnExitSound>Shuttle_PawnExit</pawnExitSound>
+				<showMassInInspectString>true</showMassInInspectString>
+			</li>
+			<li Class="CompProperties_Refuelable">
+				<fuelCapacity>800</fuelCapacity>
+				<targetFuelLevelConfigurable>true</targetFuelLevelConfigurable>
+				<initialConfigurableTargetFuelLevel>800</initialConfigurableTargetFuelLevel>
+				<fuelFilter>
+					<thingDefs>
+						<li>Chemfuel</li>
+					</thingDefs>
+				</fuelFilter>
+				<fuelLabel>Promethium (chemfuel)</fuelLabel>
+				<fuelGizmoLabel>Promethium</fuelGizmoLabel>
+				<consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
+				<autoRefuelPercent>1</autoRefuelPercent>
+				<showFuelGizmo>true</showFuelGizmo>
+				<drawOutOfFuelOverlay>false</drawOutOfFuelOverlay>
+				<showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>
+				<canEjectFuel>true</canEjectFuel>
+			</li>
+		</comps>
+		<placeWorkers>
+			<li>PlaceWorker_NotUnderRoof</li>
+		</placeWorkers>
+	</ThingDef>
+
+	<TransportShipDef MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_Ship_Thunderhawk</defName>
+		<label>Thunderhawk</label>
+		<shipThing>LIK_ThunderhawkCraft</shipThing>
+		<arrivingSkyfaller>LIK_ThunderhawkIncoming</arrivingSkyfaller>
+		<leavingSkyfaller>LIK_ThunderhawkLeaving</leavingSkyfaller>
+		<worldObject>LIK_ThunderhawkFlying</worldObject>
+		<playerShuttle>true</playerShuttle>
+	</TransportShipDef>
+
+	<WorldObjectDef ParentName="ShuttleWorldObjectBase" MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_ThunderhawkFlying</defName>
+		<label>Thunderhawk</label>
+		<description>A Thunderhawk gunship in flight.</description>
+		<expandingIconTexture>World/WorldObjects/Expanding/LIK_Thunderhawk</expandingIconTexture>
+		<expandingIconDrawSize>1.5</expandingIconDrawSize>
+		<rotateGraphicWhenTraveling>true</rotateGraphicWhenTraveling>
+	</WorldObjectDef>
+
+	<ThingDef ParentName="ShuttleSkyfallerBase" MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_ThunderhawkIncoming</defName>
+		<label>Thunderhawk (incoming)</label>
+		<thingClass>LIK.ThunderhawkIncoming</thingClass>
+		<drawOffscreen>true</drawOffscreen>
+		<graphicData>
+			<graphicClass>Graphic_Single</graphicClass>
+			<texPath>Things/Knights/Thunderhawk/hull_west</texPath>
+			<drawSize>(21.5,21.5)</drawSize>
+		</graphicData>
+		<size>(20,10)</size>
+		<skyfaller>
+			<anticipationSound>Shuttle_Landing</anticipationSound>
+			<anticipationSoundTicks>250</anticipationSoundTicks>
+			<ticksToImpactRange>490~490</ticksToImpactRange>
+			<minimalRoofDestruction>true</minimalRoofDestruction>
+			<rotationCurve><points><li>(0,0)</li></points></rotationCurve>
+			<zPositionCurve><points><li>(0,0)</li></points></zPositionCurve>
+			<speedCurve><points><li>(0,0.5)</li></points></speedCurve>
+		</skyfaller>
+	</ThingDef>
+
+	<ThingDef ParentName="ShuttleSkyfallerBase" MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_ThunderhawkLeaving</defName>
+		<label>Thunderhawk (leaving)</label>
+		<thingClass>LIK.ThunderhawkLeaving</thingClass>
+		<drawOffscreen>true</drawOffscreen>
+		<graphicData>
+			<graphicClass>Graphic_Single</graphicClass>
+			<texPath>Things/Knights/Thunderhawk/hull_west</texPath>
+			<drawSize>(21.5,21.5)</drawSize>
+		</graphicData>
+		<size>(20,10)</size>
+		<skyfaller>
+			<reversed>true</reversed>
+			<anticipationSound>Shuttle_Leaving</anticipationSound>
+			<anticipationSoundTicks>-10</anticipationSoundTicks>
+			<ticksToImpactRange>0~0</ticksToImpactRange>
+			<ticksToDiscardInReverse>370~370</ticksToDiscardInReverse>
+			<rotationCurve><points><li>(0,0)</li></points></rotationCurve>
+			<zPositionCurve><points><li>(0,0)</li></points></zPositionCurve>
+			<speedCurve><points><li>(0,0.5)</li></points></speedCurve>
+		</skyfaller>
+	</ThingDef>
+
+	<!-- Air support over a map (Source/ThunderhawkSupport.cs, user 2026-11-29) -->
+	<ThingDef MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_ThunderhawkSupport</defName>
+		<label>Thunderhawk air support</label>
+		<description>A Thunderhawk gunship supporting the ground from high above.</description>
+		<thingClass>LIK.ThunderhawkSupport</thingClass>
+		<category>Ethereal</category>
+		<tickerType>Normal</tickerType>
+		<drawerType>RealtimeOnly</drawerType>
+		<altitudeLayer>Skyfaller</altitudeLayer>
+		<useHitPoints>false</useHitPoints>
+		<selectable>false</selectable>
+		<drawOffscreen>true</drawOffscreen>
+		<bringAlongOnGravship>false</bringAlongOnGravship>
+		<size>(1,1)</size>
+	</ThingDef>
+</Defs>

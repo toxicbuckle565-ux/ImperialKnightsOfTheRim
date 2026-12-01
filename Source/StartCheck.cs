@@ -84,7 +84,7 @@ namespace LIK
                         if (c?.props?.categories == null || !c.props.categories.Contains(VehicleStatDefOf.MoveSpeed)) continue;
                         if (c.Efficiency > CrippledEfficiency) continue;
                         r.Add("Its " + (c.props.label ?? c.props.key) + " is too damaged to walk on (" + (c.HealthPercent * 100f).ToString("0") +
-                              "% health). Repair it.");
+                              "% health). A builder can field-repair it (costs steel) so it can limp to a hangar.");
                         explained = true;
                     }
                 }

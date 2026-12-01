@@ -1,14 +1,17 @@
-[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/11_update.png?v=2[/img]
+[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/11_update.png?v=3[/img]
 [img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/01_intro.png[/img]
-[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/02_knights.png[/img]
+[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/02_knights.png?v=2[/img]
+[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/14_customise.gif[/img]
+[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/12_aircraft.png[/img]
+[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/13_modules.png[/img]
 [img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/03_buildings.gif[/img]
-[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/04_arsenal_armiger.png[/img]
-[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/05_arsenal_questoris.png[/img]
-[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/06_arsenal_cerastus.png[/img]
-[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/07_arsenal_dominus.png[/img]
-[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/08_arsenal_acastus.png[/img]
-[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/09_requirements_faq.png[/img]
-[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/10_roadmap.png[/img]
+[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/04_arsenal_armiger.png?v=2[/img]
+[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/05_arsenal_questoris.png?v=2[/img]
+[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/06_arsenal_cerastus.png?v=2[/img]
+[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/07_arsenal_dominus.png?v=2[/img]
+[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/08_arsenal_acastus.png?v=2[/img]
+[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/09_requirements_faq.png?v=2[/img]
+[img]https://raw.githubusercontent.com/toxicbuckle565-ux/ImperialKnightsOfTheRim/main/docs/infographics/10_roadmap.png?v=2[/img]
 
 [h2]Links[/h2]
 [list]
@@ -22,7 +25,7 @@
 [h2]Credits[/h2]
 [list]
 [*][b]Mod, art and code:[/b] ToxicBuckle565
-[*][b]Art[/b] painted from community 3D models. Questoris parts from "Questoris Knight Builder" by Pedjorsi (Thingiverse, CC BY-NC-SA). Dominus based on "Castle Keeper" by Solutionlesn.
+[*][b]Art[/b] painted from community 3D models. Questoris parts from "Questoris Knight Builder" by Pedjorsi (Thingiverse, CC BY-NC-SA). Dominus based on "Castle Keeper" by Solutionlesn. Thunderhawk painted over "Thunderhawk Gunship" by DeltaX_F (Cults3D, CC BY-NC), a remix of an earlier model. Stormbird painted over "Imperial Stormbird" by Bribie_Potato (Thingiverse 4348147), with doors from "Medusa Pattern Stormbird" by Sinzaren (CC BY-NC).
 [*][b]Sounds[/b] made from freesound.org recordings, all CC0 (full list in About/SOUND_CREDITS.txt)
 [*][b]Frameworks:[/b] Vehicle Framework by SmashPhil, Harmony by Andreas Pardeike
 [/list]

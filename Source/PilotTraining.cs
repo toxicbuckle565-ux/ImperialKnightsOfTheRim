@@ -51,7 +51,7 @@ namespace LIK
             return cls != null && !cls.defName.Contains("Armiger");
         }
 
-        public static bool IsPreceptor(Pawn p) { return PilotingUtil.Level(p) >= PreceptorLevel && Bonded(p); }
+        public static bool IsPreceptor(Pawn p) { return !PilotingUtil.Incapable(p) && PilotingUtil.Level(p) >= PreceptorLevel && Bonded(p); }
 
         public static float Readiness(Pawn p)
         {
@@ -69,13 +69,14 @@ namespace LIK
 
         public static bool CanBeSquire(Pawn p)
         {
-            return p != null && p.ageTracker != null && p.ageTracker.AgeBiologicalYears >= 13 && !Bonded(p) && PilotingUtil.Level(p) < UnbondedCap + 1
+            return p != null && !PilotingUtil.Incapable(p) && p.ageTracker != null && p.ageTracker.AgeBiologicalYears >= 13 && !Bonded(p) && PilotingUtil.Level(p) < UnbondedCap + 1
                    && !p.health.hediffSet.HasHediff(PilotingDefOf.LIK_ThroneMadness);
         }
 
         // -------------------------------------------------------------- the ritual
         public static string RitualProblem(Pawn p)
         {
+            if (PilotingUtil.Incapable(p)) return "is incapable of violence and cannot pilot a Knight";
             if (p.ageTracker.AgeBiologicalYears < 18) return "must be at least 18";
             if (Bonded(p)) return "already Throne-bonded";
             if (p.health.hediffSet.HasHediff(PilotingDefOf.LIK_ThroneMadness)) return "broken by an earlier attempt";

@@ -86,6 +86,7 @@ namespace LIK
         }
     }
 
+    [StaticConstructorOnStartup]
     [HarmonyPatch(typeof(VehiclePawn), nameof(VehiclePawn.GetGizmos))]
     public static class Patch_HomeProtectionGizmo
     {

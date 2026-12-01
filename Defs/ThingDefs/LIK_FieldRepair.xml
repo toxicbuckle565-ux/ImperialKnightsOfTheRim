@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<!-- Field repair of a Knight that cannot walk to a hangar (user 2026-11-30, Source/FieldRepair.cs) -->
+	<JobDef>
+		<defName>LIK_FieldRepairKnight</defName>
+		<driverClass>LIK.JobDriver_FieldRepairKnight</driverClass>
+		<reportString>field-repairing TargetA.</reportString>
+	</JobDef>
+
+	<WorkGiverDef>
+		<defName>LIK_FieldRepairKnight</defName>
+		<label>field-repair Knights</label>
+		<giverClass>LIK.WorkGiver_FieldRepairKnight</giverClass>
+		<workType>Construction</workType>
+		<verb>field-repair</verb>
+		<gerund>field-repairing</gerund>
+		<priorityInType>65</priorityInType>
+		<requiredCapacities>
+			<li>Manipulation</li>
+		</requiredCapacities>
+		<canBeDoneByMechs>false</canBeDoneByMechs>
+	</WorkGiverDef>
+</Defs>

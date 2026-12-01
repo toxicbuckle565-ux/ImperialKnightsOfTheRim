@@ -44,11 +44,11 @@ namespace LIK
             {
                 defaultLabel = "Seek & destroy",
                 defaultDesc = "While on, this Knight hunts down hostiles on its own: it advances on the nearest enemy until its weapons are in range, " +
-                              "and every weapon fires on whatever it can reach, each one picking its own target. Needs the engine running (ignition on)." +
+                              "and every weapon fires on whatever it can reach, each one picking its own target. Away from home it breaks through enemy walls when there is no reasonable way round. Needs the engine running (ignition on)." +
                               (v.VehicleDef.defName == "LIK_Acastus" ? "\n\nAcastus: raises its rocket launcher while enemies are on the map and stows it when none are left." : ""),
                 icon = TexCommand.Attack,
                 isActive = () => c.Get(v),
-                toggleAction = () => c.Set(v, !c.Get(v)),
+                toggleAction = () => { bool to = !c.Get(v); c.Set(v, to); v.Map?.GetComponent<MapComponent_KnightSeek>()?.Toggled(v, to); },
                 Disabled = !v.Drafted,
                 disabledReason = "Start the engine first."
             };
@@ -121,6 +121,51 @@ namespace LIK
             lock (SeekOrders) SeekOrders[v.thingIDNumber] = dest;
             if (v.jobs.TryTakeOrderedJob(job, JobTag.Misc, false)) lastDest[v.thingIDNumber] = dest;
             else lock (SeekOrders) SeekOrders.Remove(v.thingIDNumber);
+        }
+
+        // ---- user 2026-12-01: 'if i mess with seek and destroy the knight stops everything all together and never moves'
+        static bool InFlightLine(VehiclePawn v) { return ThunderhawkUtil.OrderOf(v) != null || ThunderhawkUtil.Flights().Any(k => k.Map == v.Map && k.WaitedFor(v)); }
+
+        /// <summary>Switched by the player: nothing remembered from before counts any more. Off: it stops walking where IT wanted to go.</summary>
+        public void Toggled(VehiclePawn v, bool on)
+        {
+            int id = v.thingIDNumber;
+            manualHold.Remove(id); badDest.Remove(id); shotHold.Remove(id); frozen.Remove(id); waitUntil.Remove(id); noShot.Remove(id); skipped.Clear(); plans.Remove(id); ramTries.Remove(id); KnightRam.Stop(v);
+            if (on) { if (v.Spawned && !InFlightLine(v)) Unstick(v); }
+            else StopOwnOrder(v);
+        }
+
+        class Frozen { public IntVec3 pos; public float left; public int n; }
+        readonly Dictionary<int, Frozen> frozen = new Dictionary<int, Frozen>();
+        readonly Dictionary<int, int> waitUntil = new Dictionary<int, int>();
+
+        /// <summary>A walk order whose walker has stopped can never be given again (the game calls it 'the same job'): end it.</summary>
+        static bool Unstick(VehiclePawn v)
+        {
+            if (v.CurJobDef != JobDefOf.Goto || v.vehiclePather == null || v.vehiclePather.Moving) return false;
+            v.jobs.EndCurrentJob(JobCondition.InterruptForced, true, true);
+            return true;
+        }
+
+        /// <summary>It is under way but has not moved at all for 4 checks (2 without a walker): drop the order and try another way, Knights side by
+        /// side at different moments so that they do not go on blocking each other.</summary>
+        bool CheckFrozen(VehiclePawn v)
+        {
+            int id = v.thingIDNumber;
+            if (v.CurJobDef != JobDefOf.Goto || v.vehiclePather == null || v.stances?.stunner?.Stunned == true) { frozen.Remove(id); return false; }
+            Frozen f;
+            float left = v.vehiclePather.nextCellCostLeft;
+            if (!frozen.TryGetValue(id, out f) || f.pos != v.Position || Mathf.Abs(f.left - left) > 0.001f) { frozen[id] = new Frozen { pos = v.Position, left = left }; return false; }
+            if (++f.n < (v.vehiclePather.Moving ? 4 : 2)) return false;
+            frozen.Remove(id); manualHold.Remove(id);
+            IntVec3 last;
+            if (lastDest.TryGetValue(id, out last)) { MarkBad(v, last); lastDest.Remove(id); }
+            lock (SeekOrders) SeekOrders.Remove(id);
+            v.vehiclePather.StopDead();
+            if (v.CurJobDef == JobDefOf.Goto) v.jobs.EndCurrentJob(JobCondition.InterruptForced, true, true);
+            waitUntil[id] = Find.TickManager.TicksGame + Rand.Range(0, 180);
+            if (Prefs.DevMode) Log.Message("[LIK] seek & destroy: " + v.LabelShort + " was stuck on its way to " + last + ", tries another way");
+            return true;
         }
 
         bool EnemyInReach(VehiclePawn v, float range)
@@ -205,6 +250,7 @@ namespace LIK
                 }
                 else if (!v.Drafted || v.Downed || v.Dead) { seek.Set(v, false); continue; }       // engine off: seeking ends
                 if (KnightLanding.Recovering(v)) continue;          // still recovering from an orbital drop
+                if (!ai && InFlightLine(v)) continue;      // lining up for a flight
                 try { Launcher(v); Run(v); }
                 catch (System.Exception e) { Log.ErrorOnce("[LIK] seek & destroy failed for " + v.LabelShort + ": " + e, v.thingIDNumber ^ 0x5eed); }
             }
@@ -252,11 +298,17 @@ namespace LIK
             if (enemies)
             {
                 quietChecks[id] = 0;
-                if (!Patch_RocketToggleGizmo.Raised(v)) Patch_RocketToggleGizmo.SetRaised(v, true);
+                if (!Patch_RocketToggleGizmo.Raised(v) && Patch_RocketToggleGizmo.SetRaised(v, true))
+                {
+                    CompKnightHead up = v.GetComp<CompKnightHead>();
+                    if (up != null) up.rocketsAuto = true;
+                }
                 return;
             }
             int q; quietChecks.TryGetValue(id, out q); quietChecks[id] = ++q;
-            if (q >= QuietChecksToStow && Patch_RocketToggleGizmo.Raised(v)) Patch_RocketToggleGizmo.SetRaised(v, false);
+            // Steam 2026-11-30 ("ACASTUS's missile system cannot be raised"): it also stowed a launcher the PLAYER raised, within a second
+            CompKnightHead head = v.GetComp<CompKnightHead>();
+            if (head != null && head.rocketsAuto && q >= QuietChecksToStow && Patch_RocketToggleGizmo.Raised(v)) Patch_RocketToggleGizmo.SetRaised(v, false);
         }
 
         void Run(VehiclePawn v)
@@ -279,6 +331,10 @@ namespace LIK
             foreach (VehicleTurret tr in turrets.Turrets)
                 if (!tr.TurretDisabled && tr.HasAmmo && tr.def.maxRange > longest) longest = tr.MaxRange;
 
+            if (CheckFrozen(v)) return;
+            int hold0;
+            if (waitUntil.TryGetValue(v.thingIDNumber, out hold0)) { if (Find.TickManager.TicksGame < hold0) return; waitUntil.Remove(v.thingIDNumber); }
+
             // ---- the player's own movement orders come first (user 2026-11-11: "any inputs to movement or repositioning get overwritten")
             int id = v.thingIDNumber;
             int now = Find.TickManager.TicksGame;
@@ -297,7 +353,7 @@ namespace LIK
                 // the Knight stays where the player put it for a while, and for as long as it has something to shoot at from there;
                 // it only goes hunting again when that spot has nothing left in reach
                 bool there = v.Position.DistanceTo(hold.Key) <= 3f;
-                if (there && (now < hold.Value || EnemyInReach(v, longest))) { KnightFacing.FaceBest(v, map); return; }   // holding where the player put it: still turn to the enemy
+                if (there && (now < hold.Value || (EnemyInReach(v, longest) && GunsBusy(v)))) { KnightFacing.FaceBest(v, map); return; }   // holding where the player put it: still turn to the enemy
                 manualHold.Remove(id);
             }
 
@@ -353,8 +409,18 @@ namespace LIK
             float dist = v.Position.DistanceTo(target.Position);
             bool engaged = dist <= standoff && GenSight.LineOfSight(v.Position, target.Position, map);
             if (IsAIKnight(v)) KnightRam.SetGoal(v, engaged ? IntVec3.Invalid : target.Position);   // nobody in its sights: it must get to them
-            if (engaged)
+            // user 2026-12-01 ('some knights stay idle when there is still plenty targets nearby'): in range and in sight of the nearest one, but no gun can
+            // get at anything (walls, cover, firing arcs, too close): after a few seconds it looks for another spot or another enemy
+            bool useless = false;
+            if (engaged && !GunsBusy(v))
             {
+                int w; noShot.TryGetValue(id, out w); noShot[id] = ++w;
+                if (w >= 4) { noShot[id] = 0; useless = true; MarkBad(v, v.Position); standoff = Mathf.Max(2.5f, standoff * 0.6f); }
+            }
+            else noShot.Remove(id);
+            if (engaged && !useless)
+            {
+                if (v.Faction == Faction.OfPlayer) KnightRam.Stop(v);
                 KnightFacing.FaceBest(v, map);                                          // user 2026-11-25: turn the guns onto the most enemies
                 lastDest.Remove(id); lock (SeekOrders) SeekOrders.Remove(id);         // stopping here on purpose is not a failed order
                 if (v.vehiclePather.Moving && v.CurJobDef == JobDefOf.Goto) v.jobs.EndCurrentJob(JobCondition.InterruptForced, true, true);
@@ -364,13 +430,59 @@ namespace LIK
             IntVec3 last;
             if (lastDest.TryGetValue(v.thingIDNumber, out last) && v.CurJobDef == JobDefOf.Goto && v.vehiclePather.Moving
                 && last.DistanceTo(target.Position) < Mathf.Max(4f, standoff * 0.4f)) return;   // already heading there
+            // recording 2026-12-01: it made a new plan every second (the spot is at gun range, not near the enemy) and paced to and fro. Now it finishes the
+            // walk as long as the enemy it is meant for is alive and about where it was.
+            KeyValuePair<Thing, IntVec3> plan;
+            if (plans.TryGetValue(id, out plan) && lastDest.TryGetValue(id, out last) && v.CurJobDef == JobDefOf.Goto && v.vehiclePather.Moving && !engaged
+                && plan.Key != null && plan.Key.Spawned && plan.Key.Map == map && !(plan.Key is Pawn pp && (pp.Dead || pp.Downed)) && plan.Key.Position.DistanceTo(plan.Value) < 9f) return;
             // still walking a leg of a long march (Leg) that brings it closer: let it finish instead of re-ordering every second
             if (lastDest.TryGetValue(v.thingIDNumber, out last) && v.CurJobDef == JobDefOf.Goto && v.vehiclePather.Moving
                 && v.Position.DistanceTo(last) > 10f && last.DistanceTo(target.Position) < v.Position.DistanceTo(target.Position)) return;
 
             IntVec3 dest;
-            if (!FindStandCell(v, target, standoff, melee > 0f, out dest)) return;
-            Order(v, Leg(v, dest));
+            if (v.Faction == Faction.OfPlayer && KnightRam.PlayerMay(v) && dist <= RamRange)
+            {
+                // too narrow for it (an alley, a yard) and a long way round, or none at all: straight through the enemy's walls
+                bool way = FindStandCell(v, target, standoff, melee > 0f, out dest);
+                if (way && (lastSteps == 0 || lastSteps <= dist * 2.5f + 25f)) { KnightRam.Stop(v); Plan(v, target); Order(v, Leg(v, dest)); return; }
+                KnightRam.SetGoal(v, target.Position);
+                if (KnightRam.Breaching(v) && v.vehiclePather.Moving) return;                          // ploughing on
+                KnightRam.Breach(v);
+                if (v.vehiclePather.Moving) { StopOwnOrder(v); return; }                               // it was walking round: stop first
+                if (KnightRam.Step(v, map, c => Order(v, c))) { ramTries.Remove(id); return; }
+                int tr; ramTries.TryGetValue(id, out tr);
+                if (tr < 2) { ramTries[id] = tr + 1; return; }                                         // (it looks again when it has stood still)
+                ramTries.Remove(id);
+                KnightRam.Stop(v);                                                                     // rock, its own or friends' walls: the long way after all
+            }
+            // nothing can be done about this one (indoors, no way there): the next nearest, up to three a check
+            for (int k = 0; k < 3 && target != null; k++)
+            {
+                if (FindStandCell(v, target, standoff, melee > 0f, out dest) || Closer(v, target.Position, out dest))
+                {
+                    IntVec3 leg = Leg(v, dest);
+                    if (!leg.IsValid && Closer(v, target.Position, out dest)) leg = dest;          // nothing fits on the straight way: round about
+                    if (leg.IsValid && leg != v.Position) { Plan(v, target); Order(v, leg); return; }
+                }
+                Skip(v, target);
+                target = FindTarget(v);
+            }
+        }
+
+        /// <summary>No firing spot it can reach (enemies indoors, streets too narrow): the reachable spot within a leg that gets it nearest.</summary>
+        bool Closer(VehiclePawn v, IntVec3 to, out IntVec3 result)
+        {
+            result = IntVec3.Invalid;
+            float now = v.Position.DistanceTo(to);
+            int tested = 0;
+            foreach (IntVec3 c in GenRadial.RadialCellsAround(v.Position, 25f, false).Where(x => x.x % 3 == 0 && x.z % 3 == 0 && x.InBounds(map) && x.DistanceTo(to) < now - 4f).OrderBy(x => x.DistanceToSquared(to)))
+            {
+                if (++tested > 60) return false;
+                if (!Fits(v, c)) continue;
+                result = c;
+                return true;
+            }
+            return false;
         }
 
         // ------------------------------------------------------------------ house Knights keep with their people (user 2026-11-25)
@@ -485,7 +597,7 @@ namespace LIK
         IntVec3 Leg(VehiclePawn v, IntVec3 dest)
         {
             float d = v.Position.DistanceTo(dest);
-            if (d <= LegCells + 8f) return dest;
+            if (d <= LegCells + 8f || KnightPathing.NewPather) return dest;     // legs led it into yards with no way on; VF 1.7 paths across the whole map (2026-12-01)
             Vector3 dir = (dest - v.Position).ToVector3(); dir.y = 0f; dir.Normalize();
             for (float step = LegCells; step >= 15f; step -= 10f)
             {
@@ -499,12 +611,40 @@ namespace LIK
             return IntVec3.Invalid;
         }
 
+        // enemies it could do nothing about a moment ago: "Knight/enemy" -> until which tick
+        readonly Dictionary<long, int> skipped = new Dictionary<long, int>();
+        readonly Dictionary<int, int> noShot = new Dictionary<int, int>(), ramTries = new Dictionary<int, int>();
+        const float RamRange = 35f;
+        int lastSteps;                        // real walk to the spot FindStandCell chose (0 = not known)
+        const int SkipTicks = 600;
+        readonly Dictionary<int, KeyValuePair<Thing, IntVec3>> plans = new Dictionary<int, KeyValuePair<Thing, IntVec3>>();      // whom the walk is meant for, and where that one was
+        void Plan(VehiclePawn v, Thing t) { plans[v.thingIDNumber] = new KeyValuePair<Thing, IntVec3>(t, t.Position); }
+        static long Pair(Thing v, Thing t) { return ((long)v.thingIDNumber << 32) | (uint)t.thingIDNumber; }
+        void Skip(VehiclePawn v, Thing t)
+        {
+            if (skipped.Count > 2000) skipped.Clear();
+            skipped[Pair(v, t)] = Find.TickManager.TicksGame + SkipTicks;
+        }
+
+        /// <summary>A gun of this Knight is on a target.</summary>
+        static bool GunsBusy(VehiclePawn v)
+        {
+            foreach (VehicleTurret t in v.CompVehicleTurrets.Turrets)
+                if (!t.TurretDisabled && t.HasAmmo && t.targetInfo.IsValid) return true;
+            return false;
+        }
+
         /// <summary>Nearest hostile PAWN; only when no hostile pawn is left, the nearest turret / building that can attack
-        /// (user 2026-11-13: Seek &amp; destroy kept going for turrets across the map instead of the people next to it).</summary>
+        /// (user 2026-11-13: Seek &amp; destroy kept going for turrets across the map instead of the people next to it). Enemies nobody can see (fogged
+        /// rooms) and ones it could not get at just now come last (user 2026-12-01: it stood beside a house with someone inside, others in the street).</summary>
         Thing FindTarget(VehiclePawn v)
         {
-            Thing bestPawn = null, bestOther = null;
-            float dPawn = float.MaxValue, dOther = float.MaxValue;
+            Thing best = null;
+            float bestD = float.MaxValue;
+            int bestRank = int.MaxValue, now = Find.TickManager.TicksGame;
+            bool own = v.Faction == Faction.OfPlayer;
+            KeyValuePair<Thing, IntVec3> plan0;
+            bool hasPlan = plans.TryGetValue(v.thingIDNumber, out plan0);
             foreach (IAttackTarget at in map.attackTargetsCache.GetPotentialTargetsFor(v))
             {
                 Thing th = at.Thing;
@@ -512,11 +652,15 @@ namespace LIK
                 if (!GenHostility.HostileTo(th, v)) continue;
                 Pawn p = th as Pawn;
                 if (p != null && (p.Downed || p.Dead)) continue;
+                int until, rank = p != null ? 0 : 1;
+                if (own && th.Position.Fogged(map)) rank += 2;
+                if (skipped.TryGetValue(Pair(v, th), out until) && until > now) rank += 4;
                 float d = v.Position.DistanceToSquared(th.Position);
-                if (p != null) { if (d < dPawn) { dPawn = d; bestPawn = th; } }
-                else if (d < dOther) { dOther = d; bestOther = th; }
+                if (hasPlan && plan0.Key == th) d *= 0.5f;                 // stays with the one it picked unless another is clearly nearer
+                if (rank > bestRank || (rank == bestRank && d >= bestD)) continue;
+                best = th; bestD = d; bestRank = rank;
             }
-            return bestPawn ?? bestOther;
+            return best;
         }
 
         /// <summary>
@@ -601,20 +745,31 @@ namespace LIK
         {
             IntVec3 tp = target.Position;
             // melee: a spot INSIDE the arm's reach (the ring used to start at the reach and go 4 cells further out - never close enough)
-            float inner = melee ? Mathf.Max(Mathf.Max(v.def.size.x, v.def.size.z) * 0.5f, standoff - 3f) : standoff;
-            float outer = melee ? standoff : standoff + 4f;
+            float inner = melee ? Mathf.Max(Mathf.Max(v.def.size.x, v.def.size.z) * 0.5f, standoff - 3f) : Mathf.Min(standoff * 0.4f, 7f);      // recording 2026-12-01: only the ring AT gun range was looked at - an enemy nearer than that behind a wall sent it backwards
+            float outer = melee ? standoff : Mathf.Max(standoff, 6f);
+            float nowD = v.Position.DistanceTo(tp);
             if (inner > outer - 1f) inner = Mathf.Max(0f, outer - 1.5f);
+            result = IntVec3.Invalid;
+            var tries = new List<IntVec3>();
+            int best = int.MaxValue, failed = 0;
             foreach (IntVec3 c in GenRadial.RadialCellsAround(tp, inner, outer)
                          .Where(c => c.InBounds(map))
-                         .OrderBy(c => c.DistanceToSquared(v.Position)).Take(80))
+                         .Where(c => melee || ((c.x + c.z) % 2 == 0 && c.DistanceTo(tp) <= Mathf.Max(nowD + 2f, inner + 4f)))             // never away from it
+                         .OrderBy(c => c.DistanceToSquared(v.Position)).Take(melee ? 80 : 260))
             {
+                if (tries.Count > 0 && tries.Any(x => x.DistanceToSquared(c) < 36)) continue;       // well apart: other ways in
                 if (!GenSight.LineOfSight(c, tp, map)) continue;
                 if (!Fits(v, c)) continue;
-                result = c;
-                return true;
+                // 2026-12-01 (user: 'going around an entire town'): the nearest spot as the crow flies can be a yard with a way round; compare the real walks
+                int steps = KnightPathing.Steps(v, c);
+                if (steps == 0) { lastSteps = 0; result = c; return true; }
+                if (steps < 0) { MarkBad(v, c); if (++failed >= 4) break; continue; }
+                if (steps < best) { best = steps; result = c; lastSteps = steps; }
+                if (steps <= v.Position.DistanceTo(c) * 1.6f + 12f) return true;                      // a fair way: take it
+                tries.Add(c);
+                if (tries.Count >= 4) break;
             }
-            result = IntVec3.Invalid;
-            return false;
+            return result.IsValid;
         }
     }
 

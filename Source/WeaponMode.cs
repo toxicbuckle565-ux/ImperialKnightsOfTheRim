@@ -25,6 +25,15 @@ namespace LIK
             if (reference == null) { Log.Warning("[LIK] no reference turret " + to + " on " + v.def.defName); return false; }
             VehicleTurret old = comp.GetTurret(from);
             LocalTargetInfo target = old != null ? old.targetInfo : LocalTargetInfo.Invalid;
+            // user 2026-12-01 (steel piling up in the cargo until the Knight is overloaded): taking the arm's gun half off handed its magazine back as steel and
+            // the next swap filled it again for nothing. Each half now keeps its own magazine (saved, CompKnightHead.modeShells).
+            CompKnightHead head = v.GetComp<CompKnightHead>();
+            if (old != null && old.def.ammunition != null)
+            {
+                if (head != null) head.modeShells[from] = old.shellCount;
+                old.SetMagazineCount(0);
+                old.loadedAmmo = null;
+            }
             comp.RemoveTurret(from);
             if (comp.GetTurret(to) == null) comp.CopyAndAddTurret(reference);
             VehicleTurret now = comp.GetTurret(to);
@@ -35,7 +44,9 @@ namespace LIK
                 {
                     if (now.loadedAmmo == null && now.def.ammunition != null) now.loadedAmmo = now.def.ammunition.AllowedThingDefs.FirstOrDefault();
                     if (now.savedAmmoType == null) now.savedAmmoType = now.loadedAmmo;
-                    now.SetMagazineCount(now.def.magazineCapacity);
+                    int kept;
+                    now.SetMagazineCount(now.def.ammunition != null && head != null && head.modeShells.TryGetValue(to, out kept) ? kept : now.def.magazineCapacity);
+                    if (now.def.ammunition != null && head != null && !head.modeShells.ContainsKey(to)) head.modeShells[to] = now.def.magazineCapacity;      // delivered loaded, once
                 }
                 if (target.IsValid && (!target.HasThing || !target.Thing.Destroyed))
                 {

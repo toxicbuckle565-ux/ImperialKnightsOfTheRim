@@ -71,7 +71,7 @@ namespace LIK
                               (fitted == null ? " No rocket launcher is fitted." : ""),
                 icon = ContentFinder<Texture2D>.Get("Things/Knights/Weapons/acastus/item_acastus_" + (fitted ?? "ironstorm"), false) ?? TexCommand.Attack,
                 isActive = () => comp.rocketsOpen,
-                toggleAction = () => Toggle(v, comp),
+                toggleAction = () => { Toggle(v, comp); comp.rocketsAuto = false; },      // the player decides: Seek & destroy leaves it up
                 Disabled = fitted == null && !comp.rocketsOpen,
                 disabledReason = "No rocket launcher is fitted."
             };

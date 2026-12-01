@@ -125,7 +125,9 @@ namespace LIK
             // candles: one glow layer per cluster, each with its own flicker (user 2026-11-21: not all in sync)
             for (int i = 0; g.layers.ContainsKey("candles_" + i); i++)
             {
-                float fl = CandleFlicker.Value(h.thingIDNumber * 31 + i);
+                float[] cr = g.layers["candles_" + i];
+                float fl = CandleFlicker.Value(h.thingIDNumber * 31 + i) * ShipCover.Seen(h.Map, new Vector3(pic.x + cr[0], 0f, pic.z + cr[1]), cr[2], cr[3]);
+                if (fl <= 0.01f) continue;
                 Quad(g, pic, "candles_" + i, AltitudeLayer.PawnState.AltitudeFor() - 0.045f, new Color(fl, fl, fl, fl));   // above the overhang redraw (candles 4/5 sit on the gantry)
             }
             string ammo = h.AmmoLayer;

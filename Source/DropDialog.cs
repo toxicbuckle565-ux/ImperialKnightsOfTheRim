@@ -88,7 +88,7 @@ namespace LIK
         static bool NeedsPilot(Building_KnightHangar h) { return h.StowedKnight != null && !OrbitalDropUtil.HasPilot(h.StowedKnight); }
         static bool Ready(Building_KnightHangar h) { return NotReady(h) == null && !NeedsPilot(h); }
 
-        static VehicleRoleHandler PilotSeat(VehiclePawn v)
+        public static VehicleRoleHandler PilotSeat(VehiclePawn v)
         {
             return v.handlers?.FirstOrDefault(x => x.role != null && (x.role.HandlingTypes & HandlingType.Movement) != 0 && x.AreSlotsAvailable);
         }
@@ -110,7 +110,7 @@ namespace LIK
             Find.WindowStack.Add(new FloatMenu(opts));
         }
 
-        static void Board(VehiclePawn v, VehicleRoleHandler seat, Pawn p)
+        public static void Board(VehiclePawn v, VehicleRoleHandler seat, Pawn p)
         {
             IntVec3 at = p.Position; Map m = p.Map;
             p.jobs?.StopAll();

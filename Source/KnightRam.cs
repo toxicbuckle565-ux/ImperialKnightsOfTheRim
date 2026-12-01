@@ -34,6 +34,20 @@ namespace LIK
             if (c.IsValid) goal[v.thingIDNumber] = c; else goal.Remove(v.thingIDNumber);
         }
 
+        // ---- the player's own Knights on Seek & destroy (user 2026-12-01: 'armigers also have issue with alleys, they dont ram or bash to push through to get
+        // to an enemy'): away from home only, and only enemy buildings (unowned ones only where the place itself belongs to an enemy - no opening of old vaults)
+        public static bool PlayerMay(VehiclePawn v) { return v.Map != null && !v.Map.IsPlayerHome && !OrbitalDropUtil.InOrbit(v.Map); }
+        static bool PlayerMayBreak(VehiclePawn v, Building b)
+        {
+            if (b.Faction != null) return b.Faction.HostileTo(Faction.OfPlayer);
+            Faction f = v.Map.ParentFaction;
+            return f != null && f.HostileTo(Faction.OfPlayer);
+        }
+        /// <summary>No waiting for 'stuck': it has decided to go straight through.</summary>
+        public static void Breach(VehiclePawn v) { breachUntil[v.thingIDNumber] = Find.TickManager.TicksGame + BreachTicks; }
+        public static bool Breaching(VehiclePawn v) { int u; return breachUntil.TryGetValue(v.thingIDNumber, out u) && Find.TickManager.TicksGame < u; }
+        public static void Stop(VehiclePawn v) { goal.Remove(v.thingIDNumber); breachUntil.Remove(v.thingIDNumber); watch.Remove(v.thingIDNumber); }
+
         /// <summary>Ram power of one blow, by class (wall hit points: wood ~195, steel 300, stone ~450-500, plasteel ~840).</summary>
         static float Power(VehiclePawn v)
         {
@@ -59,7 +73,7 @@ namespace LIK
         {
             int id = v.thingIDNumber, now = Find.TickManager.TicksGame;
             IntVec3 g;
-            if (!goal.TryGetValue(id, out g) || v.Position.DistanceTo(g) < 8f) { watch.Remove(id); return false; }
+            if (!goal.TryGetValue(id, out g) || v.Position.DistanceTo(g) < (v.Faction == Faction.OfPlayer ? 3f : 8f)) { watch.Remove(id); return false; }
             if (v.vehiclePather.Moving) { watch.Remove(id); return false; }
 
             KeyValuePair<IntVec3, int> w;
@@ -127,9 +141,11 @@ namespace LIK
                     {
                         if (t is Building b)
                         {
-                            if (b.def.passability == Traversability.Standable) continue;
+                            if (b.def.passability == Traversability.Standable || b is Building_HangarPart) continue;
+                            if (KnightPathing.IsCover(b.def)) continue;                                         // stepped over
                             if (b.def.building != null && b.def.building.isNaturalRock) return false;            // a mountain stays a mountain
                             if (b.Faction != null && !b.Faction.HostileTo(v.Faction)) return false;              // never its own / friends' walls
+                            if (v.Faction == Faction.OfPlayer && !PlayerMayBreak(v, b)) return false;
                             if (!b.def.useHitPoints) return false;                                              // indestructible
                             found.Add(b);
                         }

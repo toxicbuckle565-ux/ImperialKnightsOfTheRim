@@ -5,10 +5,13 @@ They are also used on the [Steam Workshop page](https://steamcommunity.com/share
 
 ## Latest update
 
-![Update: Knight Houses](11_update.png)
+![Update: The Air Wing](11_update.png)
 
 ![Intro](01_intro.png)
 ![The Knights](02_knights.png)
+![Customisation](14_customise.gif)
+![Aircraft](12_aircraft.png)
+![Knight modules](13_modules.png)
 ![Buildings](03_buildings.gif)
 
 ## Arsenals

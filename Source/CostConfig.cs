@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using RimWorld;
 using UnityEngine;
 using Verse;
 
@@ -29,7 +30,7 @@ namespace LIK
         public static readonly Tier[] Tiers =
         {
             new Tier { label = "Playing for fun", desc = "Steel and components only, a fraction of the amounts, almost no forging work. For trying everything out.",
-                       steel = 0.25f, plasteel = 0f, comp = 0.25f, spacer = 0f, gold = 0f, other = 0.25f, work = 0.15f },
+                       steel = 0.18f, plasteel = 0f, comp = 0.18f, spacer = 0f, gold = 0f, other = 0.18f, work = 0.15f },
             new Tier { label = "Arcade", desc = "About half price. Steel, plasteel, components and a few advanced components. No gold.",
                        steel = 0.45f, plasteel = 0.4f, comp = 0.5f, spacer = 0.3f, gold = 0f, other = 0.45f, work = 0.5f },
             new Tier { label = "Challenge", desc = "The standard late-game costs: every material, gold on the big weapons.",
@@ -42,8 +43,43 @@ namespace LIK
         class Original { public List<KeyValuePair<IngredientCount, float>> ingredients; public float work; }
         static readonly Dictionary<RecipeDef, Original> originals = new Dictionary<RecipeDef, Original>();
 
+        // ---- buildings (user 2026-11-30: every level scales buildings and the Thunderhawk like the forged items; Challenge, the default, = the written costs)
+        static readonly string[] buildingDefs = { "LIK_KnightHangar", "LIK_KnightHangarWest", "LIK_KnightHangarEast", "LIK_MechanicumManufactorum", "LIK_LandingPad", "LIK_ThunderhawkCraft", "LIK_StormbirdCraft", "IMP_PlasmaReactor" };
+        static readonly Dictionary<ThingDef, List<ThingDefCountClass>> buildingOriginals = new Dictionary<ThingDef, List<ThingDefCountClass>>();
+        public static int Version;
+
+        public static List<ThingDefCountClass> BuildingCost(List<ThingDefCountClass> written)
+        {
+            Tier t = Current;
+            float extra = LIKMod.I != null ? Mathf.Clamp(LIKMod.I.costExtra, 0.1f, 5f) : 1f;
+            var list = new List<ThingDefCountClass>();
+            foreach (ThingDefCountClass c in written)
+            {
+                float f = Factor(t, c.thingDef);
+                if (f <= 0f) continue;
+                float v = c.count * f * extra;
+                int n = c.count < 20 || c.thingDef.defName.StartsWith("Component") ? Mathf.Max(1, Mathf.RoundToInt(v))      // gravcores, components: singly
+                      : v >= 100f ? Mathf.RoundToInt(v / 10f) * 10 : Mathf.Max(5, Mathf.RoundToInt(v / 5f) * 5);
+                if (c.thingDef.defName == "Gravcore") n = Mathf.Min(n, c.count);             // rare: never more than written
+                list.Add(new ThingDefCountClass(c.thingDef, n));
+            }
+            return list.Count > 0 ? list : written;
+        }
+
+        static void ApplyBuildings()
+        {
+            foreach (KeyValuePair<ThingDef, List<ThingDefCountClass>> kv in buildingOriginals) kv.Key.costList = BuildingCost(kv.Value);
+            Version++;
+            CostListCalculator.Reset();
+        }
+
         static CostConfig()
         {
+            foreach (string n in buildingDefs)
+            {
+                ThingDef d = DefDatabase<ThingDef>.GetNamedSilentFail(n);
+                if (d?.costList != null) buildingOriginals[d] = d.costList;
+            }
             foreach (RecipeDef r in DefDatabase<RecipeDef>.AllDefsListForReading)
             {
                 if (r.defName == null || !r.defName.StartsWith("LIK_Make_") || r.ingredients == null) continue;
@@ -59,7 +95,11 @@ namespace LIK
 
         static float Factor(Tier t, IngredientCount ic)
         {
-            ThingDef d = ic.IsFixedIngredient ? ic.FixedIngredient : null;
+            return Factor(t, ic.IsFixedIngredient ? ic.FixedIngredient : null);
+        }
+
+        static float Factor(Tier t, ThingDef d)
+        {
             string n = d != null ? d.defName : "";
             switch (n)
             {
@@ -81,6 +121,7 @@ namespace LIK
 
         public static void Apply()
         {
+            ApplyBuildings();
             Tier t = Current;
             float extra = LIKMod.I != null ? Mathf.Clamp(LIKMod.I.costExtra, 0.1f, 5f) : 1f;
             foreach (KeyValuePair<RecipeDef, Original> kv in originals)

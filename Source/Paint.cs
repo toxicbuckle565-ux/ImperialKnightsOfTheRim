@@ -275,6 +275,7 @@ namespace LIK
         /// <summary>The Knight as it stands in game in one facing, with its shoulder plates and stickers. Returns the picture's rect.</summary>
         public static Rect DrawFacing(Rect r, KnightClassDef cls, PaintChoice p, string facing, List<Stickers.LayerTex> stickers)
         {
+            if (CraftPaint.IsCraft(cls)) return CraftPaint.DrawFacing(r, cls, p, facing, stickers);
             string body = cls.vehicle.graphicData.texPath + "_" + facing;
             Texture2D main = ContentFinder<Texture2D>.Get(body, false);
             if (main == null) { DrawClassPicture(r, cls, p, cls.label); return default; }
@@ -462,7 +463,7 @@ namespace LIK
         static readonly Dictionary<string, Texture2D> emblemCache = new Dictionary<string, Texture2D>();
 
         /// <summary>The house's emblem from the House heraldry sticker set (icon / emblem / heraldry picture named after the house), or null.</summary>
-        static Texture2D HouseEmblem(string label)
+        public static Texture2D HouseEmblem(string label)
         {
             if (emblemCache.TryGetValue(label, out Texture2D t)) return t;
             string key = label.Replace("House ", "").Trim().ToLowerInvariant();

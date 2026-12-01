@@ -68,6 +68,7 @@ namespace LIK
             comp.lastHornTick = now;
             ext.horn.PlayOneShot(new TargetInfo(v.Position, v.Map));
             ShotFx.Shake(v.DrawPos, v.Map, 1.5f + ext.stepShake * 2f);
+            KnightModules.Rally(v);                // war-horn array module
             return true;
         }
     }
@@ -89,7 +90,7 @@ namespace LIK
             {
                 defaultLabel = "Sound war horn",
                 defaultDesc = "The Knight sounds its war horn: a challenge to the foe and a call to its own side, heard across the battlefield. " +
-                              "Needs the reactor running (ignition on).",
+                              "Needs the reactor running (ignition on)." + KnightModules.HornNote(v),
                 icon = KnightSound.HornIcon,
                 action = () => KnightSound.SoundHorn(v),
                 Disabled = !v.Drafted,

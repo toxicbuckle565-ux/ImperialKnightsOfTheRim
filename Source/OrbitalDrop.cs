@@ -28,6 +28,10 @@ namespace LIK
         public ThingOwner GetDirectlyHeldThings() { return Stowed; }
         public void GetChildHolders(List<IThingHolder> outChildren) { ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings()); }
 
+        // STASIS (Steam 2026-11-29, Robert: "Docked pilot stasis doesnt work"): the game ticks everything a building holds, so the pilot of a
+        // docked Knight kept getting hungry and tired. The stowed Knight and whoever is aboard are frozen; the hangar services the Knight itself.
+        public bool ShouldTickContents { get { return false; } }
+
         // DOCKING = STOWING (user 2026-11-22: 'combine the docking as the same as stowing'): a Knight ordered to dock is clamped into the
         // cradle as soon as it stands still in the bay. Per hangar: the pilot climbs out (default) or stays aboard in stasis.
         public bool pilotStaysAboard;
@@ -90,7 +94,7 @@ namespace LIK
 
         /// <summary>Every weapon back to its rest angle (straight ahead, Knight facing south), target cleared - set at once, since a docked
         /// Knight is off the map and its turrets no longer tick round on their own.</summary>
-        static void NeutralGuns(VehiclePawn v, Rot8 facing)
+        public static void NeutralGuns(VehiclePawn v, Rot8 facing)
         {
             var turrets = v.CompVehicleTurrets?.Turrets;
             if (turrets == null) return;
@@ -99,6 +103,7 @@ namespace LIK
                 try
                 {
                     t.SetTarget(LocalTargetInfo.Invalid);
+                    float was = t.TurretRotation;                   // VF adds the Knight's own turn the next time this is read: get that over with first
                     float a = t.attachedTo != null ? t.defaultAngleRotated : VehicleTurret.TurretRotationFor(facing, t.defaultAngleRotated);
                     t.TurretRotation = a;
                     t.TurretRotationTargeted = t.TurretRotation;
@@ -153,10 +158,17 @@ namespace LIK
                 {
                     if (t == this) continue;
                     if (t is Pawn p) return p.LabelShortCap + " is standing where the Knight goes";
-                    if (t is Building b) return b.LabelCap + " is in the way (keep the space under the gantry behind the hangar clear)";
+                    if (t is Building b && !(b is Building_HangarPart) && Blocks(b, def)) return b.LabelCap + " is in the way (keep the space under the gantry behind the hangar clear)";
                 }
             }
             return null;
+        }
+
+        /// <summary>Steam 2026-11-29 (Robert): things that can be walked over (conduits, rugs, low fixtures) are no obstacle, as long as the
+        /// spawning Knight would not wipe them.</summary>
+        static bool Blocks(Building b, VehicleDef def)
+        {
+            return b.def.passability != Traversability.Standable || b.def.IsEdifice() || GenSpawn.SpawningWipes(def, b.def);
         }
 
         /// <summary>Anything other than the hangar itself standing in the bay (the Knight would be spawned on it).</summary>
@@ -308,9 +320,19 @@ namespace LIK
             if (hangars == null || hangars.Count == 0) return;
             group = hangars.ToList();
             Building_KnightHangar hangar = group[0];
+            PickTile(hangar.Map, "Drop", null, hangar);
+        }
+
+        static string verb = "Drop";
+        static System.Action<Map> tilePicked;                    // deploy flight (KnightDeploy): what to do with the map; null = the orbital drop
+
+        /// <summary>A world tile in range below this ship. The orbital drop goes on to its own spots; with 'picked' the map is handed over.</summary>
+        public static void PickTile(Map ship, string what, System.Action<Map> picked, Building_KnightHangar hangar = null)
+        {
+            verb = what; tilePicked = picked; tileShip = ship;
             PlanetLayer surface = Find.WorldGrid.FirstLayerOfDef(PlanetLayerDefOf.Surface);
             if (surface == null) { Messages.Message("No planet surface found.", MessageTypeDefOf.RejectInput, false); return; }
-            PlanetTile below = Below(hangar.Map.Tile);
+            PlanetTile below = Below(ship.Tile);
             if (!below.Valid) { Messages.Message("No planet surface below the ship.", MessageTypeDefOf.RejectInput, false); return; }
             origin = below;
             Find.WorldSelector.SelectedLayer = surface;
@@ -321,6 +343,9 @@ namespace LIK
         }
 
         static PlanetTile origin = PlanetTile.Invalid;
+        static Map tileShip;
+        /// <summary>The camp made for this target stays (the flight is ordered).</summary>
+        public static void KeepCamp() { createdCamp = null; }
 
         /// <summary>The map whose landing spot is being chosen right now (kept alive until the pick ends).</summary>
         public static Map pendingMap;
@@ -330,7 +355,7 @@ namespace LIK
             if (!t.Tile.Valid) return "Not a tile";
             if (t.Tile.LayerDef != PlanetLayerDefOf.Surface) return "Choose a tile on the planet surface";
             if (origin.Valid && Find.WorldGrid.TraversalDistanceBetween(origin, t.Tile, true, MaxRange + 1) > MaxRange)
-                return "Out of range: a Knight can only drop within " + MaxRange + " tiles of the point below the ship";
+                return "Out of range: within " + MaxRange + " tiles of the point below the ship";
             if (Find.World.Impassable(t.Tile) || Find.WorldGrid[t.Tile].WaterCovered) return "Cannot land here (water or impassable)";
             MapParent mp = Find.WorldObjects.MapParentAt(t.Tile);
             if (mp != null && !mp.HasMap)
@@ -354,8 +379,8 @@ namespace LIK
             string p = Problem(t);
             if (p != null) return p.Colorize(ColoredText.WarningColor);
             MapParent mp = Find.WorldObjects.MapParentAt(t.Tile);
-            if (mp == null) return "Drop onto open land (a camp map is made)";
-            string lab = "Drop into " + mp.LabelCap;
+            if (mp == null) return verb + " onto open land (a camp map is made)";
+            string lab = verb + " into " + mp.LabelCap;
             if (mp.Faction != null && mp.Faction != Faction.OfPlayer && !mp.Faction.HostileTo(Faction.OfPlayer) && (mp is Settlement || (mp is Site site && site.MainSitePartDef.considerEnteringAsAttack)))
                 lab += " - ATTACK: " + mp.Faction.Name + " will become hostile";
             else if (mp.Faction != null && mp.Faction.HostileTo(Faction.OfPlayer)) lab += " (enemy)";
@@ -367,7 +392,7 @@ namespace LIK
         static MapParent createdCamp;
 
         /// <summary>The player cancelled while placing Knights: back to the ship, and a camp made only for this drop is removed again.</summary>
-        static void CancelDrop(Map target)
+        public static void CancelDrop(Map target)
         {
             if (pendingMap == target) pendingMap = null;
             try
@@ -386,9 +411,10 @@ namespace LIK
 
         static bool ChoseTile(Building_KnightHangar hangar, GlobalTargetInfo t)
         {
-            originMap = hangar?.Map;
+            originMap = tileShip;
             createdCamp = null;
-            if (Problem(t) != null || hangar == null || !hangar.Spawned || hangar.StowedKnight == null) return false;
+            if (Problem(t) != null) return false;
+            if (tilePicked == null && (hangar == null || !hangar.Spawned || hangar.StowedKnight == null)) return false;
             MapParent mp = Find.WorldObjects.MapParentAt(t.Tile);
             Map map;
             System.Action onLaunch = null;
@@ -432,6 +458,14 @@ namespace LIK
                 map = GetOrGenerateMapUtility.GetOrGenerateMap(t.Tile, Find.World.info.initialMapSize, null);
             }
             if (map == null) return false;
+            if (tilePicked != null)                              // its own arrival does the 'attacked' part (KnightDeploy.Arrived)
+            {
+                System.Action<Map> then = tilePicked;
+                tilePicked = null;
+                pendingMap = map;
+                GameComponent_LIKDeferred.Next(() => then(map));
+                return true;
+            }
             PickCell(group.Where(ReadyToDrop).ToList(), map, onLaunch);
             return true;
         }
@@ -617,6 +651,7 @@ namespace LIK
             Map m = mapRef(__instance);
             if (m == null) return;
             if (OrbitalDropUtil.pendingMap == m) { __result = true; return; }
+            if (ThunderhawkUtil.KeepsMap(m)) { __result = true; return; }                  // Thunderhawk recovery: pickup map and ship (2026-11-29)
             if (KnightDropDefOf.LIK_KnightDropIncoming != null && m.listerThings.ThingsOfDef(KnightDropDefOf.LIK_KnightDropIncoming).Count > 0) { __result = true; return; }
             // BUG 2026-11-13 (user: cancelled a drop, colonists gone "in limbo"): a ship whose crew all sit in Knights stowed in hangars has no
             // colonist the game can see, so once the view moved to the target map the SHIP map could be removed with them. Keep it.
@@ -772,6 +807,7 @@ namespace LIK
             long tDamage = 0;
             // the blow itself: straight damage, no explosion graphics (no fireball, no fire)
             float radius = size * 0.5f + 3.5f;
+            List<DropToss.Victim> thrown = DropToss.Collect(map, v, r, size);      // everyone near who is not under the Knight (DropToss.cs)
             float dmg = 40f + size * 8f;
             var hit = new HashSet<Thing>();
             Vector3 cv = r.CenterVector3;
@@ -782,13 +818,14 @@ namespace LIK
                 {
                     if (t == this || t == v || !hit.Add(t) || !t.def.useHitPoints && !(t is Pawn)) continue;
                     if (t is Mote || t is Filth) continue;
-                    float d = Mathf.Sqrt((t.TrueCenter() - cv).sqrMagnitude);
+                    float d = (t.TrueCenter() - cv).MagnitudeHorizontal();      // 2026-11-29: was 3D - a pawn's draw height (~8) counted as distance, so pawns were never hurt
                     float amount = dmg * Mathf.Clamp01(1f - 0.75f * d / radius);
                     if (amount < 1f) continue;
                     t.TakeDamage(new DamageInfo(DamageDefOf.Bomb, Mathf.RoundToInt(amount), 0.5f, -1f, null));
                 }
             }
             tDamage = sw.ElapsedMilliseconds;
+            DropToss.TakeCorpses(thrown);
 
             // loud
             DefDatabase<SoundDef>.GetNamedSilentFail("Explosion_GiantBomb")?.PlayOneShot(new TargetInfo(c, map));
@@ -846,6 +883,7 @@ namespace LIK
             if (craterRoof.Count > 0) RoofCollapserImmediate.DropRoofInCells(craterRoof, map);
             tObliterate = sw.ElapsedMilliseconds - tObliterate;
 
+            DropToss.Throw(thrown, map, r, size);
             long tSpawn = sw.ElapsedMilliseconds;
             Inner.Remove(v);
             Destroy();

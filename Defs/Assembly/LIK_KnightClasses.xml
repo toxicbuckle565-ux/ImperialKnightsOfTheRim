@@ -75,6 +75,7 @@
 						<weapon>LIK_Weapon_armiger_siegeclaw</weapon>
 						<turretKey>armL_armiger_siegeclaw</turretKey>
 						<altTurretKeys><li>armL_armiger_clawcleanser</li></altTurretKeys>
+						<autoAlt>true</autoAlt>
 					</li>
 				</options>
 			</li>
@@ -119,6 +120,7 @@
 						<weapon>LIK_Weapon_armiger_siegeclaw</weapon>
 						<turretKey>armR_armiger_siegeclaw</turretKey>
 						<altTurretKeys><li>armR_armiger_clawcleanser</li></altTurretKeys>
+						<autoAlt>true</autoAlt>
 					</li>
 				</options>
 			</li>
@@ -224,6 +226,7 @@
 						<weapon>LIK_Weapon_questoris_hekaton</weapon>
 						<turretKey>armL_questoris_hekaton</turretKey>
 						<altTurretKeys><li>armL_questoris_clawcleanser</li></altTurretKeys>
+						<autoAlt>true</autoAlt>
 					</li>
 					<li>
 						<weapon>LIK_Weapon_questoris_lasimpulsor</weapon>
@@ -282,6 +285,7 @@
 						<weapon>LIK_Weapon_questoris_hekaton</weapon>
 						<turretKey>armR_questoris_hekaton</turretKey>
 						<altTurretKeys><li>armR_questoris_clawcleanser</li></altTurretKeys>
+						<autoAlt>true</autoAlt>
 					</li>
 					<li>
 						<weapon>LIK_Weapon_questoris_lasimpulsor</weapon>

@@ -30,6 +30,9 @@ namespace LIK
         static readonly SimpleCurve TollCurve = new SimpleCurve { new CurvePoint(0f, 1.3f), new CurvePoint(8f, 1.0f), new CurvePoint(20f, 0.55f) };
         static readonly SimpleCurve SpeedCurve = new SimpleCurve { new CurvePoint(0f, 0.85f), new CurvePoint(8f, 1.0f), new CurvePoint(20f, 1.3f) };
 
+        /// <summary>User 2026-11-30: a pawn incapable of violence is incapable of piloting a Knight (the skill is disabled too, LIK_Piloting.xml).</summary>
+        public static bool Incapable(Pawn p) { return p != null && p.WorkTagIsDisabled(WorkTags.Violent); }
+
         public static int Level(Pawn p)
         {
             if (p?.skills == null || PilotingDefOf.LIK_Piloting == null) return 0;
@@ -115,8 +118,14 @@ namespace LIK
     {
         static void Postfix(VehicleRoleHandler __instance, Pawn pawn, ref bool __result)
         {
-            if (!__result || !LIKMod.I.requireSkill) return;
-            if ((__instance.role.HandlingTypes & HandlingType.Movement) == 0) return;
+            if (!__result || (__instance.role.HandlingTypes & HandlingType.Movement) == 0) return;
+            if (BoardReasons.IsKnight(__instance.vehicle) && PilotingUtil.Incapable(pawn))
+            {
+                __result = false;
+                JobFailReason.Is("is incapable of violence and cannot pilot a Knight");
+                return;
+            }
+            if (!LIKMod.I.requireSkill) return;
             if (PilotTraining.NeedsThrone(__instance.vehicle) && !PilotTraining.Bonded(pawn))
             {
                 __result = false;

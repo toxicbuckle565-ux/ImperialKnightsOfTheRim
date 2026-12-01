@@ -19,7 +19,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -47,7 +47,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -75,7 +75,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -103,7 +103,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -131,7 +131,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -159,7 +159,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -187,7 +187,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -215,7 +215,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -243,7 +243,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -271,7 +271,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -299,7 +299,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -327,7 +327,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -355,7 +355,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -383,7 +383,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>
@@ -411,7 +411,7 @@
 		<thingCategories>
 			<li>LIK_STC</li>
 		</thingCategories>
-		<tradeability>Sellable</tradeability>
+		<tradeability>All</tradeability>
 		<tradeTags>
 			<li>Artifact</li>
 		</tradeTags>

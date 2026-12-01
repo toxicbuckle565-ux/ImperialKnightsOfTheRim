@@ -98,6 +98,7 @@ namespace LIK
         public int headIndex;                                    // index into the class's heads
         public bool lifeSupport;                                 // optional life-support module fitted
         public bool voidShield;                                  // optional void shield generator fitted
+        public List<KnightModuleDef> modules = new List<KnightModuleDef>();   // module slots (KnightModules.cs)
         public bool paint;                                       // a paint scheme was chosen (paintable classes)
         public Color paintOne = Color.white, paintTwo = Color.white, paintThree = Color.white;
         public List<KnightSticker> stickers = new List<KnightSticker>();                // stickers chosen with the paint scheme (Stickers.cs)
@@ -121,6 +122,7 @@ namespace LIK
                 if (cls.heads.Count > 0) list.Add(cls.heads[Mathf.Clamp(headIndex, 0, cls.heads.Count - 1)].item);
                 if (lifeSupport && cls.lifeSupport != null) list.Add(cls.lifeSupport);
                 if (voidShield && cls.voidShield != null) list.Add(cls.voidShield);
+                foreach (KnightModuleDef m in modules) if (m?.item != null) list.Add(m.item);
                 for (int i = 0; i < cls.mounts.Count; i++)
                 {
                     if (i >= turretKeys.Count || turretKeys[i] == KnightMount.None) continue;      // empty mount: nothing to deliver (unarmed assembly, user 2026-11-25)
@@ -140,6 +142,9 @@ namespace LIK
             Scribe_Values.Look(ref headIndex, "headIndex", 0);
             Scribe_Values.Look(ref lifeSupport, "lifeSupport", false);
             Scribe_Values.Look(ref voidShield, "voidShield", false);
+            Scribe_Collections.Look(ref modules, "modules", LookMode.Def);
+            if (modules == null) modules = new List<KnightModuleDef>();
+            modules.RemoveAll(m => m == null);
             Scribe_Values.Look(ref paint, "paint", false);
             Scribe_Values.Look(ref paintOne, "paintOne", Color.white);
             Scribe_Collections.Look(ref stickers, "stickers", LookMode.Deep);
@@ -225,9 +230,13 @@ namespace LIK
     public class CompKnightHead : ThingComp
     {
         public string headId;
+        public Dictionary<string, int> modeShells = new Dictionary<string, int>();      // arms with two modes: rounds in the gun half that is not fitted now (WeaponModeUtil.Swap)
         public bool lifeSupport;            // a life-support module is fitted (see TollUtil.LifeSupportFactors)
         public bool protectHome = true;     // user 2026-11-25: this Knight's weapons spare the colony's walls / buildings on home maps (HomeProtection.cs)
         public bool voidShield;             // a void shield generator is fitted
+        public List<KnightModuleDef> modules = new List<KnightModuleDef>();   // fitted modules (KnightModules.cs); saved
+        public int rallyTick;               // last war-horn rally (war-horn array); saved
+        public bool lightsOn = true;        // searchlight switch; saved
         public float shieldCharge = -1f;    // remaining shield (<0 = not yet initialised = full)
         public float ionCharge = -1f;       // ion gauntlet shield energy (<0 = full); IonShield.cs
         public int ionDownUntil, lastIonHit;
@@ -240,6 +249,7 @@ namespace LIK
         public int lastHornTick = -99999;   // war horn (KnightSound); not saved
         public bool groundAttack;           // the player allowed this Knight's weapons to be aimed at bare ground (GroundAttack.cs); saved
         public bool rocketsOpen;            // Acastus: the top rocket launcher is raised (open body picture)
+        public bool rocketsAuto;            // raised by Seek & destroy, so it may stow it again (a launcher the player raised stays up); saved
         public RetextureDef skinBeforeRockets; // livery to restore when the launcher is stowed
         public bool paintInit;              // paintable Knight: its colours were set up (KnightPaint.EnsureInitial)
         public List<KnightSticker> stickers = new List<KnightSticker>(); // stickers (Stickers.cs)
@@ -281,7 +291,9 @@ namespace LIK
 
         public override string CompInspectStringExtra()
         {
-            string s = voidShield ? "Void shield: " + Mathf.RoundToInt(shieldCharge < 0f ? ShieldMax : shieldCharge) + " / " + Mathf.RoundToInt(ShieldMax) : null;
+            string s = modules.Count > 0 ? "Modules: " + string.Join(", ", modules.Select(m => m.label)) : null;
+            string vsText = voidShield ? "Void shield: " + Mathf.RoundToInt(shieldCharge < 0f ? ShieldMax : shieldCharge) + " / " + Mathf.RoundToInt(ShieldMax) : null;
+            if (vsText != null) s = s == null ? vsText : s + "\n" + vsText;
             // graviton singularity cannon heat (Gravity.cs Overload)
             if (parent is VehiclePawn hv && hv.CompVehicleTurrets != null)
                 foreach (VehicleTurret t in hv.CompVehicleTurrets.Turrets)
@@ -297,12 +309,20 @@ namespace LIK
         {
             base.PostExposeData();
             Scribe_Values.Look(ref headId, "headId");
+            Scribe_Collections.Look(ref modeShells, "modeShells", LookMode.Value, LookMode.Value);
+            if (modeShells == null) modeShells = new Dictionary<string, int>();
             Scribe_Values.Look(ref lifeSupport, "lifeSupport", false);
             Scribe_Values.Look(ref voidShield, "voidShield", false);
+            Scribe_Collections.Look(ref modules, "modules", LookMode.Def);
+            if (modules == null) modules = new List<KnightModuleDef>();
+            modules.RemoveAll(m => m == null);
+            Scribe_Values.Look(ref rallyTick, "rallyTick", 0);
+            Scribe_Values.Look(ref lightsOn, "lightsOn", true);
             Scribe_Values.Look(ref shieldCharge, "shieldCharge", -1f);
             Scribe_Values.Look(ref ionCharge, "ionCharge", -1f);
             Scribe_Values.Look(ref ionDownUntil, "ionDownUntil", 0);
             Scribe_Values.Look(ref rocketsOpen, "rocketsOpen", false);
+            Scribe_Values.Look(ref rocketsAuto, "rocketsAuto", false);
             Scribe_Values.Look(ref groundAttack, "groundAttack", false);
             Scribe_Values.Look(ref protectHome, "protectHome", true);
             Scribe_Values.Look(ref ionMode, "ionMode", 0);
@@ -395,7 +415,7 @@ namespace LIK
     }
 
     // ------------------------------------------------------------------ the hangar building
-    public partial class Building_KnightHangar : Building, IThingHolder     // stowing + orbital drop: OrbitalDrop.cs
+    public partial class Building_KnightHangar : Building, IThingHolderTickable     // stowing + orbital drop: OrbitalDrop.cs
     {
         public HangarOrder order;
 
@@ -403,17 +423,7 @@ namespace LIK
         int HalfX { get { return (def.size.x - 1) / 2; } }
         int HalfZ { get { return (def.size.z - 1) / 2; } }
 
-        public IntVec3 SlotCell(int i)
-        {
-            CellRect r = this.OccupiedRect();                             // 2026-11-27: from the occupied rect (the hangar can now be placed rotated)
-            if (KnightFacing == Rot4.West || KnightFacing == Rot4.East)   // sideways hangars: the apron is the outer column pair
-            {
-                int hgt = r.Height, col = i / hgt;
-                return new IntVec3(KnightFacing == Rot4.West ? r.minX + col : r.maxX - col, Position.y, r.minZ + i % hgt);
-            }
-            int w = r.Width;                                              // delivery area: bottom two rows (same cells as before for old hangars)
-            return new IntVec3(r.minX + i % w, Position.y, r.minZ + i / w);
-        }
+        public IntVec3 SlotCell(int i) { List<IntVec3> l = SlotCells; return l[i % l.Count]; }        // the free apron cells (HangarSolid.cs)
 
         /// <summary>Footprint check against the hangar's size extension (the single Knight hangar accepts every class).</summary>
         public bool Supports(KnightClassDef c)
@@ -465,7 +475,7 @@ namespace LIK
             float bd = float.MaxValue;
             foreach (Thing t in Map.listerThings.ThingsOfDef(def))
             {
-                if (!t.Spawned || t.IsForbidden(pawn) || IsSlotCell(t.Position) || (exclude != null && exclude.Contains(t))) continue;
+                if (!t.Spawned || t.IsForbidden(pawn) || IsDelivered(t) || (exclude != null && exclude.Contains(t))) continue;
                 if (!pawn.CanReach(t, PathEndMode.Touch, Danger.Some) || !pawn.CanReserve(t)) continue;
                 float d = (t.Position - pawn.Position).LengthHorizontalSquared;
                 if (d < bd) { bd = d; best = t; }
@@ -473,10 +483,11 @@ namespace LIK
             return best;
         }
 
-        public bool Complete(Pawn doer)
+        /// <summary>free: the instant build button - missing parts are ignored (InstantBuild.cs).</summary>
+        public bool Complete(Pawn doer, bool free = false)
         {
             if (order == null || !Spawned) return false;
-            if (order.refit) return CompleteRefit(doer);
+            if (order.refit) return CompleteRefit(doer, free);
             if (FindDockedKnight() != null || StowedKnight != null) return false;   // the bay is occupied by a docked or stowed Knight
             if (KnightSpotBlocked(order.cls.vehicle) != null) return false;          // never wipe a wall behind the hangar
             List<ThingDef> req = order.RequiredItems;
@@ -484,7 +495,7 @@ namespace LIK
             for (int i = 0; i < req.Count; i++)
             {
                 Thing t = ItemAt(i);
-                if (t == null) return false;
+                if (t == null) { if (free) continue; return false; }
                 items.Add(t);
             }
             KnightClassDef cls = order.cls;
@@ -494,7 +505,7 @@ namespace LIK
             if (order.skin != null) knight.SetRetexture(order.skin);
             KnightLoadout.SetHead(knight, cls, order.headIndex);
             CompKnightHead kc = knight.GetComp<CompKnightHead>();
-            if (kc != null) { kc.lifeSupport = order.lifeSupport && cls.lifeSupport != null; kc.voidShield = order.voidShield && cls.voidShield != null; kc.shieldCharge = -1f; }
+            if (kc != null) { kc.lifeSupport = order.lifeSupport && cls.lifeSupport != null; kc.voidShield = order.voidShield && cls.voidShield != null; kc.shieldCharge = -1f; KnightModules.Set(knight, order.modules); }
             foreach (Thing t in items) t.Destroy();
             GenSpawn.Spawn(knight, KnightCell(knight.VehicleDef), Map, KnightFacing, WipeMode.VanishOrMoveAside, false);   // feet on the drawn bay (true 35-degree art)
             knight.GetComp<CompKnightHead>()?.Apply();          // after the skin, which can reset the drawing
@@ -528,7 +539,7 @@ namespace LIK
         }
 
         /// <summary>Pieces a refit needs: the new weapon of every changed mount and a new head if it changed.</summary>
-        public static List<ThingDef> RefitNeeds(VehiclePawn v, KnightClassDef cls, IList<string> keys, int headIdx, bool ls, bool vs, List<ThingDef> returned)
+        public static List<ThingDef> RefitNeeds(VehiclePawn v, KnightClassDef cls, IList<string> keys, int headIdx, bool ls, bool vs, List<ThingDef> returned, List<KnightModuleDef> mods = null)
         {
             var need = new List<ThingDef>();
             List<string> cur = CurrentKeys(v, cls);
@@ -558,6 +569,7 @@ namespace LIK
                 if (vs) need.Add(cls.voidShield);
                 else if (returned != null) returned.Add(cls.voidShield);
             }
+            KnightModules.RefitNeeds(v, mods, need, returned);
             return need;
         }
 
@@ -565,7 +577,7 @@ namespace LIK
         /// DEV (user 2026-11-11): change a Knight's weapons / modules on the spot, anywhere on the map - no hangar, no pieces taken from stock,
         /// nothing returned, and the new weapons arrive with full magazines. Used by the dev refit window (Window_ConfigureKnight.devFree).
         /// </summary>
-        public static void DevRefit(VehiclePawn v, KnightClassDef cls, IList<string> keys, int headIdx, bool ls, bool vs)
+        public static void DevRefit(VehiclePawn v, KnightClassDef cls, IList<string> keys, int headIdx, bool ls, bool vs, List<KnightModuleDef> mods = null)
         {
             if (v == null || cls == null || !v.Spawned) return;
             KnightLoadout.Apply(v, cls, keys);
@@ -573,6 +585,7 @@ namespace LIK
             if (cls.heads.Count > 0) { KnightLoadout.SetHead(v, cls, headIdx); if (lc != null) lc.Apply(); }
             if (lc != null && cls.lifeSupport != null) lc.lifeSupport = ls;
             if (lc != null && cls.voidShield != null) { if (lc.voidShield != vs) lc.shieldCharge = -1f; lc.voidShield = vs; }
+            KnightModules.Set(v, mods);
             CompVehicleTurrets ct = v.CompVehicleTurrets;
             if (ct != null && ct.Turrets != null)
                 foreach (VehicleTurret t in ct.Turrets)
@@ -615,20 +628,21 @@ namespace LIK
         }
 
         /// <summary>A refit order for the docked Knight (user 2026-11-26): pawns deliver the new pieces, then fit them (CompleteRefit).</summary>
-        public bool OrderRefit(VehiclePawn v, KnightClassDef cls, IList<string> keys, int headIdx, bool ls, bool vs)
+        public bool OrderRefit(VehiclePawn v, KnightClassDef cls, IList<string> keys, int headIdx, bool ls, bool vs, List<KnightModuleDef> mods = null)
         {
             if (!Spawned || ServicedKnight != v) { Messages.Message("The Knight is no longer docked here.", this, MessageTypeDefOf.RejectInput, false); return false; }
-            List<ThingDef> need = RefitNeeds(v, cls, keys, headIdx, ls, vs, null);
-            if (need.Count == 0 && (v.GetComp<CompKnightHead>()?.lifeSupport ?? false) == ls && (v.GetComp<CompKnightHead>()?.voidShield ?? false) == vs)
+            if (mods == null) mods = KnightModules.Of(v).ToList();
+            List<ThingDef> need = RefitNeeds(v, cls, keys, headIdx, ls, vs, null, mods);
+            if (need.Count == 0 && KnightModules.Same(v, mods) && (v.GetComp<CompKnightHead>()?.lifeSupport ?? false) == ls && (v.GetComp<CompKnightHead>()?.voidShield ?? false) == vs)
             { Messages.Message("Nothing to change.", this, MessageTypeDefOf.RejectInput, false); return false; }
             if (order != null) CancelOrder();
-            order = new HangarOrder { cls = cls, refit = true, refitItems = need, turretKeys = new List<string>(keys), headIndex = headIdx, lifeSupport = ls, voidShield = vs };
+            order = new HangarOrder { cls = cls, refit = true, refitItems = need, turretKeys = new List<string>(keys), headIndex = headIdx, lifeSupport = ls, voidShield = vs, modules = mods };
             Messages.Message(v.LabelShort + " refit ordered. Builders will bring the new pieces to the hangar and fit them.", this, MessageTypeDefOf.PositiveEvent, false);
             return true;
         }
 
         /// <summary>Fit the delivered pieces on the docked Knight; the pieces taken off come back as items.</summary>
-        bool CompleteRefit(Pawn doer)
+        bool CompleteRefit(Pawn doer, bool free = false)
         {
             VehiclePawn v = ServicedKnight;
             if (v == null || KnightLoadout.ClassFor(v.VehicleDef) != order.cls) return false;
@@ -637,17 +651,18 @@ namespace LIK
             for (int i = 0; i < req.Count; i++)
             {
                 Thing t = ItemAt(i);
-                if (t == null) return false;
+                if (t == null) { if (free) continue; return false; }
                 items.Add(t);
             }
             KnightClassDef cls = order.cls;
             var returned = new List<ThingDef>();
-            RefitNeeds(v, cls, order.turretKeys, order.headIndex, order.lifeSupport, order.voidShield, returned);
+            RefitNeeds(v, cls, order.turretKeys, order.headIndex, order.lifeSupport, order.voidShield, returned, order.modules);
             foreach (Thing t in items) t.SplitOff(1).Destroy();
             KnightLoadout.Apply(v, cls, order.turretKeys);
             if (!v.Spawned) OrbitalDropDraw.ForgetTurrets(v);       // docked (clamped) Knight: redraw with the new weapons
             if (cls.heads.Count > 0) { KnightLoadout.SetHead(v, cls, order.headIndex); v.GetComp<CompKnightHead>()?.Apply(); }
             CompKnightHead lc = v.GetComp<CompKnightHead>();
+            KnightModules.Set(v, order.modules);
             if (lc != null && cls.lifeSupport != null) lc.lifeSupport = order.lifeSupport;
             if (lc != null && cls.voidShield != null) { if (lc.voidShield != order.voidShield) lc.shieldCharge = -1f; lc.voidShield = order.voidShield; }
             foreach (ThingDef d in returned) GenPlace.TryPlaceThing(ThingMaker.MakeThing(d), SlotCell(0), Map, ThingPlaceMode.Near);
@@ -700,6 +715,7 @@ namespace LIK
         {
             base.TickRare();
             if (!Spawned) return;
+            EnsureParts();
             VehiclePawn k = FindDockedKnight();
             if (k != docked) { docked = k; serviceNotified = false; }
             CheckDockArrival();                                   // docking = stowing (2026-11-22)
@@ -724,6 +740,9 @@ namespace LIK
                     changed = true;
                     if (c.HealthPercent < 1f) anyLeft = true;
                 }
+            // a stowed Knight is frozen (stasis, ShouldTickContents) so its void shield cannot recharge by itself: the dock tops it up
+            CompKnightHead vsc = v.Spawned ? null : v.GetComp<CompKnightHead>();
+            if (vsc != null && vsc.voidShield) vsc.shieldCharge = vsc.ShieldMax;
             CompVehicleTurrets turrets = v.CompVehicleTurrets;
             if (turrets != null)
 
@@ -740,6 +759,22 @@ namespace LIK
                     if (t.loadedAmmo == null && t.def.ammunition != null) t.loadedAmmo = t.def.ammunition.AllowedThingDefs.FirstOrDefault();
                     if (t.savedAmmoType == null) t.savedAmmoType = t.loadedAmmo;
                     t.SetMagazineCount(cap);
+                    changed = true;
+                }
+            // the gun half of a two-mode arm that is switched to its other mode
+            CompKnightHead mh = v.GetComp<CompKnightHead>();
+            if (mh != null && turrets != null)
+                foreach (string key in mh.modeShells.Keys.ToList())
+                {
+                    if (turrets.GetTurret(key) != null) continue; KnightClassDef mc = KnightLoadout.ClassFor(v.VehicleDef);
+                    if (mc == null || !mc.mounts.Any(m => m.options.Any(o => o.altTurretKeys != null && o.altTurretKeys.Contains(key) && turrets.GetTurret(o.turretKey) != null))) continue;      // that arm is no longer fitted
+                    VehicleTurret r = turrets.Props.turrets.FirstOrDefault(x => x.key == key);
+                    if (r?.def?.ammunition == null) continue;
+                    int miss = r.def.magazineCapacity - mh.modeShells[key];
+                    if (miss <= 0) continue;
+                    ThingDef am = r.def.ammunition.AllowedThingDefs.FirstOrDefault() ?? ThingDefOf.Steel;
+                    if (!DockUtil.Take(Map, am, Mathf.CeilToInt(miss * r.def.chargePerAmmoCount))) { shortage = true; anyLeft = true; lastShortOf = am; continue; }
+                    mh.modeShells[key] = r.def.magazineCapacity;
                     changed = true;
                 }
             if (shortage && Find.TickManager.TicksGame - lastShortageTick > 5000)
@@ -809,6 +844,7 @@ namespace LIK
                 };
             }
             foreach (Gizmo g in DropGizmos()) yield return g;
+            if (InstantBuild.On) foreach (Gizmo g in InstantBuild.Hangar(this)) yield return g;
             if (order != null)
                 yield return new Command_Action
                 {
@@ -950,6 +986,7 @@ namespace LIK
             headIdx = Building_KnightHangar.CurrentHeadIndex(knight, c);
             lsOn = knight.GetComp<CompKnightHead>()?.lifeSupport ?? false;
             vsOn = knight.GetComp<CompKnightHead>()?.voidShield ?? false;
+            LoadMods(KnightModules.Of(knight));
             skinIdx = 0; paintChoice = null;
         }
 
@@ -968,6 +1005,7 @@ namespace LIK
             headIdx = Building_KnightHangar.CurrentHeadIndex(knight, c);
             lsOn = knight.GetComp<CompKnightHead>()?.lifeSupport ?? false;
             vsOn = knight.GetComp<CompKnightHead>()?.voidShield ?? false;
+            LoadMods(KnightModules.Of(knight));
             skinIdx = 0; paintChoice = null;
         }
 
@@ -982,6 +1020,7 @@ namespace LIK
             headIdx = 0;
             lsOn = from != null && from.lifeSupport;
             vsOn = from != null && from.voidShield;
+            LoadMods(from?.modules);
             if (from != null)
             {
                 headIdx = Mathf.Clamp(from.headIndex, 0, Mathf.Max(0, c.heads.Count - 1));
@@ -1235,10 +1274,10 @@ namespace LIK
             {
                 // every change is applied the moment it is picked: nothing is taken from stock and nothing is handed back
                 var devOrder = BuildOrder();
-                if (Building_KnightHangar.RefitNeeds(refitKnight, cls, devOrder.turretKeys, headIdx, lsOn, vsOn, new List<ThingDef>()).Count > 0
+                if (Building_KnightHangar.RefitNeeds(refitKnight, cls, devOrder.turretKeys, headIdx, lsOn, vsOn, new List<ThingDef>(), Mods).Count > 0 || !KnightModules.Same(refitKnight, Mods)
                     || (refitKnight.GetComp<CompKnightHead>()?.lifeSupport ?? false) != lsOn || (refitKnight.GetComp<CompKnightHead>()?.voidShield ?? false) != vsOn
                     || !Building_KnightHangar.CurrentKeys(refitKnight, cls).SequenceEqual(devOrder.turretKeys))
-                    Building_KnightHangar.DevRefit(refitKnight, cls, devOrder.turretKeys, headIdx, lsOn, vsOn);
+                    Building_KnightHangar.DevRefit(refitKnight, cls, devOrder.turretKeys, headIdx, lsOn, vsOn, Mods);
                 Widgets.Label(new Rect(rx, y, rw, 24f), "Dev mode");
                 y += 24f;
                 Text.Font = GameFont.Tiny;
@@ -1257,7 +1296,7 @@ namespace LIK
             if (refitKnight != null)
             {
                 refitKeys = order.turretKeys;
-                foreach (ThingDef d in Building_KnightHangar.RefitNeeds(refitKnight, cls, refitKeys, headIdx, lsOn, vsOn, null)) need[d] = need.ContainsKey(d) ? need[d] + 1 : 1;
+                foreach (ThingDef d in Building_KnightHangar.RefitNeeds(refitKnight, cls, refitKeys, headIdx, lsOn, vsOn, null, Mods)) need[d] = need.ContainsKey(d) ? need[d] + 1 : 1;
                 if (need.Count == 0) { Text.Font = GameFont.Tiny; Widgets.Label(new Rect(rx, y, rw, 36f), "Pick a different weapon or head to change something."); Text.Font = GameFont.Small; y += 36f; }
             }
             else foreach (ThingDef d in order.RequiredItems) need[d] = need.ContainsKey(d) ? need[d] + 1 : 1;
@@ -1275,7 +1314,7 @@ namespace LIK
             Rect confirm = new Rect(rx, inRect.height - 44f, 190f, 38f);
             if (refitKnight != null)
             {
-                if (Widgets.ButtonText(confirm, hangar.order != null ? "Replace order with refit" : "Order refit") && hangar.OrderRefit(refitKnight, cls, refitKeys, headIdx, lsOn, vsOn)) Close();
+                if (Widgets.ButtonText(confirm, hangar.order != null ? "Replace order with refit" : "Order refit") && hangar.OrderRefit(refitKnight, cls, refitKeys, headIdx, lsOn, vsOn, Mods)) Close();
             }
             else if (Widgets.ButtonText(confirm, hangar.order != null ? "Replace current order" : "Order assembly"))
             {
@@ -1289,7 +1328,7 @@ namespace LIK
         HangarOrder BuildOrder()
         {
             KnightClassDef cls = classes[classIdx];
-            var o = new HangarOrder { cls = cls, skin = skinIdx == 0 || skinIdx > cls.skins.Count ? null : cls.skins[skinIdx - 1], headIndex = headIdx, lifeSupport = lsOn, voidShield = vsOn,
+            var o = new HangarOrder { cls = cls, skin = skinIdx == 0 || skinIdx > cls.skins.Count ? null : cls.skins[skinIdx - 1], headIndex = headIdx, lifeSupport = lsOn, voidShield = vsOn, modules = Mods,
                                       paint = paintChoice != null, paintOne = paintChoice?.one ?? Color.white, paintTwo = paintChoice?.two ?? Color.white, paintThree = paintChoice?.three ?? Color.white,
                                       stickers = paintChoice?.stickers != null ? paintChoice.stickers.Select(x => x.Copy()).ToList() : new List<KnightSticker>() };
             for (int i = 0; i < cls.mounts.Count; i++) o.turretKeys.Add(choice[i] < 0 || (refitKnight == null && !devFree) ? KnightMount.None : cls.mounts[i].options[choice[i]].turretKey);
@@ -1429,7 +1468,12 @@ namespace LIK
                 pawn.rotationTracker.FaceTarget(Hangar.Position);
                 o.work += pawn.GetStatValue(StatDefOf.GeneralLaborSpeed);
                 if (pawn.IsHashIntervalTick(80)) FleckMaker.ThrowMicroSparks(pawn.DrawPos, pawn.Map);
-                if (o.work < o.WorkNeeded) return;
+                if (o.work < o.WorkNeeded)
+                {
+                    // Steam 2026-11-25 (aManInBlack: "pawns starve"): an endless toil is never interrupted for food or sleep unless it asks; progress is kept
+                    if (pawn.IsHashIntervalTick(1000)) pawn.jobs.CheckForJobOverride();
+                    return;
+                }
                 if (!Hangar.Complete(pawn))
                 {
                     Messages.Message(o.refit ? "The refit could not be completed: a piece is missing from the delivery row, or the Knight left the bay." : "The assembly could not be completed: a part is missing from the delivery row, or a Knight is docked in the bay.", Hangar, MessageTypeDefOf.RejectInput, false);

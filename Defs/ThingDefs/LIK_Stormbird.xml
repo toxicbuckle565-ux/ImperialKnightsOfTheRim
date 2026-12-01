@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<!-- The Stormbird (user 2026-11-30), like the Thunderhawk: the same code, bigger -->
+	<ThingDef ParentName="BuildingBase" MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_StormbirdCraft</defName>
+		<label>Stormbird</label>
+		<description>A Stormbird, the heavy lander that came before the Thunderhawk. It carries people and a great deal of cargo to other places and to orbit, and from its landing pad on a gravship in orbit it can bring Knights of any class back to the hangars, or support the ground with bolter broadsides and Dreadstrike missiles.</description>
+		<thingClass>LIK.Building_ThunderhawkCraft</thingClass>
+		<preventDroppingThingsOn>true</preventDroppingThingsOn>
+		<altitudeLayer>Building</altitudeLayer>
+		<pathCost>50</pathCost>
+		<blockWind>true</blockWind>
+		<passability>PassThroughOnly</passability>
+		<fillPercent>0.5</fillPercent>
+		<size>(22,10)</size>
+		<graphicData>
+			<graphicClass>Graphic_Single</graphicClass>
+			<texPath>Things/Knights/Stormbird/hull_parked</texPath>
+			<shaderType>Transparent</shaderType>
+			<drawSize>(26.44,26.44)</drawSize>
+			<drawOffset>(-0.72,0,1.96)</drawOffset>
+		</graphicData>
+		<statBases>
+			<MaxHitPoints>5000</MaxHitPoints>
+			<Flammability>0.2</Flammability>
+			<WorkToBuild>140000</WorkToBuild>
+			<Mass>800</Mass>
+		</statBases>
+		<tickerType>Normal</tickerType>
+		<costList>
+			<Steel>2500</Steel>
+			<Plasteel>1100</Plasteel>
+			<ComponentIndustrial>100</ComponentIndustrial>
+			<ComponentSpacer>45</ComponentSpacer>
+		</costList>
+		<canOverlapZones>true</canOverlapZones>
+		<rotatable>false</rotatable>
+		<defaultPlacingRot>North</defaultPlacingRot>
+		<hasInteractionCell>true</hasInteractionCell>
+		<interactionCellOffset>(0,0,-6)</interactionCellOffset>
+		<selectable>true</selectable>
+		<terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+		<soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+		<preventSkyfallersLandingOn>true</preventSkyfallersLandingOn>
+		<drawerType>RealtimeOnly</drawerType>
+		<repairEffect>ConstructMetal</repairEffect>
+		<building>
+			<claimable>false</claimable>
+			<destroySound>BuildingDestroyed_Metal_Big</destroySound>
+			<isInert>true</isInert>
+		</building>
+		<inspectorTabs>
+			<li>ITab_ContentsTransporter</li>
+		</inspectorTabs>
+		<comps>
+			<li Class="CompProperties_Shuttle">
+				<shipDef>LIK_Ship_Stormbird</shipDef>
+			</li>
+			<li Class="CompProperties_Launchable">
+				<fuelPerTile>6</fuelPerTile>
+				<minFuelCost>150</minFuelCost>
+				<skyfallerLeaving>LIK_StormbirdLeaving</skyfallerLeaving>
+				<worldObjectDef>LIK_StormbirdFlying</worldObjectDef>
+				<cooldownTicks>5000</cooldownTicks>
+				<fixedLaunchDistanceMax>200</fixedLaunchDistanceMax>
+				<cooldownEndedMessage>{0} is ready to launch again.</cooldownEndedMessage>
+			</li>
+			<li Class="CompProperties_Transporter">
+				<massCapacity>5000</massCapacity>
+				<max1PerGroup>true</max1PerGroup>
+				<canChangeAssignedThingsAfterStarting>true</canChangeAssignedThingsAfterStarting>
+				<pawnLoadedSound>Shuttle_PawnLoaded</pawnLoadedSound>
+				<pawnExitSound>Shuttle_PawnExit</pawnExitSound>
+				<showMassInInspectString>true</showMassInInspectString>
+			</li>
+			<li Class="CompProperties_Refuelable">
+				<fuelCapacity>1200</fuelCapacity>
+				<targetFuelLevelConfigurable>true</targetFuelLevelConfigurable>
+				<initialConfigurableTargetFuelLevel>1200</initialConfigurableTargetFuelLevel>
+				<fuelFilter>
+					<thingDefs>
+						<li>Chemfuel</li>
+					</thingDefs>
+				</fuelFilter>
+				<fuelLabel>Promethium (chemfuel)</fuelLabel>
+				<fuelGizmoLabel>Promethium</fuelGizmoLabel>
+				<consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
+				<autoRefuelPercent>1</autoRefuelPercent>
+				<showFuelGizmo>true</showFuelGizmo>
+				<drawOutOfFuelOverlay>false</drawOutOfFuelOverlay>
+				<showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>
+				<canEjectFuel>true</canEjectFuel>
+			</li>
+		</comps>
+		<placeWorkers>
+			<li>PlaceWorker_NotUnderRoof</li>
+		</placeWorkers>
+	</ThingDef>
+
+	<TransportShipDef MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_Ship_Stormbird</defName>
+		<label>Stormbird</label>
+		<shipThing>LIK_StormbirdCraft</shipThing>
+		<arrivingSkyfaller>LIK_StormbirdIncoming</arrivingSkyfaller>
+		<leavingSkyfaller>LIK_StormbirdLeaving</leavingSkyfaller>
+		<worldObject>LIK_StormbirdFlying</worldObject>
+		<playerShuttle>true</playerShuttle>
+	</TransportShipDef>
+
+	<WorldObjectDef ParentName="ShuttleWorldObjectBase" MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_StormbirdFlying</defName>
+		<label>Stormbird</label>
+		<description>A Stormbird in flight.</description>
+		<expandingIconTexture>World/WorldObjects/Expanding/LIK_Stormbird</expandingIconTexture>
+		<expandingIconDrawSize>1.5</expandingIconDrawSize>
+		<rotateGraphicWhenTraveling>true</rotateGraphicWhenTraveling>
+	</WorldObjectDef>
+
+	<ThingDef ParentName="ShuttleSkyfallerBase" MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_StormbirdIncoming</defName>
+		<label>Stormbird (incoming)</label>
+		<thingClass>LIK.ThunderhawkIncoming</thingClass>
+		<drawOffscreen>true</drawOffscreen>
+		<graphicData>
+			<graphicClass>Graphic_Single</graphicClass>
+			<texPath>Things/Knights/Stormbird/hull_west</texPath>
+			<drawSize>(26.44,26.44)</drawSize>
+		</graphicData>
+		<size>(22,10)</size>
+		<skyfaller>
+			<anticipationSound>Shuttle_Landing</anticipationSound>
+			<anticipationSoundTicks>250</anticipationSoundTicks>
+			<ticksToImpactRange>490~490</ticksToImpactRange>
+			<minimalRoofDestruction>true</minimalRoofDestruction>
+			<rotationCurve><points><li>(0,0)</li></points></rotationCurve>
+			<zPositionCurve><points><li>(0,0)</li></points></zPositionCurve>
+			<speedCurve><points><li>(0,0.5)</li></points></speedCurve>
+		</skyfaller>
+	</ThingDef>
+
+	<ThingDef ParentName="ShuttleSkyfallerBase" MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_StormbirdLeaving</defName>
+		<label>Stormbird (leaving)</label>
+		<thingClass>LIK.ThunderhawkLeaving</thingClass>
+		<drawOffscreen>true</drawOffscreen>
+		<graphicData>
+			<graphicClass>Graphic_Single</graphicClass>
+			<texPath>Things/Knights/Stormbird/hull_west</texPath>
+			<drawSize>(26.44,26.44)</drawSize>
+		</graphicData>
+		<size>(22,10)</size>
+		<skyfaller>
+			<reversed>true</reversed>
+			<anticipationSound>Shuttle_Leaving</anticipationSound>
+			<anticipationSoundTicks>-10</anticipationSoundTicks>
+			<ticksToImpactRange>0~0</ticksToImpactRange>
+			<ticksToDiscardInReverse>370~370</ticksToDiscardInReverse>
+			<rotationCurve><points><li>(0,0)</li></points></rotationCurve>
+			<zPositionCurve><points><li>(0,0)</li></points></zPositionCurve>
+			<speedCurve><points><li>(0,0.5)</li></points></speedCurve>
+		</skyfaller>
+	</ThingDef>
+
+	<!-- Air support over a map -->
+	<ThingDef MayRequire="Ludeon.RimWorld.Odyssey">
+		<defName>LIK_StormbirdSupport</defName>
+		<label>Stormbird air support</label>
+		<description>A Stormbird supporting the ground from high above.</description>
+		<thingClass>LIK.ThunderhawkSupport</thingClass>
+		<category>Ethereal</category>
+		<tickerType>Normal</tickerType>
+		<drawerType>RealtimeOnly</drawerType>
+		<altitudeLayer>Skyfaller</altitudeLayer>
+		<useHitPoints>false</useHitPoints>
+		<selectable>false</selectable>
+		<drawOffscreen>true</drawOffscreen>
+		<bringAlongOnGravship>false</bringAlongOnGravship>
+		<size>(1,1)</size>
+	</ThingDef>
+</Defs>

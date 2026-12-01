@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<!-- Invisible hitbox pieces of the Knight hangars (user 2026-11-30, Source/HangarSolid.cs). Placed and removed by the hangar; not saved. -->
+	<ThingDef Name="LIK_HangarPartBase" Abstract="True">
+		<category>Building</category>
+		<thingClass>LIK.Building_HangarPart</thingClass>
+		<label>Knight hangar</label>
+		<description>Part of a Knight hangar.</description>
+		<graphicData>
+			<texPath>Things/Knights/Hangar/hangar_candles_0</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<drawerType>None</drawerType>
+		<size>(1,1)</size>
+		<altitudeLayer>Building</altitudeLayer>
+		<selectable>false</selectable>
+		<useHitPoints>false</useHitPoints>
+		<isSaveable>false</isSaveable>
+		<rotatable>false</rotatable>
+		<tickerType>Rare</tickerType>
+		<holdsRoof>true</holdsRoof>
+		<neverMultiSelect>true</neverMultiSelect>
+		<statBases>
+			<Flammability>0</Flammability>
+		</statBases>
+		<building>
+			<isEdifice>false</isEdifice>
+			<isInert>true</isInert>
+			<deconstructible>false</deconstructible>
+			<claimable>false</claimable>
+			<draftAttackNonDeconstructable>false</draftAttackNonDeconstructable>
+		</building>
+	</ThingDef>
+
+	<!-- cabin and gantry pillars -->
+	<LIK.HangarPartDef ParentName="LIK_HangarPartBase">
+		<defName>LIK_HangarSolid</defName>
+		<passability>Impassable</passability>
+		<fillPercent>1</fillPercent>
+	</LIK.HangarPartDef>
+
+	<!-- crates, barrels, tool cart -->
+	<LIK.HangarPartDef ParentName="LIK_HangarPartBase">
+		<defName>LIK_HangarCover</defName>
+		<passability>PassThroughOnly</passability>
+		<fillPercent>0.45</fillPercent>
+		<pathCost>40</pathCost>
+	</LIK.HangarPartDef>
+</Defs>

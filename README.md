@@ -4,12 +4,14 @@ A RimWorld 1.6 / 1.7 (beta) mod: pilot towering Imperial Knights across the Rim.
 
 **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3844956726
 
-## Latest update: Knight Houses
+## Latest update: The Air Wing
 
-![Update: Knight Houses](docs/infographics/11_update.png)
+![Update: The Air Wing](docs/infographics/11_update.png)
 
 ![Imperial Knights of the Rim](docs/infographics/01_intro.png)
 ![The Knights](docs/infographics/02_knights.png)
+![Customisation](docs/infographics/14_customise.gif)
+![Aircraft](docs/infographics/12_aircraft.png)
 
 **Every weapon, the buildings and the roadmap:** see [docs/infographics](docs/infographics/README.md).
 
@@ -29,6 +31,9 @@ Five Knight classes, each with its own weapons, armour and hangar:
 - Paint your house: two-colour schemes per Knight plus heraldic stickers
 - Weapons that behave like the books: shock lances, conversion beams, graviton guns, Ironstorm and Helios missiles
 - Reactor meltdowns and the Noble Sacrifice
+- Eight Knight modules
+- Knight houses: noble and renegade factions with Knights, troops, castles and raids
+- Thunderhawk and Stormbird (Odyssey): recover Knights, land Armigers, air support, travel; painted in your colours
 - Recorded weapon and stomp sounds, weapon glow and muzzle light (adjustable in the mod settings)
 
 ## Requirements
@@ -37,7 +42,7 @@ Five Knight classes, each with its own weapons, armour and hangar:
 - [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
 - [Vehicle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3014915404)
 
-Optional: **Odyssey** (Imperial plasma reactor, orbital Knight drops from a gravship hangar).
+Optional: **Odyssey** (Imperial plasma reactor, orbital Knight drops from a gravship hangar, Thunderhawk and Stormbird).
 
 **Combat Extended:** supported (beta) - Knight weapons and armour are rebalanced for CE automatically when it is active.
 

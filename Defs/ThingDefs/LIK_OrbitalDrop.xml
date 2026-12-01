@@ -17,6 +17,48 @@
 		<size>(1,1)</size>
 	</ThingDef>
 
+	<!-- Thunderhawk recovering Knights to the ship (Source/Thunderhawk.cs, 2026-11-29) -->
+	<ThingDef>
+		<defName>LIK_Thunderhawk</defName>
+		<label>Thunderhawk</label>
+		<description>A Thunderhawk gunship carrying Imperial Knights back to orbit.</description>
+		<thingClass>LIK.KnightThunderhawk</thingClass>
+		<category>Ethereal</category>
+		<tickerType>Normal</tickerType>
+		<drawerType>RealtimeOnly</drawerType>
+		<altitudeLayer>Skyfaller</altitudeLayer>
+		<useHitPoints>false</useHitPoints>
+		<selectable>false</selectable>
+		<drawOffscreen>true</drawOffscreen>
+		<bringAlongOnGravship>false</bringAlongOnGravship>
+		<size>(1,1)</size>
+	</ThingDef>
+
+	<!-- Pawns and bodies thrown by a Knight's landing (Source/DropToss.cs, user 2026-11-29) -->
+	<ThingDef ParentName="PawnFlyerBase">
+		<defName>LIK_PawnTossFlyer</defName>
+		<thingClass>LIK.PawnTossFlyer</thingClass>
+		<pawnFlyer>
+			<flightDurationMin>0.4</flightDurationMin>
+			<flightSpeed>11</flightSpeed>
+		</pawnFlyer>
+	</ThingDef>
+
+	<ThingDef>
+		<defName>LIK_TossedCorpse</defName>
+		<label>thrown body</label>
+		<description>A body thrown by an impact.</description>
+		<thingClass>LIK.TossedCorpse</thingClass>
+		<category>Ethereal</category>
+		<tickerType>Normal</tickerType>
+		<drawerType>RealtimeOnly</drawerType>
+		<altitudeLayer>Skyfaller</altitudeLayer>
+		<useHitPoints>false</useHitPoints>
+		<selectable>false</selectable>
+		<drawOffscreen>true</drawOffscreen>
+		<size>(1,1)</size>
+	</ThingDef>
+
 	<!-- Impact crater: vanilla crater pictures, drawn big, but flat and walkable (not an edifice) so the Knight stands in it. -->
 	<ThingDef Name="LIK_KnightCraterBase" Abstract="True">
 		<label>Knight impact crater</label>

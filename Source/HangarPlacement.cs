@@ -37,6 +37,21 @@ namespace LIK
         static void Prefix(Designator_Place __instance) { Sync(__instance); }
     }
 
+    /// <summary>
+    /// Steam 2026-11-29 (Robert, darkzero): with Ideology only some ideoligions could build the side-facing hangars. Vanilla treats a building
+    /// without a default designator (canGenerateDefaultDesignator = false) as unlocked by an ideoligion; ours is only hidden from the menu.
+    /// </summary>
+    [HarmonyPatch(typeof(Ideo), nameof(Ideo.MembersCanBuild))]
+    public static class Patch_SideHangarNotIdeoLocked
+    {
+        static void Postfix(Thing thing, ref bool __result)
+        {
+            if (__result || thing == null) return;
+            ThingDef d = (thing.def.entityDefToBuild ?? thing.def) as ThingDef;
+            if (d != null && HangarGeo.AllDefs.Contains(d)) __result = true;
+        }
+    }
+
     /// <summary>Same sync right before a click places it (the rotation may have changed this frame).</summary>
     [HarmonyPatch(typeof(Designator_Build), nameof(Designator_Build.DesignateSingleCell))]
     public static class HangarPlacementClick

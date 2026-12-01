@@ -389,7 +389,7 @@ namespace LIK
             else if (refitKnight != null)
             {
                 refitKeys = order.turretKeys;
-                foreach (ThingDef d in Building_KnightHangar.RefitNeeds(refitKnight, cls, refitKeys, headIdx, lsOn, vsOn, null)) need[d] = need.ContainsKey(d) ? need[d] + 1 : 1;
+                foreach (ThingDef d in Building_KnightHangar.RefitNeeds(refitKnight, cls, refitKeys, headIdx, lsOn, vsOn, null, Mods)) need[d] = need.ContainsKey(d) ? need[d] + 1 : 1;
             }
             else foreach (ThingDef d in order.RequiredItems) need[d] = need.ContainsKey(d) ? need[d] + 1 : 1;
             int total = 0, have = 0;
@@ -417,15 +417,15 @@ namespace LIK
             if (devFree)
             {
                 var devOrder = order;
-                if (Building_KnightHangar.RefitNeeds(refitKnight, cls, devOrder.turretKeys, headIdx, lsOn, vsOn, new List<ThingDef>()).Count > 0
+                if (Building_KnightHangar.RefitNeeds(refitKnight, cls, devOrder.turretKeys, headIdx, lsOn, vsOn, new List<ThingDef>(), Mods).Count > 0 || !KnightModules.Same(refitKnight, Mods)
                     || (refitKnight.GetComp<CompKnightHead>()?.lifeSupport ?? false) != lsOn || (refitKnight.GetComp<CompKnightHead>()?.voidShield ?? false) != vsOn
                     || !Building_KnightHangar.CurrentKeys(refitKnight, cls).SequenceEqual(devOrder.turretKeys))
-                    Building_KnightHangar.DevRefit(refitKnight, cls, devOrder.turretKeys, headIdx, lsOn, vsOn);
+                    Building_KnightHangar.DevRefit(refitKnight, cls, devOrder.turretKeys, headIdx, lsOn, vsOn, Mods);
             }
             else if (refitKnight != null)
             {
                 // 2026-11-26 (user: "rather have the pawns do it"): an order builders haul and fit - no more instant refit here
-                if (CogUI.Key(brass, hangar.order != null ? "REPLACE WITH REFIT" : "ORDER REFIT", true) && hangar.OrderRefit(refitKnight, cls, refitKeys, headIdx, lsOn, vsOn)) Close();
+                if (CogUI.Key(brass, hangar.order != null ? "REPLACE WITH REFIT" : "ORDER REFIT", true) && hangar.OrderRefit(refitKnight, cls, refitKeys, headIdx, lsOn, vsOn, Mods)) Close();
             }
             else if (CogUI.Key(brass, hangar.order != null ? "REPLACE ORDER" : "SANCTIFY ORDER", true))
             {
@@ -460,10 +460,9 @@ namespace LIK
 
             // modules
             var mods = new List<KeyValuePair<string, bool>>();
-            float mh = 26f + Mathf.Max(1, (cls.lifeSupport != null ? 1 : 0) + (cls.voidShield != null ? 1 : 0)) * 30f + 4f;
+            float mh = 26f + Mathf.Max(1, (cls.lifeSupport != null ? 1 : 0) + (cls.voidShield != null ? 1 : 0) + KnightModules.Slots(cls)) * 30f + 4f;
             CogUI.Panel(new Rect(x, y, w, mh), "MODULES");
             float my = y + 26f;
-            if (cls.lifeSupport == null && cls.voidShield == null) CogUI.Label(new Rect(x + 10f, my, w - 20f, 22f), "NONE FOR THIS PATTERN", CogUI.G2, 12);
             if (cls.lifeSupport != null)
             {
                 if (Toggle(new Rect(x + 8f, my, w - 16f, 24f), "LIFE SUPPORT", lsOn, cls.lifeSupport,
@@ -476,6 +475,7 @@ namespace LIK
                     "Void shield generator (optional carapace module): absorbs about " + Mathf.RoundToInt(cls.voidShieldCapacity) + " damage, then recharges a few seconds after the last hit. " + Stock(cls.voidShield) + " in stock.")) vsOn = !vsOn;
                 my += 30f;
             }
+            for (int k = 0; k < KnightModules.Slots(cls); k++) { ModuleSlot(new Rect(x + 8f, my, w - 16f, 25f), k, KnightModules.Slots(cls)); my += 30f; }
             y += mh + 10f;
 
             // reactor harmonics (decorative, alive)

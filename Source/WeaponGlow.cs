@@ -130,14 +130,16 @@ namespace LIK
             if (!WeaponGlowData.Weapons.TryGetValue(t.def.defName, out WeaponGlowData.Entry e)) return;
             PreRenderResults r = resultsRef(t);
             if (!r.draw || r.mesh == null) return;
-            DrawPool(t, r, e);
+            if (ShipCover.Seen(t.vehicle.MapHeld, r.position, 3f, 3f) > 0.3f) DrawPool(t, r, e);
             if (!e.pictureGlow || LIKMod.I.weaponGlow <= 0f) return;
             Material gm = GlowMatFor(r.material);
             if (gm == null) return;
             float time = (Find.TickManager.TicksGame + t.vehicle.thingIDNumber * 37) / 60f;
+            float seen = ShipCover.Seen(t.vehicle.MapHeld, r.position, 2f, 2f);
+            if (seen <= 0.01f) return;
             float i = Crewed(t.vehicle) ? 0.75f + 0.12f * Mathf.Sin(time * 2.1f) : 0.25f;       // dim when nobody is aboard (reactor idle)
             i += 0.6f * FlashLeft(t);
-            i *= LIKMod.I.weaponGlow;
+            i *= LIKMod.I.weaponGlow * seen;
             mpb.SetColor(ColorId, new Color(i, i, i, 1f));
             Vector3 p = r.position; p.y += 0.0002f;                       // just over the weapon, under the body covers drawn above it
             Graphics.DrawMesh(r.mesh, p, r.quaternion, gm, 0, null, 0, mpb);
