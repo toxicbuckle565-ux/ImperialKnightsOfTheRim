@@ -11,7 +11,7 @@ namespace LIK
 {
     /// <summary>
     /// LIFE SUPPORT KEEPS THE PILOT (user 2026-11-25: "it also needs to care for the pawn's health, food, sleep, and the mood I'd like it to
-    /// keep stable at a low level, around 10%"). On top of slowing strain / ageing (Toll.cs), a Knight with the life-support module fitted
+    /// keep stable at a low level, around 10%"). On top of slowing strain (Toll.cs), a Knight with the life-support module fitted
     /// looks after everyone sealed inside it:
     ///  - food and rest are kept full (fed and rested through the Throne Mechanicum's feeds)
     ///  - wounds are sealed (untended injuries get tended) and slowly heal

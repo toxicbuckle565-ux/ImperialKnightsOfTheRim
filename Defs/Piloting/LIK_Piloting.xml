@@ -75,6 +75,13 @@
 
 	<!-- ===== jobs ===== -->
 	<JobDef>
+		<defName>LIK_BoardStowedKnight</defName>
+		<driverClass>LIK.JobDriver_BoardStowedKnight</driverClass>
+		<reportString>climbing the gantry into the Knight's Throne.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<JobDef>
 		<defName>LIK_SquireTraining</defName>
 		<driverClass>LIK.JobDriver_SquireTraining</driverClass>
 		<reportString>drilling at the Throne as a squire.</reportString>

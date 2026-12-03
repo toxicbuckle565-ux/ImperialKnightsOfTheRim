@@ -19,7 +19,7 @@ namespace LIK
     /// </summary>
     public static class KnightFacing
     {
-        const int TurnTicks = 120;                                  // at most one turn every 2 s
+        const int TurnTicks = 240;                                  // at most one turn every 4 s (recording 2026-12-02: it flipped to and fro in a swarm)
         static readonly Dictionary<int, int> lastTurn = new Dictionary<int, int>();
 
         static float Clamp360(float a) { a %= 360f; return a < 0f ? a + 360f : a; }
@@ -80,8 +80,11 @@ namespace LIK
                 int s = Score(v, r, foes, guns);
                 if (s > bestScore) { best = r; bestScore = s; }
             }
-            // only a clear gain: at least one more gun on target, and not a coin-flip between equal sides
+            // only a clear gain (recording 2026-12-02: with enemies on both sides it turned back and forth every 2 s as the count shifted by one):
+            // at least two more gun-on-enemy pairs and a third more than now; turning right round needs half again as many
             if (best == cur || bestScore <= have) return false;
+            bool opposite = best == cur.Opposite;
+            if (bestScore < have + 2 || bestScore < have * (opposite ? 1.5f : 1.3f)) return false;
             try { v.Rotation = best; } catch { return false; }
             lastTurn[v.thingIDNumber] = now;
             return true;

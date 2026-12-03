@@ -22,6 +22,11 @@ namespace LIK
             var r = new List<string>();
             if (v == null) return r;
 
+            // machine spirit (2026-12-02): sullen and just refused to wake
+            MachineSpirit sp = v.Faction == Faction.OfPlayer ? SpiritUtil.Of(v) : null;
+            if (sp != null && Find.TickManager != null && sp.refuseUntil > Find.TickManager.TicksGame)
+                r.Add("The machine spirit " + sp.name + " is sullen and refused to wake. Try again in a few seconds, or have a Sacristan perform the rites at a hangar (Crafting work).");
+
             // fuel
             CompFueledTravel fuel = v.CompFueledTravel;
             if (fuel != null && fuel.EmptyTank)

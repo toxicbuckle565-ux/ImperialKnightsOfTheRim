@@ -25,7 +25,14 @@ namespace LIK
         public static void Garrison(Map map)
         {
             if (!(map?.Parent is Settlement s) || s.Faction == null || s.Faction.IsPlayer || !KnightHouseUtil.IsKnightHouse(s.Faction)) return;
-            Faction f = s.Faction;
+            List<VehiclePawn> g = GuardBase(map, s.Faction, MaxGuards, Mathf.Max(MinPoints, StorytellerUtility.DefaultThreatPointsNow(Find.AnyPlayerHomeMap ?? map)));
+            if (Prefs.DevMode && g.Count > 0) Log.Message("[LIK] " + s.Faction.Name + " settlement '" + s.Label + "' is guarded by: " + string.Join(", ", g.Select(k => k.def.label)));
+        }
+
+        /// <summary>Knights of house f posted round its buildings on this map (a settlement, or a quest stronghold - KnightQuests.cs).</summary>
+        public static List<VehiclePawn> GuardBase(Map map, Faction f, int maxGuards, float points)
+        {
+            var guards = new List<VehiclePawn>();
 
             // where the base is: the house's own buildings (whatever layout / mod made them)
             List<Building> own = map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingArtificial).OfType<Building>().Where(b => b.Faction == f).ToList();
@@ -34,9 +41,8 @@ namespace LIK
             IntVec3 centre = area.CenterCell;
             float reach = Mathf.Min(Mathf.Max(area.Width, area.Height) * 0.5f + 18f, GenRadial.MaxRadialPatternRadius - 1f);
 
-            float points = Mathf.Max(MinPoints, StorytellerUtility.DefaultThreatPointsNow(Find.AnyPlayerHomeMap ?? map));
             float spent;
-            List<KnightClassDef> classes = KnightRaidUtil.Pick(f, points, out spent).Take(MaxGuards).ToList();
+            List<KnightClassDef> classes = KnightRaidUtil.Pick(f, points, out spent).Take(maxGuards).ToList();
             if (classes.Count == 0)
             {
                 KnightClassDef any = KnightHouseUtil.ClassesOf(f).FirstOrDefault(c => c.defName.Contains("Questoris")) ?? KnightHouseUtil.ClassesOf(f).FirstOrDefault();
@@ -56,8 +62,9 @@ namespace LIK
                 k.GetComp<CompKnightHead>()?.Apply();
                 placed.Add(new KeyValuePair<IntVec3, float>(spot, Mathf.Max(k.def.size.x, k.def.size.z)));
                 names.Add(k.def.label);
+                guards.Add(k);
             }
-            if (Prefs.DevMode && names.Count > 0) Log.Message("[LIK] " + f.Name + " settlement '" + s.Label + "' is guarded by: " + string.Join(", ", names) + " (" + points.ToString("0") + " pts)");
+            return guards;
         }
 
         /// <summary>A post where the whole Knight stands on open ground: standable, no building, no roof, apart from the other Knights.

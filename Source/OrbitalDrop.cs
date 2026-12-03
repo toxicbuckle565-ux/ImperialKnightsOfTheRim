@@ -732,6 +732,14 @@ namespace LIK
         public int group, firstKnightId = -1; // the drop this Knight belongs to, and the Knight that landed first (sounds the war horn)
         public bool seekOnLanding = true;     // switch Seek & destroy on as it lands (drop window, user 2026-11-13)
         public bool raidDrop;                 // a Knight-house raid opening from orbit (KnightRaids.cs, user 2026-11-25): an AI Knight
+        // CRASH (Last of the House start, user 2026-12-03, preview approved without the white core): a slower burning fall at an angle from
+        // the west, re-entry plume + smoke trail, then the normal impact - the reason the Armiger is wrecked. Never hurts the player's people.
+        public bool crash;
+        public const int CrashTicks = 84;                                      // 1.4 s
+        const float CrashHeight = 40f, CrashSide = 29f;                        // cells: starts up and to the west of the landing spot
+        public void SetCrash() { crash = true; ticksLeft = CrashTicks; seekOnLanding = false; }
+        float CrashEase { get { float q = 1f - ticksLeft / (float)CrashTicks; return q * q * 0.3f + q * 0.7f; } }
+        Vector3 CrashOffset { get { float e = CrashEase; return new Vector3(-(1f - e) * CrashSide, 0f, (1f - e) * CrashHeight); } }
 
         ThingOwner<Thing> Inner { get { return inner ?? (inner = new ThingOwner<Thing>(this, true, LookMode.Deep)); } }
         VehiclePawn Knight { get { return Inner.Count > 0 ? Inner[0] as VehiclePawn : null; } }
@@ -768,6 +776,11 @@ namespace LIK
                 soundPlayed = true;
                 FallSound()?.PlayOneShot(new TargetInfo(Position, Map));   // the incoming whistle
             }
+            if (crash && ticksLeft % 2 == 0 && Map != null)
+            {
+                Vector3 at = this.TrueCenter() + CrashOffset;
+                if (at.ToIntVec3().InBounds(Map)) { FleckMaker.ThrowSmoke(at + new Vector3(-0.6f, 0f, 0.8f), Map, Rand.Range(2.2f, 3.2f)); if (Rand.Chance(0.4f)) FleckMaker.ThrowFireGlow(at, Map, 2f); }
+            }
             if (--ticksLeft <= 0) Impact();
         }
 
@@ -776,8 +789,25 @@ namespace LIK
             VehiclePawn v = Knight;
             if (v == null || delayTicks > 0) return;
             Vector3 c = this.TrueCenter();
-            Vector3 k = c + new Vector3(0f, 0f, Height);
+            Vector3 k = crash ? c + CrashOffset : c + new Vector3(0f, 0f, Height);
             float alt = AltitudeLayer.Skyfaller.AltitudeFor();
+            if (crash)
+            {
+                // re-entry plume trailing back up the path (deep red at the end, orange near the Knight) + a soft halo round it, all UNDER the body
+                Vector3 back = new Vector3(-CrashSide, 0f, CrashHeight).normalized;
+                Vector2 dsz = v.VehicleDef.graphicData.drawSize;
+                float body = Mathf.Max(dsz.x, dsz.y);
+                float flick = 0.9f + 0.1f * Mathf.Sin(Find.TickManager.TicksGame * 1.7f);
+                for (int i = 14; i >= 0; i--)
+                {
+                    float f = i / 14f;
+                    Vector3 p = k + back * (f * body * 2.6f) + new Vector3(Rand.Range(-0.15f, 0.15f), 0f, Rand.Range(-0.15f, 0.15f));
+                    float s = (1f - f) * body * 0.95f + body * 0.2f;
+                    Color col = Color.Lerp(new Color(1f, 0.62f, 0.2f), new Color(0.85f, 0.18f, 0.04f), f) * ((1f - f) * 0.9f * flick);
+                    DropLaunchFx.Quad(DropLaunchFx.Glow, p, alt - 0.02f, s, s, col);
+                }
+                DropLaunchFx.Quad(DropLaunchFx.Glow, k, alt - 0.01f, body * 1.35f, body * 1.35f, new Color(1f, 0.7f, 0.3f) * 0.75f * flick);
+            }
             // user 2026-11-22: re-entry blaze + smoke REMOVED after the in-game test (did not like them; the smoke also hid the body at the
             // landing for a second - smoke draws above the body, below the carapace / pauldrons / guns). Plain fall + shadow + impact.
             OrbitalDropDraw.DrawKnight(v, k, alt);
@@ -807,7 +837,7 @@ namespace LIK
             long tDamage = 0;
             // the blow itself: straight damage, no explosion graphics (no fireball, no fire)
             float radius = size * 0.5f + 3.5f;
-            List<DropToss.Victim> thrown = DropToss.Collect(map, v, r, size);      // everyone near who is not under the Knight (DropToss.cs)
+            List<DropToss.Victim> thrown = crash ? new List<DropToss.Victim>() : DropToss.Collect(map, v, r, size);      // everyone near who is not under the Knight (DropToss.cs)
             float dmg = 40f + size * 8f;
             var hit = new HashSet<Thing>();
             Vector3 cv = r.CenterVector3;
@@ -817,6 +847,7 @@ namespace LIK
                 foreach (Thing t in x.GetThingList(map).ToList())
                 {
                     if (t == this || t == v || !hit.Add(t) || !t.def.useHitPoints && !(t is Pawn)) continue;
+                    if (crash && t.Faction == Faction.OfPlayer) continue;          // the crash start: the survivors are not hurt by their own Armiger
                     if (t is Mote || t is Filth) continue;
                     float d = (t.TrueCenter() - cv).MagnitudeHorizontal();      // 2026-11-29: was 3D - a pawn's draw height (~8) counted as distance, so pawns were never hurt
                     float amount = dmg * Mathf.Clamp01(1f - 0.75f * d / radius);
@@ -871,7 +902,7 @@ namespace LIK
                     if (t == this || t.Destroyed || t is Mote || t is Filth) continue;
                     if (t is Pawn p)
                     {
-                        if (r.Contains(x) && !p.Dead) p.Kill(new DamageInfo(DamageDefOf.Crush, 9999f, 99f, -1f, v));
+                        if (r.Contains(x) && !p.Dead && !(crash && p.Faction == Faction.OfPlayer)) p.Kill(new DamageInfo(DamageDefOf.Crush, 9999f, 99f, -1f, v));
                         continue;
                     }
                     if (t is Plant && !r.Contains(x)) continue;                                    // the rest go with the shockwave
@@ -890,7 +921,7 @@ namespace LIK
             GenSpawn.Spawn(v, c, map, Rot4.South, WipeMode.VanishOrMoveAside);
             v.GetComp<CompKnightHead>()?.Apply();
             // user 2026-11-12: the Knight lands with its engine already running
-            try { if (v.ignition != null && !v.ignition.Drafted && v.CanDraft().Accepted) v.ignition.Drafted = true; }
+            try { if (!crash && v.ignition != null && !v.ignition.Drafted && v.CanDraft().Accepted) v.ignition.Drafted = true; }
             catch (System.Exception e) { Log.Warning("[LIK] Could not start the engine after the drop: " + e.Message); }
             tSpawn = sw.ElapsedMilliseconds - tSpawn;
 
@@ -907,6 +938,11 @@ namespace LIK
             {
                 // a house Knight opening a raid: driven by the AI (MapComponent_KnightSeek); the letter was sent when the drop began
                 MapComponent_KnightSeek.Arrived[v.thingIDNumber] = Find.TickManager.TicksGame;
+            }
+            else if (crash)
+            {
+                for (int i = 0; i < 10; i++) FleckMaker.ThrowSmoke(cv + Gen.RandomHorizontalVector(2f), map, Rand.Range(2f, 3.5f));
+                Messages.Message("The burning " + v.LabelShort + " has crashed down.", v, MessageTypeDefOf.NeutralEvent, false);
             }
             else
             {
@@ -944,6 +980,7 @@ namespace LIK
             Scribe_Values.Look(ref firstKnightId, "firstKnightId", -1);
             Scribe_Values.Look(ref seekOnLanding, "seekOnLanding", true);
             Scribe_Values.Look(ref raidDrop, "raidDrop", false);
+            Scribe_Values.Look(ref crash, "crash", false);
         }
     }
 
@@ -1083,6 +1120,7 @@ namespace LIK
             Map m = factionBase?.Map;
             if (m == null) return true;
             if (OrbitalDropUtil.pendingMap == m) return false;
+            if (WorldComponent_ThunderhawkTransit.Keeps(m)) return false;             // Armigers on their way in
             return KnightDropDefOf.LIK_KnightDropIncoming == null || m.listerThings.ThingsOfDef(KnightDropDefOf.LIK_KnightDropIncoming).Count == 0;
         }
     }

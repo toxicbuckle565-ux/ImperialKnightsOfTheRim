@@ -12,6 +12,9 @@
 		<pawnSingular>renegade retainer</pawnSingular>
 		<pawnsPlural>renegade retainers</pawnsPlural>
 		<leaderTitle>renegade monarch</leaderTitle>
+		<structureMemeWeights Inherit="False">
+			<LIK_Structure_FallenCreed MayRequire="Ludeon.RimWorld.Ideology">1</LIK_Structure_FallenCreed>
+		</structureMemeWeights>
 		<fixedLeaderKinds>
 			<li>LIK_RenegadeNoble</li>
 		</fixedLeaderKinds>

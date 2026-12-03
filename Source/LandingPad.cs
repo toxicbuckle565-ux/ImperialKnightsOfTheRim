@@ -13,6 +13,7 @@ namespace LIK
     {
         public string key, label, desc, defName, knights;
         public int rearmTicks = 15000, rearmSteel = 120, supportFuel = 150;
+        public int SupportFuel { get { return CostConfig.Fuel(supportFuel); } }     // at the cost level
         public ThingDef Def { get { return DefDatabase<ThingDef>.GetNamedSilentFail(defName); } }
         public bool Storm { get { return key == "Stormbird"; } }
         public Texture2D picture;
@@ -209,7 +210,7 @@ namespace LIK
 
         // ------------------------------------------------------------ flying
         // ------------------------------------------------------------ rearming after air support (user 2026-11-29)
-        int RearmSteel { get { return Craft?.rearmSteel ?? 120; } }
+        int RearmSteel { get { return CostConfig.Steel(Craft?.rearmSteel ?? 120); } }
         bool needsRearm; int rearmAt;
         public void BeginRearm() { needsRearm = true; rearmAt = Find.TickManager.TicksGame + (Craft?.rearmTicks ?? 15000); }
         /// <summary>Why its weapons are not ready (null = armed).</summary>
@@ -241,7 +242,7 @@ namespace LIK
                 {
                     checkedFrame = Time.frameCount;
                     RecoveryOrder o = ThunderhawkUtil.OrderOf(this);
-                    away = (o != null && o.flightAt > 0) || ThunderhawkUtil.Flights().Any(k => k.home == this) || SupportUtil.All().Any(k => k.home == this);
+                    away = (o != null && o.flightAt > 0) || ThunderhawkUtil.Flights().Any(k => k.home == this) || SupportUtil.All().Any(k => k.home == this) || WorldComponent_ThunderhawkTransit.InAir(this);
                 }
                 return away;
             }
@@ -266,14 +267,26 @@ namespace LIK
             if (!Spawned) return "the pad is gone";
             Building_ThunderhawkCraft ship = CraftThing;
             if (ship == null) return "no craft stands on this pad";
-            if (ship.TransporterComp.innerContainer.Any || ship.TransporterComp.LoadingInProgressOrReadyToLaunch) return "it is loaded for a flight (unload it or cancel loading)";
+            // people aboard are its crew (user 2026-12-01: recovery and air support need a pilot); cargo is not taken along
+            if (ship.TransporterComp.AnythingLeftToLoad) return "it is still being loaded (finish or cancel loading)";
+            if (ship.TransporterComp.innerContainer.Any(t => !(t is Pawn))) return "there is cargo aboard (unload it)";
             if (!OnShip) return "the pad must stand entirely on gravship floor";
             if (!OrbitalDropUtil.InOrbit(Map)) return "the ship must be in orbit";
             foreach (IntVec3 c in this.OccupiedRect()) if (c.Roofed(Map)) return "the pad must not be roofed";
             RecoveryOrder o = ThunderhawkUtil.OrderOf(this);
             if (o != null && o != mine && o.flightAt == 0) return "it is waiting for Knights to line up";
-            if (Away) return "it is in the air";
+            if (Away) { int back = WorldComponent_ThunderhawkTransit.BackIn(this); return back > 0 ? "it is in the air, back in " + FlightTime.Say(back) : "it is in the air"; }
             return null;
+        }
+
+        /// <summary>Knight recovery, Armiger deployment and air support need a pilot aboard, by the game's own shuttle rule (user 2026-12-01). Null = there is one.</summary>
+        public string NoPilot
+        {
+            get
+            {
+                Building_ThunderhawkCraft ship = CraftThing;
+                return ship == null || ship.ShuttleComp.HasPilot ? null : "no pilot aboard (right-click the craft with a colonist able to pilot)";
+            }
         }
 
         // ------------------------------------------------------------ drawing (the pad itself is in the map mesh)
@@ -290,7 +303,7 @@ namespace LIK
         {
             string s = base.GetInspectString(), st;
             PadCraft c = Craft, o = Ordered;
-            if (c != null) st = c.label + ": " + (NotReady == null ? "ready to fly" : "not ready, " + NotReady) + (RearmState != null ? "\nWeapons: " + RearmState : "");
+            if (c != null) st = c.label + ": " + (NotReady == null ? "ready to fly" + (NoPilot == null ? "" : ", but " + NoPilot) : "not ready, " + NotReady) + (RearmState != null ? "\nWeapons: " + RearmState : "");
             else if (o != null && !AllDelivered)
                 st = "Assembling: " + o.label + "\nWaiting for " + string.Join(", ", o.cost.Where(x => Missing(x.thingDef) > 0).Select(x => Missing(x.thingDef) + " " + x.thingDef.label));
             else if (o != null) st = "Assembling: " + o.label + " (" + Mathf.RoundToInt(100f * Progress) + "%)";
@@ -346,23 +359,24 @@ namespace LIK
             {
                 defaultLabel = "Recover Knights",
                 defaultDesc = "Fly down and bring Knights back to this ship. Choose " + ThunderhawkUtil.Carries(Craft.Storm) + ", from one place, then a spot under open sky: the Knights line " +
-                              "themselves up there, the " + Craft.label + " hovers above, clamps on and flies them up, lowers each one into an empty hangar bay and returns to its pad.",
+                              "themselves up there, the " + Craft.label + " hovers above, clamps on and flies them up, lowers each one into an empty hangar bay and returns to its pad.\n\nNeeds a pilot aboard.",
                 icon = GizmoIcons.Get("LIK_RecoverKnights", null, ThunderhawkGfx.Icon),
                 action = () => Find.WindowStack.Add(new Dialog_KnightRecovery(this))
             };
             string why = NotReady;
-            if (why != null) go.Disable(why.CapitalizeFirst() + ".");
+            string whyGo = why ?? NoPilot;
+            if (whyGo != null) go.Disable(whyGo.CapitalizeFirst() + ".");
             yield return go;
             int dfuel = KnightDeploy.Fuel(Craft.Storm);
             var dep = new Command_Action
             {
                 defaultLabel = "Deploy Armigers",
                 defaultDesc = "Land Armigers on the planet below: up to " + (Craft.Storm ? 4 : 3) + " from this ship, each with a pilot aboard. They undock and line up on open deck, the " + Craft.label +
-                              " clamps them, flies down and lowers them where you choose, drafted and ready. Then it returns to its pad.\n\nUses " + dfuel + " promethium.",
+                              " clamps them, flies down and lowers them where you choose, engines running and Seek & destroy on. Then it returns to its pad.\n\nThe craft needs a pilot aboard too. Uses " + dfuel + " promethium.",
                 icon = GizmoIcons.Get("LIK_Undock", DefDatabase<VehicleDef>.GetNamedSilentFail("LIK_Armiger"), ThunderhawkGfx.Icon),
                 action = () => Find.WindowStack.Add(new Dialog_DeployArmigers(this))
             };
-            if (why != null) dep.Disable(why.CapitalizeFirst() + ".");
+            if (whyGo != null) dep.Disable(whyGo.CapitalizeFirst() + ".");
             else if (CraftThing.FuelLevel < dfuel) dep.Disable("Needs " + dfuel + " promethium (" + CraftThing.FuelLevel.ToString("F0") + " in the tank).");
             yield return dep;
             yield return SupportUtil.Gizmo(this, CraftThing);

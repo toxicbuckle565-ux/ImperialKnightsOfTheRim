@@ -16,7 +16,7 @@ namespace LIK
     {
         public float strainMult = 1f;     // neural strain build-up while piloting
         public float wrathMult = 1f;      // machine-spirit wrath: unfit pilots strain more, damage to the Knight lashes back
-        public float ageMult = 1f;        // biological ageing of the pilot
+        public float ageMult = 1f;        // UNUSED since 2026-12-02 (ageing removed); kept for old settings files
         public bool requireSkill = true;  // a Knight needs a minimum Piloting level to be driven
         public float skillEffect = 1f;    // how much Piloting skill lessens tolls / raises speed and accuracy (0 = no effect)
         public float trainingMult = 1f;   // speed of Piloting training (squire drills, mentoring, driving, combat)
@@ -28,6 +28,7 @@ namespace LIK
         public bool alignCross = false;    // helper: green cross on every weapon pivot
         public int costTier = CostConfig.DefaultTier;   // forge costs: 0 for fun, 1 arcade, 2 challenge, 3 realistic (CostConfig.cs)
         public float costExtra = 1f;        // fine tuning on top of the tier
+        public float ammoMult = 1f;         // Knight magazines x this, ammunition per shot / this (AmmoConfig, user 2026-12-03)
         public bool aimTurnBetween = false;   // 2026-11-15: aim pictures (32-step Dominus top turrets) also turned flat by the leftover angle (jolts at each swap)
         public bool aimPictures = true;    // TRIAL: Questoris / Dominus top weapons show the picture for where the weapon points (FacingArt.AimMode)
         public bool dropWar = true;         // drop-zone warfare: an enemy base hit by an orbital drop sends reinforcement waves (DropZoneWar.cs)
@@ -42,9 +43,14 @@ namespace LIK
         public float fxGlow = 0.35f;       // user 2026-11-22: weapon impact glow strength (1 = the old full glare that hid the fight)
         public bool raidDropOnBase = false; // user 2026-11-25: enemy Knights of a pod raid may drop into the Home area / onto buildings (KnightRaids.cs)
         public bool friendlyFire = false;   // user 2026-11-13: off = Knight weapons, blasts and stomps never hurt anything friendly (KnightCombat.cs)
+        public bool devButtons = false;     // user 2026-12-03: DEV: buttons only with this on (GizmoGroups.cs)
         public bool instantBuild = false;   // user 2026-11-30: testing buttons on the hangar, manufactorum and landing pad (InstantBuild.cs)
         public bool strainPaused = true;    // user 2026-11-13: TEMPORARY - neural strain switched off (and cleared) until it is reworked
-        public int dropGapSeconds = 0;      // group orbital drop: 0 = all at once, else seconds between Knights (hangar button)
+        public int dropGapSeconds = 0;
+        public float wrathLength = 1f;      // 2026-12-02 machine spirit: Spirit Wrath duration (x, 20-40 s at x1)
+        public float driftMult = 1f;        // how fast pilots drift into Lost to the Throne
+        public float isolationDays = 15f;   // days mostly spent in the Knight before isolation feeds Lost to the Throne
+        public float ghostChance = 0.15f;   // chance a slain pilot's Throne takes control and fights on      // group orbital drop: 0 = all at once, else seconds between Knights (hangar button)
 
         public override void ExposeData()
         {
@@ -65,6 +71,7 @@ namespace LIK
             Scribe_Values.Look(ref aimTurnBetween, "aimTurnBetween", false);
             Scribe_Values.Look(ref costTier, "costTier", CostConfig.DefaultTier);
             Scribe_Values.Look(ref costExtra, "costExtra", 1f);
+            Scribe_Values.Look(ref ammoMult, "ammoMult", 1f);
             Scribe_Values.Look(ref dropWar, "dropWar", true);
             Scribe_Values.Look(ref dropWarWaves, "dropWarWaves", 1f);
             Scribe_Values.Look(ref dropWarStrength, "dropWarStrength", 1f);
@@ -80,6 +87,11 @@ namespace LIK
             Scribe_Values.Look(ref weaponLight, "weaponLight", true);
             Scribe_Values.Look(ref strainPaused, "strainPaused", true);
             Scribe_Values.Look(ref instantBuild, "instantBuild", false);
+            Scribe_Values.Look(ref devButtons, "devButtons", false);
+            Scribe_Values.Look(ref wrathLength, "wrathLength", 1f);
+            Scribe_Values.Look(ref driftMult, "driftMult", 1f);
+            Scribe_Values.Look(ref isolationDays, "isolationDays", 15f);
+            Scribe_Values.Look(ref ghostChance, "ghostChance", 0.15f);
         }
     }
 
@@ -145,16 +157,17 @@ namespace LIK
             s.trainingMult = Slide(l, "Training speed", X(s.trainingMult), s.trainingMult, 0.1f, 5f,
                 "How fast Piloting is learned: squire training, mentoring, driving and combat.");
 
-            Header(l, "Pilot tolls");
+            Header(l, "Machine spirit");
             Text.Font = GameFont.Tiny; l.Label("x1 = normal, 0 = off, higher = harsher. Hover a setting for details."); Text.Font = GameFont.Small;
-            l.CheckboxLabeled("Pause neural strain (being reworked)", ref s.strainPaused,
-                "While on, Knights cause no neural strain or feedback shock, and existing strain is cleared.");
-            s.strainMult = Slide(l, "Neural strain", X(s.strainMult), s.strainMult, 0f, 5f, "Builds up on the pilot while the Knight is running.");
-            s.wrathMult = Slide(l, "Machine-spirit wrath", X(s.wrathMult), s.wrathMult, 0f, 5f, "Unfit pilots strain more, and a damaged Knight lashes back at its pilot.");
-            s.ageMult = Slide(l, "Ageing", X(s.ageMult), s.ageMult, 0f, 5f, "Each hour on the Throne Mechanicum ages the pilot.");
-            s.sizeMult = Slide(l, "Knight size", X(s.sizeMult), s.sizeMult, 0f, 3f, "Bigger Knights take a heavier toll. 0 = size is ignored.");
-            s.combatMult = Slide(l, "Combat stress", X(s.combatMult), s.combatMult, 0f, 3f, "Strain builds faster the more enemies are near.");
-            s.traitMult = Slide(l, "Personality", X(s.traitMult), s.traitMult, 0f, 3f, "How much pilot traits (tough, iron-willed, nervous ...) change the tolls. 0 = traits ignored.");
+            s.strainMult = Slide(l, "Spirit pressure", X(s.strainMult), s.strainMult, 0f, 5f, "Builds on the pilot in battle (enemies near, damage, low Accord, the spirit's temperament). At the peak the spirit may seize the Throne. 0 = off (no Spirit Wrath).");
+            s.wrathMult = Slide(l, "Damage feedback", X(s.wrathMult), s.wrathMult, 0f, 5f, "Psychostigmatic feedback: damage to a Knight part is mirrored on the pilot's matching body part as phantom agony.");
+            s.wrathLength = Slide(l, "Spirit Wrath length", X(s.wrathLength), s.wrathLength, 0.1f, 3f, "How long the spirit keeps the Throne once it seizes it (20-40 seconds at x1). The Knight charges the nearest enemy and ignores orders.");
+            s.driftMult = Slide(l, "Drift into the Throne", X(s.driftMult), s.driftMult, 0f, 5f, "How fast pilots become Lost to the Throne (permanent) from wraths, long piloting and isolation. 0 = never.");
+            s.isolationDays = Mathf.Round(Slide(l, "Isolation days", s.isolationDays.ToString("0") + " d", s.isolationDays, 3f, 60f, "Days in a row spent mostly inside the Knight before isolation starts feeding Lost to the Throne (Freeblade lore).", 1f));
+            s.ghostChance = Slide(l, "Throne fights on", Pct(s.ghostChance), s.ghostChance, 0f, 1f, "Chance that a pilot slain inside an intact Knight is avenged by the Throne itself: it takes control and fights on for a while.", 100f);
+            s.sizeMult = Slide(l, "Knight size", X(s.sizeMult), s.sizeMult, 0f, 3f, "Bigger Knights hit their pilot harder through the feedback. 0 = size is ignored.");
+            s.combatMult = Slide(l, "Combat stress", X(s.combatMult), s.combatMult, 0f, 3f, "Spirit pressure builds faster the more enemies are near.");
+            s.traitMult = Slide(l, "Personality", X(s.traitMult), s.traitMult, 0f, 3f, "How much pilot traits (tough, iron-willed, nervous ...) change pressure and feedback. 0 = traits ignored.");
             float leftH = l.CurHeight;
 
             // ================= right column: forge, combat, visuals
@@ -177,6 +190,12 @@ namespace LIK
             float oldExtra = s.costExtra;
             s.costExtra = Slide(l, "Fine tune", "x" + s.costExtra.ToString("0.00"), s.costExtra, 0.25f, 3f, "Multiplies every cost of the chosen level.", 20f);
             if (oldExtra != s.costExtra) CostConfig.Apply();
+            Text.Font = GameFont.Tiny;
+            l.Label("Covers forging, buildings, the Thunderhawk and Stormbird, and the running costs: repairs, rearming, and promethium for flights and orbital moves.");
+            Text.Font = GameFont.Small;
+            float oldAmmo = s.ammoMult;
+            s.ammoMult = Slide(l, "Ammunition", "x" + s.ammoMult.ToString("0.00"), s.ammoMult, 0.5f, 4f, "Knights carry this many times more rounds in every magazine, and each round costs this many times less steel or chemfuel to reload. x1 = as written; x2 = twice the rounds, half the ammunition per shot.", 20f);
+            if (oldAmmo != s.ammoMult) AmmoConfig.Apply();
 
             Header(l, "Combat");
             l.CheckboxLabeled("Stomp", ref s.stomp, "A running Knight stamps on enemies that come right up to it, and crushes any under it.");
@@ -200,6 +219,7 @@ namespace LIK
             l.CheckboxLabeled("Smooth aim between steps", ref s.aimTurnBetween, "Guns with 3D aim pictures also tilt the picture between steps (off = clean steps only).");
 
             Header(l, "Testing");
+            l.CheckboxLabeled("Dev buttons", ref s.devButtons, "Shows the mod's DEV: testing buttons (refit, next sacrifice saved, instant Becoming). Needs Dev mode too.");
             l.CheckboxLabeled("Instant build buttons", ref s.instantBuild, "Adds free, instant buttons to the Knight hangar (assembly, refit, service), the manufactorum (forge) and the landing pad (assembly, rearm). Works without Dev mode. Meant for testing.");
 
             if (Prefs.DevMode)      // art alignment helper: modding tool, only shown in Dev mode (2026-11-23)
@@ -213,7 +233,7 @@ namespace LIK
                 }
             }
             l.Gap(12f);
-            if (l.ButtonText("Reset all to defaults")) { s.costTier = CostConfig.DefaultTier; s.costExtra = 1f; CostConfig.Apply(); s.aimPictures = true; s.aimTurnBetween = false; s.strainMult = 1f; s.wrathMult = 1f; s.ageMult = 1f; s.traitMult = 1f; s.sizeMult = 1f; s.combatMult = 1f; s.requireSkill = true; s.skillEffect = 1f; s.trainingMult = 1f; s.alignHelper = false; s.alignTint = false; s.alignCross = false; s.stomp = true; s.friendlyFire = false; s.raidDropOnBase = false; s.dropWar = true; s.dropWarWaves = 1f; s.dropWarStrength = 1f; s.fxGlow = 0.35f; s.smokeAmount = 0.5f; s.craterDays = 5f; s.statusPanel = true; s.weaponGlow = 0.7f; s.weaponLight = true; s.instantBuild = false; }
+            if (l.ButtonText("Reset all to defaults")) { s.costTier = CostConfig.DefaultTier; s.costExtra = 1f; CostConfig.Apply(); s.ammoMult = 1f; AmmoConfig.Apply(); s.aimPictures = true; s.aimTurnBetween = false; s.strainMult = 1f; s.wrathMult = 1f; s.wrathLength = 1f; s.driftMult = 1f; s.isolationDays = 15f; s.ghostChance = 0.15f; s.traitMult = 1f; s.sizeMult = 1f; s.combatMult = 1f; s.requireSkill = true; s.skillEffect = 1f; s.trainingMult = 1f; s.alignHelper = false; s.alignTint = false; s.alignCross = false; s.stomp = true; s.friendlyFire = false; s.raidDropOnBase = false; s.dropWar = true; s.dropWarWaves = 1f; s.dropWarStrength = 1f; s.fxGlow = 0.35f; s.smokeAmount = 0.5f; s.craterDays = 5f; s.statusPanel = true; s.weaponGlow = 0.7f; s.weaponLight = true; s.instantBuild = false; s.devButtons = false; }
             float rightH = l.CurHeight;
             l.End();
             Widgets.EndScrollView();
@@ -226,7 +246,7 @@ namespace LIK
     public class DefModExtension_KnightToll : DefModExtension
     {
         public float strainPerHour = 0.05f;     // neural strain (0..1) per hour of piloting
-        public float ageDaysPerHour = 0.25f;    // biological days of age per hour of piloting
+        public float ageDaysPerHour = 0.25f;    // UNUSED since 2026-12-02 (ageing removed); kept so the generated defs still load
         public float feedbackScale = 1f;        // how hard damage to the Knight hits the pilot
         public float referenceSize = 4f;        // footprint (cells) the per-hour values above are written for (the Armiger)
         public int minPiloting = 0;             // Piloting skill needed to drive this Knight
@@ -384,7 +404,7 @@ namespace LIK
 
         public MapComponent_KnightToll(Map map) : base(map) { }
 
-        /// <summary>Neural strain paused (temporary): remove strain and feedback shock from every pawn on this map, Knight crews included.</summary>
+        /// <summary>Old neural strain / feedback shock hediffs (pre 2026-12-02 saves) are removed from every pawn on this map, Knight crews included.</summary>
         void ClearStrain()
         {
             if (LIKDefOf.LIK_NeuralStrain == null) return;
@@ -406,97 +426,14 @@ namespace LIK
 
         public override void MapComponentTick()
         {
-            if (Find.TickManager.TicksGame % Interval != 0) return;
-            LIKSettings s = LIKMod.I;
-            if (s.strainPaused) ClearStrain();
-            float hours = Interval / 2500f;
-            var driving = new HashSet<Pawn>();
-            var parked = new List<Pawn>();
-
-            foreach (Thing t in map.listerThings.ThingsInGroup(ThingRequestGroup.Pawn).ToList())
-            {
-                VehiclePawn v = t as VehiclePawn;
-                if (v == null) continue;
-                var ext = v.def.GetModExtension<DefModExtension_KnightToll>();
-                if (ext == null) continue;
-                float sizeF = TollUtil.SizeFactor(v);
-                float lsStrain, lsFeedback, lsAge;
-                TollUtil.LifeSupportFactors(v, out lsStrain, out lsFeedback, out lsAge);
-                float combat = v.Drafted ? TollUtil.CombatFactor(v) : 1f;
-                float wreck = TollUtil.DamageStrainFactor(v);
-                foreach (Pawn p in TollUtil.Pilots(v))
-                {
-                    if (!v.Drafted) { parked.Add(p); continue; }
-                    driving.Add(p);
-                    if (PilotingDefOf.LIK_Piloting != null && p.skills != null)
-                        p.skills.Learn(PilotingDefOf.LIK_Piloting, 150f * hours * s.trainingMult);
-                    float tStrain, tFeedback, tAge;
-                    TollUtil.PilotFactors(p, out tStrain, out tFeedback, out tAge);
-                    if (s.strainMult > 0f)
-                    {
-                        float wrath = 1f + (TollUtil.MindFactor(p) - 1f) * s.wrathMult;
-                        TollUtil.AddStrain(p, ext.strainPerHour * hours * s.strainMult * Mathf.Max(0.1f, wrath) * tStrain * sizeF * lsStrain * combat * wreck);
-                    }
-                    if (s.ageMult > 0f && p.ageTracker != null)
-                        p.ageTracker.AgeBiologicalTicks += (long)(ext.ageDaysPerHour * 60000f * hours * s.ageMult * tAge * sizeF * lsAge);
-                }
-            }
-
-            foreach (Pawn p in parked) TollUtil.Recover(p, TollUtil.RecoveryPerHour * hours);
-            foreach (Pawn p in map.mapPawns.FreeColonistsSpawned)
-                if (!driving.Contains(p)) TollUtil.Recover(p, TollUtil.RecoveryPerHour * hours);
-        }
-    }
-
-    /// <summary>Machine-spirit wrath: damage to a Knight's components is felt through the neural link.</summary>
-    [HarmonyPatch]
-    public static class Patch_ComponentDamageFeedback
-    {
-        static readonly Dictionary<Pawn, int> lastMessage = new Dictionary<Pawn, int>();
-
-        static MethodBase TargetMethod()
-        {
-            return AccessTools.Method(typeof(VehicleComponent), "TakeDamage",
-                new[] { typeof(VehiclePawn), typeof(DamageInfo).MakeByRefType(), typeof(bool) });
-        }
-
-        static void Prefix(VehicleComponent __instance, out float __state)
-        {
-            __state = __instance.Health;
-        }
-
-        static void Postfix(VehicleComponent __instance, VehiclePawn __0, float __state)
-        {
-            LIKSettings s = LIKMod.I;
-            if (s.wrathMult <= 0f || __0 == null || s.strainPaused) return;
-            float lost = __state - __instance.Health;
-            if (lost <= 0f) return;
-            var ext = __0.def.GetModExtension<DefModExtension_KnightToll>();
-            if (ext == null) return;
-
-            bool destroyed = __instance.Health <= 0.01f && __state > 0.01f;
-            float spike = (lost / Mathf.Max(1f, __instance.MaxHealth) * 0.5f + (destroyed ? 0.10f : 0f)) * s.wrathMult * ext.feedbackScale * TollUtil.SizeFactor(__0);
-            float lsS, lsF, lsA;
-            TollUtil.LifeSupportFactors(__0, out lsS, out lsF, out lsA);
-            spike *= lsF;
             int now = Find.TickManager.TicksGame;
-            foreach (Pawn p in TollUtil.Pilots(__0))
-            {
-                float tStrain, tFeedback, tAge;
-                TollUtil.PilotFactors(p, out tStrain, out tFeedback, out tAge);
-                TollUtil.AddStrain(p, spike * tFeedback);
-                if (!destroyed || LIKDefOf.LIK_FeedbackShock == null) continue;
-                p.health.AddHediff(LIKDefOf.LIK_FeedbackShock);
-                int last;
-                if (!lastMessage.TryGetValue(p, out last) || now - last > 900)
-                {
-                    lastMessage[p] = now;
-                    Messages.Message("The machine spirit of the " + __0.def.label + " lashes out as its " + __instance.props.label + " fails: " + p.LabelShortCap + " reels from the feedback.", p, MessageTypeDefOf.NegativeEvent, false);
-                }
-            }
+            if (now % Interval != 0) return;
+            if (now % 2500 == 0) ClearStrain();             // 2026-12-02: the old time-based neural strain is gone (machine spirit rework)
+            SpiritTick.Run(map);
         }
     }
 
+    // 2026-12-02: old Patch_ComponentDamageFeedback removed - psychostigmatic feedback now in MachineSpirit.cs (Patch_SpiritFeedback, CE-safe)
 
     /// <summary>Void shield: a fitted generator soaks up damage before the Knight's components take it.
     /// 2026-11-26 fix: was hooked on VehicleComponent.TakeDamage, which Combat Extended never calls (it writes part health itself) - the shield

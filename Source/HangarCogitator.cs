@@ -466,7 +466,7 @@ namespace LIK
             if (cls.lifeSupport != null)
             {
                 if (Toggle(new Rect(x + 8f, my, w - 16f, 24f), "LIFE SUPPORT", lsOn, cls.lifeSupport,
-                    "Life-support module (optional): feeds and rests the pilot, seals their wounds and keeps their mood from falling below 10% (no mental breaks) while inside - diseases still need a doctor; greatly slows neural strain, ageing and damage shock. " + Stock(cls.lifeSupport) + " in stock.")) lsOn = !lsOn;
+                    "Life-support module (optional): feeds and rests the pilot, seals their wounds and keeps their mood from falling below 10% (no mental breaks) while inside - diseases still need a doctor; greatly slows neural strain and damage shock. " + Stock(cls.lifeSupport) + " in stock.")) lsOn = !lsOn;
                 my += 30f;
             }
             if (cls.voidShield != null)

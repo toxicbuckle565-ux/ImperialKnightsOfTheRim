@@ -83,9 +83,15 @@ namespace LIK
             string s = base.GetInspectString();
             Building_LandingPad pad = Pad;
             if (pad == null) return s;
-            string why = pad.NotReady, st = "Knight recovery: " + (why == null ? "ready" : "not ready, " + why);
+            string why = pad.NotReady ?? pad.NoPilot, st = "Knight recovery: " + (why == null ? "ready" : "not ready, " + why);
             return s.NullOrEmpty() ? st : s + "\n" + st;
         }
+    }
+
+    /// <summary>The shuttle's contents tab; closed while the craft is in the air, so its pilot cannot step out.</summary>
+    public class ITab_CraftContents : ITab_ContentsTransporter
+    {
+        public override bool IsVisible { get { return !(SelThing is Building_ThunderhawkCraft c && c.Away) && base.IsVisible; } }
     }
 
     public static class PadUtil

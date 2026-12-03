@@ -77,7 +77,7 @@ namespace LIK
                 if (i % 3 == 0) KnightEffects.ElectricFlash(q, map, 0.6f);
             }
             DefDatabase<SoundDef>.GetNamedSilentFail("EnergyShield_Broken")?.PlayOneShot(new TargetInfo(v.Position, map));
-            if (v.Faction == Faction.OfPlayer) Messages.Message("The ion shield of " + v.LabelShort + " is overloaded and collapses!", v, MessageTypeDefOf.NegativeEvent, false);
+            IonShield.SayCollapse(v, "The ion shield of " + v.LabelShort + " is overloaded and collapses!");
         }
         static int lastSound;
 

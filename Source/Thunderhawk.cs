@@ -97,6 +97,7 @@ namespace LIK
         {
             var c = m.GetComponent<MapComponent_KnightRecovery>();
             if (c != null && c.orders.Count > 0) return true;
+            if (WorldComponent_ThunderhawkTransit.Keeps(m)) return true;                // a craft on its way there (ThunderhawkTransit.cs)
             ThingDef d = Def;
             if (d != null && m.listerThings.ThingsOfDef(d).Count > 0) return true;
             foreach (ThunderhawkSupport st in SupportUtil.All()) if (st.Map == m || (st.home != null && st.home.Spawned && st.home.Map == m)) return true;
@@ -129,7 +130,7 @@ namespace LIK
         /// <summary>The recovery window: true = go on to picking the spot.</summary>
         public static bool Begin(Building_LandingPad craft, List<VehiclePawn> ks)
         {
-            string why = craft?.NotReady;
+            string why = craft?.NotReady ?? craft?.NoPilot;
             if (craft == null || why != null) { Reject("It cannot fly: " + (why ?? "it is gone") + "."); return false; }
             if (ks.Count == 0) return false;
             if (ks.Any(k => k.def != ks[0].def || k.Map != ks[0].Map)) { Reject("One flight carries one class of Knight from one place: " + Carries(Storm(craft)) + "."); return false; }
@@ -218,8 +219,8 @@ namespace LIK
         {
             if (ks.Any(k => !k.Spawned || k.Map != map)) { Reject("A Knight is gone."); return; }
             int inBays = ks.Count - deck.Count;
-            List<Building_KnightHangar> bays = craft == null || craft.NotReady != null ? null : inBays <= 0 ? new List<Building_KnightHangar>() : FindBays(ks[0], inBays, true, null, craft.Map);
-            if (bays == null) { Reject("The craft or its hangar bays are no longer ready."); return; }
+            List<Building_KnightHangar> bays = craft == null || craft.NotReady != null || craft.NoPilot != null ? null : inBays <= 0 ? new List<Building_KnightHangar>() : FindBays(ks[0], inBays, true, null, craft.Map);
+            if (bays == null) { Reject("The craft, its pilot or its hangar bays are no longer ready."); return; }
             var o = new RecoveryOrder { craft = craft, knights = ks.ToList(), spots = Spots(ks.Count, c, ks[0].def), west = c.x >= map.Size.x / 2, started = Find.TickManager.TicksGame, hangars = bays, deck = deck };
             map.GetComponent<MapComponent_KnightRecovery>().orders.Add(o);
             for (int i = 0; i < ks.Count; i++) { GameComponent_Seek.Instance?.Set(ks[i], false); o.Send(i); }
@@ -341,6 +342,7 @@ namespace LIK
                 VehiclePawn v = o.knights[i];
                 string why = null;
                 if (v == null || v.Destroyed || v.Dead || !v.Spawned || v.Map != map) why = "is gone";
+                else if (o.deploy && !OrbitalDropUtil.HasPilot(v)) why = "has no pilot aboard";      // user 2026-12-01: as for the orbital drop
                 else if (v.CurJob != null && v.CurJob.def == JobDefOf.Goto && v.CurJob.targetA.Cell.DistanceTo(o.spots[i]) > 1.5f)
                 {
                     if (o.SinceSent(i) < 180) o.Send(i);              // an order from before the line-up that was still going on
@@ -365,7 +367,7 @@ namespace LIK
                 KnightThunderhawk.SpawnPickup(map, o);
                 return;
             }
-            string no = o.craft == null || o.craft.Destroyed ? "it is gone" : o.craft.NotReadyExcept(o);
+            string no = o.craft == null || o.craft.Destroyed ? "it is gone" : o.craft.NotReadyExcept(o) ?? o.craft.NoPilot;
             if (no != null) { CallOff(o, "the craft cannot fly, " + no); return; }
             if (o.deploy && (o.deployMap == null || !Find.Maps.Contains(o.deployMap))) { CallOff(o, "the landing place is gone"); return; }
             bool all = Enumerable.Range(0, o.knights.Count).All(o.Arrived);
@@ -393,16 +395,17 @@ namespace LIK
                 Messages.Message("The " + (o.craft.Craft?.label ?? "Thunderhawk") + " lifts off to load.", o.knights[0], MessageTypeDefOf.PositiveEvent, false);
                 return;
             }
-            o.flightAt = now + RecoveryOrder.FlightTicks;
+            int trip = FlightTime.Between(o.craft.Map, map);                 // user 2026-12-03: from another map it takes a while
+            o.flightAt = now + RecoveryOrder.FlightTicks + trip;
             KnightThunderhawk.SpawnTakeoff(o.craft);
-            Messages.Message("The " + (o.craft.Craft?.label ?? "Thunderhawk") + " has launched.", o.knights[0], MessageTypeDefOf.PositiveEvent, false);
+            Messages.Message("The " + (o.craft.Craft?.label ?? "Thunderhawk") + " has launched" + (trip > 0 ? " - over the Knights in " + FlightTime.Say(RecoveryOrder.FlightTicks + trip) : "") + ".", o.knights[0], MessageTypeDefOf.PositiveEvent, false);
         }
 
         void CallOff(RecoveryOrder o, string why)
         {
             orders.Remove(o);
             Messages.Message((o.deploy ? "Deployment" : "Knight recovery") + " called off" + (why != null ? ": " + why : "") + ".", MessageTypeDefOf.NeutralEvent, false);
-            if (o.flightAt > 0) KnightThunderhawk.SpawnReturn(o.craft);
+            if (o.flightAt > 0) WorldComponent_ThunderhawkTransit.Home(o.craft, map, false);
         }
 
         static void Leave(RecoveryOrder o, int i, string why)
@@ -619,11 +622,12 @@ namespace LIK
                     v.GetComp<CompKnightHead>()?.Apply();
                     try { if (v.ignition != null && !v.ignition.Drafted && v.CanDraft().Accepted) v.ignition.Drafted = true; }
                     catch (System.Exception e) { Log.Warning("[LIK] deploy: could not start the engine: " + e.Message); }
+                    if (v.Drafted) GameComponent_Seek.Instance?.Set(v, true);          // user 2026-12-01: engine running, seeking at once
                 }
             if (age == SetDownAt) DefDatabase<SoundDef>.GetNamedSilentFail("LIK_Snd_hangar_clamps_release")?.PlayOneShot(new TargetInfo(Position, Map));
-            if (age == LiftTo) Sound("Shuttle_Leaving", "ShipTakeoff", "DropPod_Leaving");
+            if (age == LiftTo) Sound(Craft("takeoff"), "Shuttle_Leaving", "ShipTakeoff", "DropPod_Leaving");
             if (age < PickupEnd + tail) return;
-            SpawnReturn(home);
+            WorldComponent_ThunderhawkTransit.Home(home, Map, false);          // home to its pad, a while if that is another map
             Destroy();
         }
 
@@ -636,6 +640,25 @@ namespace LIK
             k.SetReach(k.HomePos.x, k.HomePos.x);
         }
         public static void SpawnTakeoff(Building_LandingPad b) { SpawnShipLeg(b, Leg.Takeoff); }
+
+        /// <summary>After a flight between maps (ThunderhawkTransit.cs): the Armigers arrive over the battlefield.</summary>
+        public static bool SpawnDeployFrom(ThingOwner from, List<VehiclePawn> ks, Map map, List<IntVec3> spots, bool west, Building_LandingPad home, bool storm)
+        { return SpawnDeploy(from, ks, map, spots, west, home, storm, false); }
+
+        /// <summary>After a flight between maps: the Knights arrive over their bays (found again if those were taken meanwhile).</summary>
+        public static bool SpawnDeliveryFrom(ThingOwner from, List<VehiclePawn> ks, List<Building_KnightHangar> bays, Building_LandingPad home, List<IntVec3> deck)
+        {
+            if (ks.Count == 0) return false;
+            deck = deck ?? new List<IntVec3>();
+            if (home == null || !home.Spawned) deck = new List<IntVec3>();
+            bays = (bays ?? new List<Building_KnightHangar>()).Where(h => h != null && h.Spawned && ThunderhawkUtil.BayFree(h, ks[0])).ToList();
+            if (bays.Count + deck.Count < ks.Count || bays.Any(b => b.Map != bays[0].Map))
+            {
+                deck = new List<IntVec3>();
+                bays = home != null && home.Spawned ? ThunderhawkUtil.SomeBays(ks[0], ks.Count, home.Map) : ThunderhawkUtil.FindBays(ks[0], ks.Count, true);
+            }
+            return SpawnDelivery(from, ks, bays, false, home, deck);
+        }
         public static void SpawnReturn(Building_LandingPad b) { SpawnShipLeg(b, Leg.Return); }
 
         static WorldComponent_ThunderhawkHold Hold { get { return Find.World.GetComponent<WorldComponent_ThunderhawkHold>(); } }
@@ -840,13 +863,41 @@ namespace LIK
         {
             base.Tick();
             if (!Spawned) return;
-            if (age == 0) Sound("Shuttle_Landing", "ShipTakeoff", "DropPod_Leaving");
+            // the craft's own sounds (2026-12-03): rocket+jet approach, hover roar while over the Knights, ramp/clamps, take-off, pad landing
+            if (age == 0)
+            {
+                if (leg == Leg.Takeoff || (leg == Leg.Pickup && fromPad)) Sound(Craft("takeoff"), "Shuttle_Leaving");
+                else Sound(Craft("approach"), "Shuttle_Landing");
+            }
+            if (leg == Leg.Return && age == Mathf.Max(1, ReturnEnd - 312)) Sound(Craft("land"), "Shuttle_Landing");     // touchdown ~5.2 s into the sound
             age++;
+            Hover(leg == Leg.Pickup || leg == Leg.Deploy ? age >= HoverAt - 30 && age < LiftTo : leg == Leg.Delivery && age >= DSettle - 40 && age < LastLeave);
             Dust();
             if (leg == Leg.Delivery) TickDelivery();
             else if (leg == Leg.Pickup) TickPickup();
             else if (leg == Leg.Deploy) TickDeploy();
             else if (age >= EndOf + tail) Destroy();
+        }
+
+        string Craft(string ev) { return "LIK_Snd_" + (storm ? "stormbird_" : "thunderhawk_") + ev; }
+
+        Verse.Sound.Sustainer hover;
+        /// <summary>The hover roar (a loop) while it holds over the Knights; it fades when the take-off sound takes over.</summary>
+        void Hover(bool on)
+        {
+            if (!on)
+            {
+                if (hover != null && !hover.Ended) hover.End();
+                hover = null;
+                return;
+            }
+            if (hover == null || hover.Ended)
+            {
+                SoundDef d = DefDatabase<SoundDef>.GetNamedSilentFail(Craft("hover_loop"));
+                if (d == null || !d.sustain) return;
+                hover = d.TrySpawnSustainer(Verse.Sound.SoundInfo.InMap(new TargetInfo(Position, Map), Verse.Sound.MaintenanceType.PerTick));
+            }
+            hover?.Maintain();
         }
 
         void Sound(params string[] names)
@@ -861,11 +912,37 @@ namespace LIK
         void TickPickup()
         {
             if (age == FlyIn) foreach (VehiclePawn v in targets) if (v != null && v.Spawned && !v.Dead) EaseGuns(v, Facing);      // guns front while it settles over them
+            if (age == ClampAt - 162) Sound(Craft("ramp"));                          // clamps run out; its clunk (2.7 s in) lands with the lock
             if (age == ClampAt) Clamp();
-            if (age == LiftTo) Sound("Shuttle_Leaving", "ShipTakeoff", "DropPod_Leaving");
+            if (age == LiftTo) Sound(Craft("takeoff"), "Shuttle_Leaving", "ShipTakeoff", "DropPod_Leaving");
             if (age < PickupEnd + tail) return;
             bool watch = Find.CurrentMap == Map && !WorldRendererUtility.WorldSelected;
             List<VehiclePawn> ks = cargo.Where(v => v != null && Inner.Contains(v)).ToList();
+            // user 2026-12-03: to another map it takes a while (ThunderhawkTransit.cs); the Knights ride along, held until it arrives
+            if (ks.Count > 0)
+            {
+                int trip = 0; ThunderhawkTrip x = null;
+                if (deploy && deployMap != null && Find.Maps.Contains(deployMap))
+                {
+                    trip = FlightTime.Between(Map, deployMap);
+                    x = new ThunderhawkTrip { kind = ThunderhawkTrip.Kind.Deploy, pad = home, storm = storm, knights = ks, map = deployMap, spots = deploySpots.ToList(), west = deployWest };
+                }
+                else if (!deploy)
+                {
+                    List<Building_KnightHangar> free = hangars.Where(h => h != null && h.Spawned && ThunderhawkUtil.BayFree(h, ks[0])).ToList();
+                    Map to = free.Count > 0 ? free[0].Map : home != null && home.Spawned ? home.Map : null;
+                    trip = FlightTime.Between(Map, to);
+                    x = new ThunderhawkTrip { kind = ThunderhawkTrip.Kind.Deliver, pad = home, storm = storm, knights = ks, bays = free, spots = deck.ToList() };
+                }
+                if (trip > 0 && x != null)
+                {
+                    hangars.Clear();
+                    WorldComponent_ThunderhawkTransit.Carry(x, Inner, trip);
+                    Messages.Message("The " + Ship + " is on its way " + (deploy ? "to " + deployMap.Parent.LabelCap : "back to the ship") + " - " + FlightTime.Say(trip) + ".", MessageTypeDefOf.PositiveEvent, false);
+                    Destroy();
+                    return;
+                }
+            }
             if (ks.Count > 0 && deploy)
             {
                 if (!SpawnDeploy(Inner, ks, deployMap, deploySpots, deployWest, home, storm, watch))
@@ -882,7 +959,7 @@ namespace LIK
                 if (bays.Count + deck.Count < ks.Count || bays.Any(b => b.Map != bays[0].Map)) bays = home != null && home.Spawned ? ThunderhawkUtil.SomeBays(ks[0], ks.Count, home.Map) : ThunderhawkUtil.FindBays(ks[0], ks.Count, true);
                 if (!SpawnDelivery(Inner, ks, bays, watch, home, deck)) foreach (VehiclePawn v in ks) { Inner.Remove(v); Hold.Take(v); }
             }
-            else SpawnReturn(home);
+            else WorldComponent_ThunderhawkTransit.Home(home, Map, false);
             Destroy();
         }
 
@@ -946,7 +1023,7 @@ namespace LIK
                     else if (h == null || !h.Spawned || h.Map != Map || !h.ReceiveKnight(v)) Hold.Take(v);
                 }
             }
-            if (age == LastLeave) Sound("Shuttle_Leaving", "ShipTakeoff", "DropPod_Leaving");
+            if (age == LastLeave) Sound(Craft("takeoff"), "Shuttle_Leaving", "ShipTakeoff", "DropPod_Leaving");
             if (age >= DeliveryEnd + (HasHome ? 0 : tail)) Destroy();
         }
 

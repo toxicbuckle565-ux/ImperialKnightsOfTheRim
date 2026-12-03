@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<!-- MACHINE SPIRIT + STRAIN FEEDBACK (2026-12-02, hand-written; logic in Source/MachineSpirit.cs).
+	     Lore: Lexicanum Throne/Helm Mechanicum (psychostigmatic feedback), Codex IK 8th (Becoming, Bondsmen losing their sense of self),
+	     fandom Throne Mechanicum (throne takes over when the pilot is slain), Freeblades (isolation -> madness). -->
+
+	<!-- Spirit pressure: builds only in battle, from enemies, damage to the Knight, low Accord and the spirit's temperament.
+	     At full pressure the pilot must hold the spirit back or it seizes the Throne (Spirit Wrath). -->
+	<HediffDef>
+		<defName>LIK_SpiritPressure</defName>
+		<label>spirit pressure</label>
+		<description>The Knight's machine spirit and the echoes of its past riders press on the pilot's mind through the Throne. It builds in battle, worse when the Knight is hurt or the pilot has little Accord with it, and fades once the fighting ends. If it peaks and the pilot cannot hold it back, the spirit seizes the Throne: the Knight charges the enemy and ignores all orders.</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<defaultLabelColor>(0.95, 0.55, 0.35)</defaultLabelColor>
+		<initialSeverity>0.01</initialSeverity>
+		<maxSeverity>1.0</maxSeverity>
+		<isBad>true</isBad>
+		<tendable>false</tendable>
+		<stages>
+			<li><becomeVisible>false</becomeVisible></li>
+			<li><minSeverity>0.3</minSeverity><label>the spirit stirs</label></li>
+			<li><minSeverity>0.6</minSeverity><label>the spirit rages</label><painOffset>0.05</painOffset></li>
+			<li><minSeverity>0.85</minSeverity><label>on the brink</label><painOffset>0.10</painOffset></li>
+		</stages>
+	</HediffDef>
+
+	<!-- Psychostigmatic feedback: damage to a Knight part is mirrored on the matching part of the pilot (leg -> leg, side armour -> arm,
+	     throne -> brain, hull/reactor -> torso). Fades over hours, or days after a destroyed part (-0.6 severity per day). -->
+	<HediffDef>
+		<defName>LIK_PhantomAgony</defName>
+		<label>phantom agony</label>
+		<description>Psychostigmatic feedback: the pilot's body mirrors the damage done to their Knight. The pain is real, and a limb whose twin on the Knight was crippled may refuse to move for days.</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<defaultLabelColor>(0.9, 0.45, 0.45)</defaultLabelColor>
+		<initialSeverity>0.05</initialSeverity>
+		<maxSeverity>2.5</maxSeverity>
+		<isBad>true</isBad>
+		<tendable>false</tendable>
+		<comps>
+			<li Class="HediffCompProperties_SeverityPerDay">
+				<severityPerDay>-0.6</severityPerDay>
+			</li>
+		</comps>
+		<stages>
+			<li><label>echoing</label><painOffset>0.04</painOffset><partEfficiencyOffset>-0.10</partEfficiencyOffset></li>
+			<li><minSeverity>0.3</minSeverity><label>burning</label><painOffset>0.10</painOffset><partEfficiencyOffset>-0.30</partEfficiencyOffset></li>
+			<li><minSeverity>0.7</minSeverity><label>limb won't answer</label><painOffset>0.20</painOffset><partEfficiencyOffset>-0.60</partEfficiencyOffset></li>
+			<li><minSeverity>1.2</minSeverity><label>excruciating</label><painOffset>0.30</painOffset><partEfficiencyOffset>-0.75</partEfficiencyOffset></li>
+		</stages>
+	</HediffDef>
+
+	<!-- Lost to the Throne: PERMANENT (user 2026-12-02, like the lore). Builds from Spirit Wraths, long piloting and isolation with the Knight;
+	     company, good spirits, a Preceptor and the Sacristans' rites only slow it. Severity 0.3 echoes / 1 drowning / 2 lost (max 3). -->
+	<HediffDef>
+		<defName>LIK_LostToThrone</defName>
+		<label>lost to the Throne</label>
+		<description>The voices of the Throne's past riders are drowning out who this pilot was. In the lore, nobles are slowly overwhelmed by the ancestors within the Throne, Bondsmen lose their sense of self, and isolated Freeblades go mad. It never heals: time with other people, a Knight Preceptor and the Sacristans' rites only slow it.</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<defaultLabelColor>(0.65, 0.55, 0.95)</defaultLabelColor>
+		<initialSeverity>0.001</initialSeverity>
+		<maxSeverity>3.0</maxSeverity>
+		<isBad>true</isBad>
+		<tendable>false</tendable>
+		<stages>
+			<li><becomeVisible>false</becomeVisible></li>
+			<li><minSeverity>0.3</minSeverity><label>echoes</label></li>
+			<li>
+				<minSeverity>1.0</minSeverity>
+				<label>drowning</label>
+				<statOffsets><SocialImpact>-0.20</SocialImpact></statOffsets>
+			</li>
+			<li>
+				<minSeverity>2.0</minSeverity>
+				<label>lost</label>
+				<statOffsets><SocialImpact>-0.40</SocialImpact></statOffsets>
+				<mentalStateGivers>
+					<li><mentalState>Wander_Psychotic</mentalState><mtbDays>30</mtbDays></li>
+				</mentalStateGivers>
+			</li>
+		</stages>
+	</HediffDef>
+
+	<ThoughtDef>
+		<defName>LIK_LostToThroneMood</defName>
+		<workerClass>ThoughtWorker_Hediff</workerClass>
+		<hediff>LIK_LostToThrone</hediff>
+		<validWhileDespawned>true</validWhileDespawned>
+		<stages>
+			<li><visible>false</visible></li>
+			<li><label>echoes of the Throne</label><description>Voices that are not mine. They know my name.</description><baseMoodEffect>-2</baseMoodEffect></li>
+			<li><label>drowning in the Throne</label><description>Whose memories are these? Whose anger? I can barely tell them from my own.</description><baseMoodEffect>-5</baseMoodEffect></li>
+			<li><label>lost to the Throne</label><description>Out here, among these small people, I am nothing. Only in the Throne am I whole.</description><baseMoodEffect>-8</baseMoodEffect></li>
+		</stages>
+	</ThoughtDef>
+
+	<ThoughtDef>
+		<defName>LIK_AncestorCounsel</defName>
+		<thoughtClass>Thought_Memory</thoughtClass>
+		<durationDays>0.5</durationDays>
+		<stackLimit>1</stackLimit>
+		<validWhileDespawned>true</validWhileDespawned>
+		<stages>
+			<li><label>counsel of the ancestors</label><description>The Throne's ancestors fought beside me today. Their wisdom guided my hand.</description><baseMoodEffect>4</baseMoodEffect></li>
+		</stages>
+	</ThoughtDef>
+
+	<ThoughtDef>
+		<defName>LIK_WhisperingEngrams</defName>
+		<thoughtClass>Thought_Memory</thoughtClass>
+		<durationDays>0.5</durationDays>
+		<stackLimit>1</stackLimit>
+		<validWhileDespawned>true</validWhileDespawned>
+		<stages>
+			<li><label>whispering engrams</label><description>The dead in the Throne do not trust me. Their whispers never stop.</description><baseMoodEffect>-4</baseMoodEffect></li>
+		</stages>
+	</ThoughtDef>
+
+	<!-- Sacristan rites: keep the spirit content (sullen after ~15 days without them, 8 for Restless, 20 for Ancient). -->
+	<JobDef>
+		<defName>LIK_SpiritRites</defName>
+		<driverClass>LIK.JobDriver_SpiritRites</driverClass>
+		<reportString>performing the rites of the machine spirit.</reportString>
+		<casualInterruptible>true</casualInterruptible>
+	</JobDef>
+
+	<WorkGiverDef>
+		<defName>LIK_SpiritRites</defName>
+		<label>perform the machine spirit rites</label>
+		<giverClass>LIK.WorkGiver_SpiritRites</giverClass>
+		<workType>Crafting</workType>
+		<priorityInType>40</priorityInType>
+		<verb>perform rites for</verb>
+		<gerund>performing rites for</gerund>
+		<requiredCapacities><li>Manipulation</li></requiredCapacities>
+	</WorkGiverDef>
+
+	<!-- A Throne Mechanicum salvaged from a fallen Knight: carries its machine spirit (name, temperament, lineage, Accord) into another hull of
+	     the same class (hangar button "Install throne relic"). A meltdown leaves none. -->
+	<ThingDef ParentName="ResourceBase">
+		<defName>LIK_ThroneRelic</defName>
+		<label>Throne Mechanicum relic</label>
+		<description>The Throne Mechanicum of a fallen Knight, recovered from the wreck. The machine spirit and the echoes of every noble who sat in it live on inside. A Knight hangar can install it in a Knight of the same class, replacing that Knight's own Throne (which is then kept as a relic in turn).</description>
+		<thingClass>ThingWithComps</thingClass>
+		<graphicData>
+			<texPath>Things/Knights/Parts/questoris_throne</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<stackLimit>1</stackLimit>
+		<useHitPoints>true</useHitPoints>
+		<statBases>
+			<MaxHitPoints>500</MaxHitPoints>
+			<MarketValue>3000</MarketValue>
+			<Mass>60</Mass>
+			<Flammability>0</Flammability>
+		</statBases>
+		<thingCategories><li>ItemsMisc</li></thingCategories>
+		<tradeability>None</tradeability>
+		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+		<comps>
+			<li Class="LIK.CompProperties_ThroneRelic" />
+		</comps>
+	</ThingDef>
+</Defs>

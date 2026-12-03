@@ -103,6 +103,18 @@ namespace LIK
             v.Map.flecks.CreateFleck(data);
         }
 
+        // user 2026-12-03: 'armiger ion shield pop up appears over and over again' - under steady fire a shield restarts weak and collapses again
+        // every few seconds; the message is said at most once a minute per Knight (sound and sparks still every time)
+        static readonly Dictionary<int, int> saidAt = new Dictionary<int, int>();
+        public static void SayCollapse(VehiclePawn v, string text)
+        {
+            if (v.Faction != Faction.OfPlayer) return;
+            int now = Find.TickManager.TicksGame;
+            if (saidAt.TryGetValue(v.thingIDNumber, out int last) && now - last < 3600) return;
+            saidAt[v.thingIDNumber] = now;
+            Messages.Message(text, v, MessageTypeDefOf.NegativeEvent, false);
+        }
+
         static void Collapse(VehiclePawn v, CompKnightHead c)
         {
             c.ionCharge = 0f;
@@ -121,7 +133,7 @@ namespace LIK
             VehicleTurret g = v.CompVehicleTurrets?.Turrets.FirstOrDefault(t => t.def?.defName == TurretDef);
             if (g != null) { Vector3 e = g.TurretLocation; KnightEffects.ElectricFlash(e, map, 1f); FleckMaker.ThrowSmoke(e, map, 1.4f); }
             DefDatabase<SoundDef>.GetNamedSilentFail("EnergyShield_Broken")?.PlayOneShot(new TargetInfo(v.Position, map));
-            if (v.Faction == Faction.OfPlayer) Messages.Message("The ion gauntlet shield of " + v.LabelShort + " collapses!", v, MessageTypeDefOf.NegativeEvent, false);
+            SayCollapse(v, "The ion gauntlet shield of " + v.LabelShort + " collapses!");
         }
 
         /// <summary>Every 30 ticks: restart after a collapse, recharge, and the combat shimmer.</summary>

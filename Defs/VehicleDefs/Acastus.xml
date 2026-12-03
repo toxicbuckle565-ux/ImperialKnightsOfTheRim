@@ -79,7 +79,7 @@
 		<vehicleStats>
 			<Mass>9500</Mass>
 			<MoveSpeed>3.4</MoveSpeed>
-			<CargoCapacity>450</CargoCapacity>
+			<CargoCapacity>800</CargoCapacity>
 			<RepairRate>0.9</RepairRate>
 		</vehicleStats>
 

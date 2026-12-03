@@ -74,7 +74,7 @@ namespace LIK
     {
         static void Prefix(Pawn __instance, DamageInfo? dinfo, Hediff exactCulprit)
         {
-            if (!PilotSafeUtil.InIntactKnight(__instance)) return;
+            if (SpiritUtil.expectedDeath || !PilotSafeUtil.InIntactKnight(__instance)) return;
             Log.Warning("[LIK] Pilot " + __instance.LabelShort + " died inside an intact Knight. Damage: " + (dinfo.HasValue ? dinfo.Value.ToString() : "none")
                 + "; culprit: " + (exactCulprit != null ? exactCulprit.def.defName : "none") + " | " + System.Environment.StackTrace);
         }

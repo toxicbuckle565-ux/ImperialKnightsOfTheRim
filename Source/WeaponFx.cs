@@ -944,6 +944,7 @@ namespace LIK
                 if (fx != null && fx.antiAir > 1f && AcastusWeapons.Flying(usedTarget.Thing ?? intendedTarget.Thing)) m *= fx.antiAir;
                 if (shredding) m *= 1.25f;
                 if (lowMode && fx != null && fx.lowIntensity > 0f) m *= fx.lowIntensity;
+                if (KnightRelics.FiredByRelic(launcher, def)) m *= KnightRelics.DamageBonus;      // a relic weapon (KnightRelics.cs)
                 return Mathf.Max(1, Mathf.RoundToInt(base.DamageAmount * m));
             }
         }
@@ -1122,6 +1123,7 @@ namespace LIK
                 if (fx != null && fx.antiAir > 1f && AcastusWeapons.Flying(usedTarget.Thing)) m *= fx.antiAir;
                 if (shredding) m *= 1.25f;
                 if (lowMode && fx != null && fx.lowIntensity > 0f) m *= fx.lowIntensity;
+                if (KnightRelics.FiredByRelic(launcher, def)) m *= KnightRelics.DamageBonus;      // a relic weapon (KnightRelics.cs)
                 return Mathf.Max(1, Mathf.RoundToInt(base.DamageAmount * m));
             }
         }

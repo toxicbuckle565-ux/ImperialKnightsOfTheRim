@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 'LAST OF THE HOUSE' start (user 2026-12-03): the house's ship was shot down; three survivors and one broken Armiger are what remains.
+     The Armiger part is Source/ScenarioLastOfHouse.cs (ScenPart_LIK_CrashedArmiger). -->
+<Defs>
+
+	<ScenPartDef>
+		<defName>LIK_CrashedArmiger</defName>
+		<label>start with a damaged Armiger</label>
+		<scenPartClass>LIK.ScenPart_LIK_CrashedArmiger</scenPartClass>
+		<category>StartingImportant</category>
+		<selectionWeight>0</selectionWeight>
+		<summaryPriority>460</summaryPriority>
+		<maxUses>1</maxUses>
+	</ScenPartDef>
+
+	<ScenarioDef ParentName="ScenarioBase">
+		<defName>LIK_LastOfTheHouse</defName>
+		<label>Last of the House</label>
+		<description>Your Knight house's voidship was shot out of orbit. The Knights in its holds burned with it - all but one. You and two other survivors reached the escape pods; a lone Armiger, scorched and half-wrecked, crashed down beside you.\n\nIts reactor barely holds, its limbs grind, its magazines are half spent. Keep it walking, keep it fighting, and raise the house again from what remains.</description>
+		<scenario>
+			<summary>Three survivors of a fallen Knight house and one badly damaged Armiger. Hard.</summary>
+			<parts>
+				<li Class="ScenPart_ConfigPage_ConfigureStartingPawns">
+					<def>ConfigPage_ConfigureStartingPawns</def>
+					<pawnCount>3</pawnCount>
+					<pawnChoiceCount>8</pawnChoiceCount>
+				</li>
+				<li Class="ScenPart_PlayerPawnsArriveMethod">
+					<def>PlayerPawnsArriveMethod</def>
+					<method>DropPods</method>
+					<visible>false</visible>
+				</li>
+
+				<li Class="LIK.ScenPart_LIK_CrashedArmiger">
+					<def>LIK_CrashedArmiger</def>
+				</li>
+
+				<li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>Silver</thingDef><count>400</count></li>
+				<li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>MealSurvivalPack</thingDef><count>40</count></li>
+				<li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>MedicineIndustrial</thingDef><count>20</count></li>
+				<li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>ComponentIndustrial</thingDef><count>25</count></li>
+				<li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>Chemfuel</thingDef><count>150</count></li>
+				<li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>Gun_BoltActionRifle</thingDef></li>
+				<li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>Gun_Revolver</thingDef></li>
+				<li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>MeleeWeapon_Knife</thingDef><stuff>Plasteel</stuff></li>
+				<li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>Apparel_FlakVest</thingDef></li>
+
+				<!-- the wreck of the house's ship -->
+				<li Class="ScenPart_ScatterThingsNearPlayerStart"><def>ScatterThingsNearPlayerStart</def><thingDef>Steel</thingDef><count>400</count></li>
+				<li Class="ScenPart_ScatterThingsNearPlayerStart"><def>ScatterThingsNearPlayerStart</def><thingDef>Plasteel</thingDef><count>60</count></li>
+				<li Class="ScenPart_ScatterThingsAnywhere"><def>ScatterThingsAnywhere</def><thingDef>ShipChunk</thingDef><allowRoofed>false</allowRoofed><count>6</count></li>
+				<li Class="ScenPart_ScatterThingsAnywhere"><def>ScatterThingsAnywhere</def><thingDef>Steel</thingDef><count>500</count></li>
+				<li Class="ScenPart_ScatterThingsAnywhere"><def>ScatterThingsAnywhere</def><thingDef>MealSurvivalPack</thingDef><count>7</count></li>
+
+				<li Class="ScenPart_GameStartDialog">
+					<def>GameStartDialog</def>
+					<text>The sky was fire. The house's voidship broke apart above you, and the Knights in its holds fell with it - ancient machines, their pilots, everything the house had built over a thousand years.\n\nYou woke in the wreckage of an escape pod. Two others lived. And through the smoke, still standing, one Armiger: scorched, sparking, its reactor stuttering - but standing.\n\nYou are what remains of the house. Rebuild it.</text>
+					<closeSound>GameStartSting</closeSound>
+				</li>
+			</parts>
+		</scenario>
+	</ScenarioDef>
+
+</Defs>

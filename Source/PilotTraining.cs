@@ -51,6 +51,13 @@ namespace LIK
             return cls != null && !cls.defName.Contains("Armiger");
         }
 
+        /// <summary>Has a Throne Mechanicum (every class but the Armiger), whatever the skill setting.</summary>
+        public static bool NeedsThroneClass(VehiclePawn v)
+        {
+            KnightClassDef cls = v != null ? KnightLoadout.ClassFor(v.VehicleDef) : null;
+            return cls != null && !cls.defName.Contains("Armiger");
+        }
+
         public static bool IsPreceptor(Pawn p) { return !PilotingUtil.Incapable(p) && PilotingUtil.Level(p) >= PreceptorLevel && Bonded(p); }
 
         public static float Readiness(Pawn p)
@@ -108,8 +115,13 @@ namespace LIK
             if (!Rand.Chance(fail))
             {
                 GrantBond(p);
+                // 2026-12-02: the Becoming is sat in ONE Knight's Throne (Codex IK 8th p7) -> full Accord with that machine spirit
+                VehiclePawn k = h.ServicedKnight;
+                MachineSpirit sp = k != null ? SpiritUtil.Of(k) : null;
+                if (sp != null) SpiritUtil.Imprint(sp, p);
+                IdeoKnights.Becoming(p);                                          // knightly code ideology
                 Find.LetterStack.ReceiveLetter("Ritual of Becoming: " + p.LabelShort,
-                    p.LabelShortCap + " sat the night alone with the Throne Mechanicum and imprinted their psyche upon it. They rise changed, their childhood left behind - a Noble of the house, bonded to the Throne. They may now pilot any Knight.",
+                    p.LabelShortCap + " sat the night alone in the Throne Mechanicum" + (sp != null ? " of " + sp.name + ", the " + k.LabelShort + "," : "") + " and imprinted their psyche upon it. They rise changed, their childhood left behind - a Noble of the house, bonded to the Throne." + (sp != null ? " That Knight's spirit answers them fully. They may sit other Thrones too, but each machine spirit's Accord must be won." : ""),
                     LetterDefOf.PositiveEvent, p);
                 return;
             }
@@ -142,8 +154,10 @@ namespace LIK
             var cmd = new Command_Action
             {
                 defaultLabel = "Ritual of Becoming",
-                defaultDesc = "Seat a squire alone with the Throne Mechanicum for a full night to imprint their psyche upon it. Success makes them Throne-bonded: they may pilot any Knight and their Piloting is no longer capped at " + UnbondedCap + ". Failure can mean shock, lasting madness or death. Needs age 18+ and Piloting " + RitualMinLevel + "+; mentoring by a Knight Preceptor improves the odds.",
-                icon = ContentFinder<Texture2D>.Get("UI/Icons/Rituals/Ritual", false) ?? BaseContent.BadTex,
+                defaultDesc = "Seat a squire alone in the Throne Mechanicum of the Knight in this bay for a full night to imprint their psyche upon it. Success makes them Throne-bonded with full Accord with that Knight's machine spirit; they may sit other Thrones too, but must win each spirit's Accord. Their Piloting is no longer capped at " + UnbondedCap + ". Failure can mean shock, lasting madness or death. Needs a Throne Knight (not an Armiger) in the bay, age 18+ and Piloting " + RitualMinLevel + "+; mentoring by a Knight Preceptor improves the odds.",
+                Disabled = h.ServicedKnight == null || !NeedsThroneClass(h.ServicedKnight),
+                disabledReason = h.ServicedKnight == null ? "The Becoming is sat in a Knight's Throne: dock a Knight in this bay first." : "An Armiger's Helm Mechanicum cannot host the Ritual of Becoming: dock a Throne Knight.",
+                icon = ContentFinder<Texture2D>.Get("UI/Commands/LIK_Becoming", false) ?? ContentFinder<Texture2D>.Get("UI/Icons/Rituals/Ritual", false) ?? BaseContent.BadTex,      // user 2026-12-03: the Imperial Knights helm (steel)
                 action = delegate
                 {
                     var opts = new List<FloatMenuOption>();
@@ -164,13 +178,13 @@ namespace LIK
                 }
             };
             yield return cmd;
-            if (Prefs.DevMode)                         // user 2026-11-21: dev bypass for testing (no age/skill check, no roll, no night)
+            if (Prefs.DevMode && LIKMod.I.devButtons)  // user 2026-11-21: dev bypass for testing (no age/skill check, no roll, no night)
             {
                 yield return new Command_Action
                 {
                     defaultLabel = "DEV: Becoming (instant)",
                     defaultDesc = "Dev mode only. Throne-bond a colonist at once, skipping the Ritual of Becoming (no age or Piloting check, no failure roll). Also clears Throne madness and Becoming shock.",
-                    icon = ContentFinder<Texture2D>.Get("UI/Icons/Rituals/Ritual", false) ?? BaseContent.BadTex,
+                    icon = ContentFinder<Texture2D>.Get("UI/Commands/LIK_Becoming", false) ?? ContentFinder<Texture2D>.Get("UI/Icons/Rituals/Ritual", false) ?? BaseContent.BadTex,      // user 2026-12-03: the Imperial Knights helm (steel)
                     action = delegate
                     {
                         var opts = new List<FloatMenuOption>();
@@ -219,7 +233,7 @@ namespace LIK
         public static void SquireTick(Pawn squire, Pawn mentor)
         {
             float m = LIKMod.I.trainingMult;
-            squire.skills.Learn(PilotingDefOf.LIK_Piloting, (mentor != null ? MentoredXpPerHour : DrillXpPerHour) / 2500f * m);
+            squire.skills.Learn(PilotingDefOf.LIK_Piloting, (mentor != null ? MentoredXpPerHour * (IdeoKnights.IsPreceptorRole(mentor) ? 1.5f : 1f) : DrillXpPerHour) / 2500f * m);      // Knight Preceptor role x1.5
             AddReadiness(squire, ReadinessPerDayMentored / 60000f * m * (mentor != null ? 1f : DrillReadinessFactor));
             if (mentor != null) mentor.skills.Learn(PilotingDefOf.LIK_Piloting, PreceptorXpPerHour / 2500f * m);
         }

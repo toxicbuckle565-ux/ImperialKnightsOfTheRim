@@ -18,11 +18,16 @@ namespace LIK
     ///  - 'Overload reactor' (badly damaged Knight): 5 s countdown, then a bigger, certain blast. A pilot still inside dies - except, impossibly
     ///    rarely (1 %), when the blast takes down 3+ enemies or one big target: the Emperor saves them (downed, burned, 'saved by the Emperor').
     ///  - 'Abandon Knight': the pilot climbs out through the carapace hatch (3 s), then stands beside the Knight.
+    ///  - 'Rig reactor' (user 2026-12-03: 'distinguish knight sacrifices and add longer timers if i wanna keep the pawn alive'): the pilot sets the
+    ///    core on a long fuse (15 / 30 / 60 s), climbs out at once and runs clear of the blast. The core goes critical like a fallen Knight's
+    ///    (normal size, not the Noble Sacrifice's bigger blast); no 'Noble sacrifice', no miracle. Anyone who did not get out dies.
     /// </summary>
     public static class Meltdown
     {
+        public static readonly HashSet<int> CriticalIds = new HashSet<int>();   // Knights whose reactor went critical as they fell (no throne relic; MachineSpirit.cs)
         public const float NaturalChance = 1f / 6f, MiracleChance = 0.01f;
         public const int OverloadTicks = 300, ClimbTicks = 180, MiracleCheckTicks = 120;
+        public static readonly int[] RigSeconds = { 15, 30, 60 };
         public const int BuildUpTicks = 90;                    // the meltdown sound starts with a 1.5 s build-up; the blast lands on its bang
         public static bool devNextSaved;                       // dev switch: the next sacrifice that meets the criteria is saved
 
@@ -198,6 +203,7 @@ namespace LIK
             if (v == null || !v.Spawned || v.def.GetModExtension<DefModExtension_KnightToll>() == null) return;
             MapComponent_Meltdown mc = v.Map.GetComponent<MapComponent_Meltdown>();
             bool overload = mc != null && mc.IsOverloading(v);
+            bool rigged = overload && mc.IsRigged(v);
             // destroyed mid-countdown, before the build-up started: it goes the natural way (build-up now, blast 1.5 s later)
             if (overload && mc.OverloadLeft(v) > Meltdown.BuildUpTicks) { mc.ClearOverload(v); overload = false; goto critical; }
             // 2026-11-25 (user: "not seeing any reactors go nuclear this whole day"): dev log of every roll, to prove the roll runs
@@ -205,7 +211,8 @@ namespace LIK
             if (Prefs.DevMode) Log.Message("[LIK] " + v.LabelShort + " destroyed - reactor roll (" + Meltdown.NaturalChance.ToStringPercent() + "): " + (overload ? "OVERLOAD" : goesCritical ? "MELTDOWN" : "holds"));
             if (!goesCritical) return;
             critical:
-            __state = new MeltdownState { overload = overload, map = v.Map, pos = v.Position, label = v.LabelShort, knightFaction = v.Faction };
+            Meltdown.CriticalIds.Add(v.thingIDNumber);
+            __state = new MeltdownState { overload = overload, rigged = rigged, map = v.Map, pos = v.Position, label = v.LabelShort, knightFaction = v.Faction };
             // the crew does not get out: take them out of the throne now (unspawned), their fate is decided after the blast
             foreach (Pawn p in Meltdown.Crew(v))
             {
@@ -215,7 +222,7 @@ namespace LIK
             if (overload)
             {
                 // the build-up already played over the last 1.5 s of the countdown (MapComponent_Meltdown) - the bang is now
-                __state.enemies = Meltdown.Detonate(v, true);
+                __state.enemies = Meltdown.Detonate(v, !rigged);             // a rigged core: a fallen Knight's blast, not the Noble Sacrifice's
                 mc?.ClearOverload(v);
             }
             else
@@ -237,7 +244,7 @@ namespace LIK
 
     public class MeltdownState
     {
-        public bool overload, natural; public Map map; public IntVec3 pos; public string label; public Faction knightFaction;
+        public bool overload, natural, rigged; public Map map; public IntVec3 pos; public string label; public Faction knightFaction;
         public List<Pawn> crew = new List<Pawn>();
         public List<Pawn> enemies = new List<Pawn>();
     }
@@ -295,6 +302,8 @@ namespace LIK
 
         Dictionary<VehiclePawn, int> overloads = new Dictionary<VehiclePawn, int>();      // Knight -> tick it blows
         Dictionary<VehiclePawn, int> climbs = new Dictionary<VehiclePawn, int>();         // Knight -> tick the pilot is out
+        Dictionary<VehiclePawn, int> rigs = new Dictionary<VehiclePawn, int>();           // rigged (pilot bails out) overloads -> fuse length in ticks
+        List<VehiclePawn> tmpK3; List<int> tmpV3;
         ThingOwner<Pawn> held;                                                            // crew caught in an overload, fate pending
         List<Pending> pending = new List<Pending>();
         List<VehiclePawn> tmpK; List<int> tmpV; List<VehiclePawn> tmpK2; List<int> tmpV2;
@@ -307,7 +316,44 @@ namespace LIK
         public bool IsOverloading(VehiclePawn v) { return overloads.ContainsKey(v); }
         public int OverloadLeft(VehiclePawn v) { return overloads.TryGetValue(v, out int t) ? t - Find.TickManager.TicksGame : -1; }
         public bool IsClimbing(VehiclePawn v) { return climbs.ContainsKey(v); }
-        public void ClearOverload(VehiclePawn v) { overloads.Remove(v); StopAlarm(v); }
+        public void ClearOverload(VehiclePawn v) { overloads.Remove(v); rigs.Remove(v); StopAlarm(v); }
+        public bool IsRigged(VehiclePawn v) { return rigs.ContainsKey(v); }
+        int FuseOf(VehiclePawn v) { return rigs.TryGetValue(v, out int t) ? t : Meltdown.OverloadTicks; }
+
+        /// <summary>Rig reactor: a long fuse, the pilot climbs out at once and runs clear.</summary>
+        public void StartRig(VehiclePawn v, int seconds)
+        {
+            int ticks = seconds * 60;
+            overloads[v] = Find.TickManager.TicksGame + ticks;
+            rigs[v] = ticks;
+            Messages.Message(v.LabelShortCap + "'s plasma core is rigged to go critical in " + seconds + " seconds" + (Meltdown.Crew(v).Count > 0 ? " - the pilot is getting out." : "."),
+                v, MessageTypeDefOf.ThreatBig, false);
+            if (Meltdown.Crew(v).Count > 0 && !IsClimbing(v)) StartClimb(v);
+        }
+
+        /// <summary>Out of a rigged Knight: run clear of the blast.</summary>
+        void RunClear(VehiclePawn v, List<Pawn> crew)
+        {
+            Meltdown.Blast(v, false, out float r, out int _);
+            float want = r + 6f;
+            foreach (Pawn p in crew)
+            {
+                if (p == null || !p.Spawned || p.Downed) continue;
+                IntVec3 best = IntVec3.Invalid; float bestD = float.MaxValue;
+                foreach (IntVec3 c in GenRadial.RadialCellsAround(v.Position, want + 8f, false))
+                {
+                    float d = c.DistanceTo(v.Position);
+                    if (d < want || !c.InBounds(map) || !c.Standable(map)) continue;
+                    float walk = c.DistanceTo(p.Position);
+                    if (walk >= bestD || !p.CanReach(c, PathEndMode.OnCell, Danger.Deadly)) continue;
+                    best = c; bestD = walk;
+                }
+                if (!best.IsValid) continue;
+                Job j = JobMaker.MakeJob(JobDefOf.Goto, best);
+                j.locomotionUrgency = LocomotionUrgency.Sprint;
+                p.jobs.TryTakeOrderedJob(j, JobTag.Misc);
+            }
+        }
 
         public void StartOverload(VehiclePawn v)
         {
@@ -319,6 +365,7 @@ namespace LIK
 
         public void CancelOverload(VehiclePawn v)
         {
+            rigs.Remove(v);
             if (!overloads.Remove(v)) return;
             StopAlarm(v);
             Messages.Message(v.LabelShortCap + ": reactor overload aborted - the core settles.", v, MessageTypeDefOf.NeutralEvent, false);
@@ -342,9 +389,11 @@ namespace LIK
                     if (now % 30 == 0) FleckMaker.ThrowDustPuffThick(v.TrueCenter() + new Vector3(0f, 0f, 1.5f), map, 1.2f, new Color(0.7f, 0.7f, 0.7f));
                     if (now < climbs[v]) continue;
                     climbs.Remove(v);
-                    if (Meltdown.Crew(v).Count == 0) continue;
+                    List<Pawn> out_ = Meltdown.Crew(v);
+                    if (out_.Count == 0) continue;
                     v.DisembarkAll();
-                    Messages.Message("The pilot of " + v.LabelShort + " is out of the hatch.", v, MessageTypeDefOf.NeutralEvent, false);
+                    if (IsRigged(v)) { RunClear(v, out_); Messages.Message("The pilot of " + v.LabelShort + " is out of the hatch and running clear.", v, MessageTypeDefOf.NeutralEvent, false); }
+                    else Messages.Message("The pilot of " + v.LabelShort + " is out of the hatch.", v, MessageTypeDefOf.NeutralEvent, false);
                 }
             if (overloads.Count > 0)
                 foreach (VehiclePawn v in overloads.Keys.ToList())
@@ -363,6 +412,7 @@ namespace LIK
                     // user 2026-11-22: no charge-up flashes and NO pulsing - the Knight heats up steadily, red-hot (MapComponentUpdate draws it);
                     // a few embers come off it in the last two seconds
                     if (left < 120 && now % 10 == 0) FleckMaker.ThrowMicroSparks(v.TrueCenter() + Gen.RandomHorizontalVector(1.5f), map);
+                    if (left > 180 && left % 600 == 0) MoteMaker.ThrowText(v.TrueCenter() + new Vector3(0f, 0f, 2f), map, (left / 60).ToString(), new Color(1f, 0.6f, 0.2f), 1.5f);
                     if (left == 180 || left == 120 || left == 60) MoteMaker.ThrowText(v.TrueCenter() + new Vector3(0f, 0f, 2f), map, (left / 60).ToString(), Color.red, 1.5f);
                     if (left > 0) continue;
                     v.Kill(null, DestroyMode.KillFinalize, false);      // Patch_KnightMeltdownOnDeath does the blast (overload = certain)
@@ -398,7 +448,9 @@ namespace LIK
             {
                 VehiclePawn v = kv.Key;
                 if (v == null || !v.Spawned) continue;
-                float f = Mathf.Clamp01(1f - (kv.Value - Find.TickManager.TicksGame) / (float)Meltdown.OverloadTicks);
+                float fuse = FuseOf(v);
+                float f = Mathf.Clamp01(1f - (kv.Value - Find.TickManager.TicksGame) / fuse);
+                if (fuse > Meltdown.OverloadTicks) f = Mathf.Clamp01(1f - (kv.Value - Find.TickManager.TicksGame) / (float)Meltdown.OverloadTicks) * 0.75f + f * 0.25f;   // long fuse: warm for most of it, red-hot in the last 5 s
                 float heat = f * f * (3f - 2f * f);                                     // smooth, ever rising
                 Color col = Color.Lerp(new Color(0.45f, 0.05f, 0.0f), new Color(1.0f, 0.55f, 0.2f), heat) * (0.35f + 0.9f * heat);
                 col.a = 1f;
@@ -414,6 +466,15 @@ namespace LIK
         /// <summary>After the blast: a natural meltdown kills the crew at once; an overload decides after the explosion has done its work.</summary>
         public void AfterBlast(MeltdownState s)
         {
+            if (s.rigged)
+            {
+                foreach (Pawn p in s.crew) KillInBlast(p, s.pos);
+                if (s.crew.Count > 0)
+                    Find.LetterStack.ReceiveLetter("Reactor meltdown", s.label + "'s rigged reactor went critical before " + string.Join(", ", s.crew.Select(p => p.LabelShort)) + " got out of the Throne Mechanicum.", LetterDefOf.Death, new TargetInfo(s.pos, map));
+                else
+                    Messages.Message(s.label + "'s rigged reactor went critical.", new TargetInfo(s.pos, map), MessageTypeDefOf.NeutralEvent, false);
+                return;
+            }
             if (!s.overload)
             {
                 foreach (Pawn p in s.crew) KillInBlast(p, s.pos);
@@ -433,6 +494,7 @@ namespace LIK
             int down = pd.enemies.Count(e => e != null && (e.Dead || e.Downed));
             bool big = pd.enemies.Any(e => e != null && (e.Dead || e.Downed) && Meltdown.Big(e));
             bool worthy = down >= 3 || big;
+            if (crew.Count > 0) IdeoKnights.NobleSacrifice();                     // knightly code ideology
             foreach (Pawn p in crew)
             {
                 held.Remove(p);
@@ -473,6 +535,7 @@ namespace LIK
             base.ExposeData();
             Scribe_Collections.Look(ref overloads, "overloads", LookMode.Reference, LookMode.Value, ref tmpK, ref tmpV);
             Scribe_Collections.Look(ref climbs, "climbs", LookMode.Reference, LookMode.Value, ref tmpK2, ref tmpV2);
+            Scribe_Collections.Look(ref rigs, "rigs", LookMode.Reference, LookMode.Value, ref tmpK3, ref tmpV3);
             Scribe_Deep.Look(ref held, "held", this);
             Scribe_Collections.Look(ref pending, "pending", LookMode.Deep);
             Scribe_Collections.Look(ref naturals, "naturals", LookMode.Deep);
@@ -480,6 +543,7 @@ namespace LIK
             {
                 overloads = overloads ?? new Dictionary<VehiclePawn, int>(); overloads.RemoveAll(kv => kv.Key == null);
                 climbs = climbs ?? new Dictionary<VehiclePawn, int>(); climbs.RemoveAll(kv => kv.Key == null);
+                rigs = rigs ?? new Dictionary<VehiclePawn, int>(); rigs.RemoveAll(kv => kv.Key == null || !overloads.ContainsKey(kv.Key));
                 held = held ?? new ThingOwner<Pawn>(this, false, LookMode.Deep);
                 pending = pending ?? new List<Pending>();
                 naturals = naturals ?? new List<Natural>();
@@ -509,23 +573,40 @@ namespace LIK
                 yield return new Command_Action
                 {
                     defaultLabel = "Abort overload (" + left + " s)",
-                    defaultDesc = "Shut the overload down before the plasma core goes critical.",
+                    defaultDesc = mc.IsRigged(v) ? "Pull the fuse before the rigged plasma core goes critical." : "Shut the overload down before the plasma core goes critical.",
                     icon = ContentFinder<Texture2D>.Get("UI/Commands/LIK_Overload", false) ?? TexCommand.ClearPrioritizedWork,
                     action = () => mc.CancelOverload(v)
                 };
             }
             else
             {
+                // user 2026-12-03: one button, not two ('we already have too many buttons') - the reactor menu picks the kind
                 var ov = new Command_Action
                 {
                     defaultLabel = "Overload reactor",
-                    defaultDesc = "Noble Sacrifice: sensing the end, the pilot overloads the Knight's plasma core to take the enemy with them. In " + (Meltdown.OverloadTicks / 60) +
-                                  " seconds the core goes critical - a far bigger blast than a Knight simply falling. Anyone still in the Throne Mechanicum dies (climb out first with 'Abandon Knight' to live).\n\nOnly when the Knight is badly damaged (reactor or the Knight as a whole under half).",
+                    defaultDesc = "Pick how the plasma core goes critical:\n\n- NOBLE SACRIFICE: the pilot stays in the Throne to take the enemy with them. " + (Meltdown.OverloadTicks / 60) +
+                                  " s, a far bigger blast than a Knight simply falling. The pilot dies (the Emperor may, impossibly rarely, save one whose sacrifice takes down 3+ enemies or a big one).\n" +
+                                  "- LONG FUSE (" + string.Join(" / ", Meltdown.RigSeconds.Select(x => x + " s")) + "): the pilot climbs out at once (" + (Meltdown.ClimbTicks / 60) + " s) and runs clear. A normal meltdown blast; the pilot lives if they get far enough away.\n\n" +
+                                  "You can abort during the countdown. Only when the Knight is badly damaged (reactor or the Knight as a whole under half).",
                     icon = ContentFinder<Texture2D>.Get("UI/Commands/LIK_Overload", false) ?? TexCommand.Attack,
-                    // user 2026-11-22: confirm first - no accidental overloads
-                    action = () => Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                        "Overload " + v.LabelShort + "'s plasma core?\n\nIn " + (Meltdown.OverloadTicks / 60) + " seconds the Knight is destroyed in a reactor blast. Anyone still in the Throne Mechanicum dies unless they climb out first with 'Abandon Knight'. You can still abort during the countdown.",
-                        () => mc.StartOverload(v), destructive: true, title: "Noble Sacrifice"))
+                    action = delegate
+                    {
+                        // user 2026-12-03: one button, not two ('we already have too many buttons') - this menu picks the kind; user 2026-11-22: confirm first
+                        var opts = new List<FloatMenuOption>();
+                        if (crew)
+                            opts.Add(new FloatMenuOption("Noble Sacrifice - pilot stays (" + (Meltdown.OverloadTicks / 60) + " s, big blast)", () => Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                                "Overload " + v.LabelShort + "'s plasma core?\n\nIn " + (Meltdown.OverloadTicks / 60) + " seconds the Knight is destroyed in a reactor blast, and the pilot with it. You can still abort during the countdown.",
+                                () => mc.StartOverload(v), destructive: true, title: "Noble Sacrifice"))));
+                        else opts.Add(new FloatMenuOption("Noble Sacrifice (no pilot aboard)", null));
+                        foreach (int sec in Meltdown.RigSeconds)
+                        {
+                            int sc = sec;
+                            opts.Add(new FloatMenuOption("Long fuse - " + sc + " s" + (crew ? ", pilot gets out" : ""), () => Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                                "Set " + v.LabelShort + "'s plasma core to go critical in " + sc + " seconds?\n\nThe Knight will be destroyed." + (crew ? " The pilot climbs out and runs clear; anyone still near it when it blows can die." : "") + " You can abort during the countdown.",
+                                () => mc.StartRig(v, sc), destructive: true, title: "Overload reactor"))));
+                        }
+                        Find.WindowStack.Add(new FloatMenu(opts));
+                    }
                 };
                 if (!Meltdown.BadlyDamaged(v)) ov.Disable("The Knight is not badly damaged (reactor or the Knight as a whole must be under half).");
                 yield return ov;
@@ -537,12 +618,12 @@ namespace LIK
                     defaultLabel = mc.IsClimbing(v) ? "Climbing out..." : "Abandon Knight",
                     defaultDesc = "The pilot unplugs from the Throne Mechanicum and climbs out through the carapace hatch (" + (Meltdown.ClimbTicks / 60) + " s). The Knight stops while they climb; once out they are on foot.",
                     icon = ContentFinder<Texture2D>.Get("UI/Commands/LIK_Abandon", false) ?? TexCommand.ReleaseAnimals,
-                    action = () => mc.StartClimb(v)
+                    action = () => { IdeoKnights.Abandoning(v); mc.StartClimb(v); }      // knightly code: shame if it could still fight (IdeoKnights)
                 };
                 if (mc.IsClimbing(v)) ab.Disable("The pilot is already climbing out.");
                 yield return ab;
             }
-            if (Prefs.DevMode)
+            if (Prefs.DevMode && LIKMod.I.devButtons)
                 yield return new Command_Toggle
                 {
                     defaultLabel = "DEV: next sacrifice saved",

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KNIGHT QUESTS (user 2026-12-03). The logic is in Source/KnightQuests.cs; these hold the names, texts and how often each is offered. -->
+<Defs>
+
+	<!-- ===== 1. Mechanicus requisition ===== -->
+	<QuestScriptDef>
+		<defName>LIK_Quest_Requisition</defName>
+		<rootSelectionWeight>0.6</rootSelectionWeight>
+		<rootMinPoints>0</rootMinPoints>
+		<defaultChallengeRating>1</defaultChallengeRating>
+		<expireDaysRange>4~8</expireDaysRange>
+		<questNameRules>
+			<rulesStrings>
+				<li>questName->Requisition for [settlement_label]</li>
+				<li>questName->The [house] Tithe</li>
+				<li>questName->Materiel for the Forge</li>
+				<li>questName->A Sacristan's Request</li>
+				<li>house->House</li>
+				<li>house->Forge</li>
+				<li>house->Armoury</li>
+			</rulesStrings>
+		</questNameRules>
+		<questDescriptionRules>
+			<rulesStrings>
+				<li>questDescription->[asker_nameFull], [asker_faction_leaderTitle] of [asker_faction_name], sends word from [settlement_label]: the house's Sacristans are short of materiel to keep its Knights in the field. They ask for:\n\n  [requestedThingCount]x [requestedThing_label] (worth [requestedValue])\n\nSend a caravan with the goods to [settlement_label]. In return the house offers a choice from its armoury, handed to the caravan, and its gratitude.</li>
+			</rulesStrings>
+		</questDescriptionRules>
+		<root Class="LIK.QuestNode_Root_LIK_Requisition" />
+	</QuestScriptDef>
+
+	<!-- ===== 2. Recover a fallen Knight ===== -->
+	<QuestScriptDef>
+		<defName>LIK_Quest_FallenKnight</defName>
+		<rootSelectionWeight>0.5</rootSelectionWeight>
+		<rootMinPoints>300</rootMinPoints>
+		<defaultChallengeRating>2</defaultChallengeRating>
+		<expireDaysRange>4~8</expireDaysRange>
+		<questNameRules>
+			<rulesStrings>
+				<li>questName->The Fallen [knightClass]</li>
+				<li>questName->[knight] in the Wastes</li>
+				<li>questName->A Throne Without a Rider</li>
+				<li>questName->Salvage of the [knightClass]</li>
+				<li>knight->Knight</li>
+				<li>knight->Giant</li>
+				<li>knight->Silent Knight</li>
+			</rulesStrings>
+		</questNameRules>
+		<questDescriptionRules>
+			<rulesStrings>
+				<li>questDescription->Vox-traffic speaks of a fallen [knightClass] Knight lying not far from [map_definite]: its house is gone and its crew long dead, but its Throne Mechanicum may still answer to a worthy rider.\n\nGo there, put a pilot aboard and bring it home - walk it, take it in a caravan, or lift it with a Thunderhawk. Once it stands on one of your home maps it is yours. It is badly damaged: bring builders for field repairs.[guardText]</li>
+				<li>guardText(guarded==True,priority=1)->\n\nOthers have heard the same vox: [allSitePartsDescriptionsExceptFirst]</li>
+				<li>guardText-></li>
+			</rulesStrings>
+		</questDescriptionRules>
+		<root Class="LIK.QuestNode_Root_LIK_FallenKnight" />
+	</QuestScriptDef>
+
+	<SitePartDef>
+		<defName>LIK_FallenKnight</defName>
+		<label>fallen Knight</label>
+		<description>A wrecked Knight with no crew.</description>
+		<workerClass>LIK.SitePartWorker_LIK_FallenKnight</workerClass>
+		<siteTexture>World/WorldObjects/Sites/GenericSite</siteTexture>
+		<expandingIconTexture>World/WorldObjects/Expanding/Sites/ItemStash</expandingIconTexture>
+		<handlesWorldObjectTimeoutInspectString>true</handlesWorldObjectTimeoutInspectString>
+		<arrivedLetter>The fallen Knight lies somewhere here.</arrivedLetter>
+		<arrivedLetterDef>NeutralEvent</arrivedLetterDef>
+		<gravShipsCanLandOn>true</gravShipsCanLandOn>
+		<tags>
+			<li>LIK_FallenKnight</li>
+		</tags>
+	</SitePartDef>
+
+	<!-- ===== 3. Freeblade ===== -->
+	<QuestScriptDef>
+		<defName>LIK_Quest_Freeblade</defName>
+		<rootSelectionWeight>0.25</rootSelectionWeight>
+		<rootMinPoints>800</rootMinPoints>
+		<defaultChallengeRating>1</defaultChallengeRating>
+		<expireDaysRange>2~4</expireDaysRange>
+		<questNameRules>
+			<rulesStrings>
+				<li>questName->The Freeblade</li>
+				<li>questName->A [lone] Knight</li>
+				<li>questName->Oath of the Freeblade</li>
+				<li>lone->Lone</li>
+				<li>lone->Wandering</li>
+				<li>lone->Masked</li>
+				<li>lone->Houseless</li>
+			</rulesStrings>
+		</questNameRules>
+		<questDescriptionRules>
+			<rulesStrings>
+				<li>questDescription->A Freeblade - a knight with no house, riding [knightIndef] alone - has hailed your colony on the vox. They have heard of your people and offer their sword and their Knight in your service, asking only for a place to rest and repair.\n\nAccept, and the Freeblade will walk in from the edge of the map and join you, Knight and all.[huntedText]</li>
+				<li>huntedText(hunted==True,priority=1)->\n\nThe Freeblade does not say why they ride alone - but your vox-operators caught other signals behind theirs. Whoever is hunting them may follow.</li>
+				<li>huntedText-></li>
+			</rulesStrings>
+		</questDescriptionRules>
+		<root Class="LIK.QuestNode_Root_LIK_Freeblade" />
+	</QuestScriptDef>
+
+	<!-- ===== 4. House summons ===== -->
+	<QuestScriptDef>
+		<defName>LIK_Quest_HouseSummons</defName>
+		<rootSelectionWeight>0.4</rootSelectionWeight>
+		<rootMinPoints>1000</rootMinPoints>
+		<defaultChallengeRating>3</defaultChallengeRating>
+		<expireDaysRange>3~6</expireDaysRange>
+		<questNameRules>
+			<rulesStrings>
+				<li>questName->The House Rides to War</li>
+				<li>questName->Summons of [asker_faction_name]</li>
+				<li>questName->A Call to Arms</li>
+				<li>questName->The [assault] of [site_label]</li>
+				<li>assault->Storming</li>
+				<li>assault->Siege</li>
+				<li>assault->Fall</li>
+			</rulesStrings>
+		</questNameRules>
+		<questDescriptionRules>
+			<rulesStrings>
+				<li>questDescription->[asker_nameFull], [asker_faction_leaderTitle] of [asker_faction_name], calls on your Knights by the old oaths: [siteFaction_name] has raised a stronghold nearby, and the house means to tear it down.\n\nBring your Knights to the stronghold - march, drop from orbit or fly them in. The house will meet you there with its own Knights and retainers. Leave no enemy standing, and the house will reward you from its armoury. Refuse the summons once you have gone, and the house will remember.</li>
+			</rulesStrings>
+		</questDescriptionRules>
+		<root Class="LIK.QuestNode_Root_LIK_HouseSummons" />
+	</QuestScriptDef>
+
+	<SitePartDef ParentName="Outpost">
+		<defName>LIK_HouseBattle</defName>
+		<label>enemy stronghold</label>
+		<description>An enemy stronghold the Knight house means to storm.</description>
+		<workerClass>LIK.SitePartWorker_LIK_HouseBattle</workerClass>
+		<arrivedLetter>The enemy stronghold is here. The house's Knights are coming in from the far side.</arrivedLetter>
+		<tags Inherit="False">
+			<li>LIK_HouseBattle</li>
+		</tags>
+	</SitePartDef>
+	<GenStepDef>
+		<defName>LIK_HouseBattle</defName>
+		<linkWithSite>LIK_HouseBattle</linkWithSite>
+		<order>400</order>
+		<genStep Class="GenStep_Outpost"/>
+	</GenStepDef>
+	<GenStepDef>
+		<defName>LIK_HouseBattlePower</defName>
+		<linkWithSite>LIK_HouseBattle</linkWithSite>
+		<order>401</order>
+		<genStep Class="GenStep_Power"/>
+	</GenStepDef>
+</Defs>

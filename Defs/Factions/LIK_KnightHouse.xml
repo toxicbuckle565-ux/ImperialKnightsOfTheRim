@@ -12,6 +12,12 @@
 		<pawnSingular>house retainer</pawnSingular>
 		<pawnsPlural>house retainers</pawnsPlural>
 		<leaderTitle>High Monarch</leaderTitle>
+		<structureMemeWeights Inherit="False">
+			<LIK_Structure_ImperialCreed MayRequire="Ludeon.RimWorld.Ideology">1</LIK_Structure_ImperialCreed>
+		</structureMemeWeights>
+		<requiredMemes>
+			<li MayRequire="Ludeon.RimWorld.Ideology">LIK_KnightlyCode</li>
+		</requiredMemes>
 		<fixedLeaderKinds>
 			<li>LIK_KnightNoble</li>
 		</fixedLeaderKinds>

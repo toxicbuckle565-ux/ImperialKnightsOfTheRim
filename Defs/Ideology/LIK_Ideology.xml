@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KNIGHTLY CODE ideology (user 2026-12-03 'build the ideology'): one meme, one issue (Knights: revered / honoured), two roles (Knight Preceptor,
+     Sacristan). The moods are given from code (Source/IdeoKnights.cs) when a Knight falls, a pilot makes a Noble Sacrifice, a squire completes the
+     Ritual of Becoming, or a pilot abandons a sound Knight in battle; the situational 'our house stands' mood counts the colony's Knights.
+     Everything here needs the Ideology DLC (MayRequire). -->
+<Defs>
+
+	<MemeDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_KnightlyCode</defName>
+		<label>knightly code</label>
+		<description>Honour, oath and the Throne Mechanicum. The great war machines are the house's heart; their pilots, its nobility.</description>
+		<iconPath>UI/Memes/LIK_KnightlyCode</iconPath>
+		<groupDef>Misc</groupDef>
+		<impact>2</impact>
+		<requireOne>
+			<li>
+				<li>LIK_Knights_Revered</li>
+				<li>LIK_Knights_Honoured</li>
+			</li>
+		</requireOne>
+		<generalRules>
+			<rulesStrings>
+				<li>memeAdjective->knightly</li>
+				<li>memeAdjective->sworn</li>
+				<li>memeAdjective->noble</li>
+				<li>memeCreed->house</li>
+				<li>memeCreed->order</li>
+				<li>memeCreed->oath</li>
+				<li>memeHyphenPrefix->knight</li>
+				<li>memeHyphenPrefix->throne</li>
+				<li>memeConcept->honour</li>
+				<li>memeConcept->the oath</li>
+				<li>memeConcept->the Throne</li>
+				<li>memeLeaderNoun->high monarch</li>
+				<li>memeLeaderNoun->princeps</li>
+				<li>memeLeaderAdjective->sworn</li>
+				<li>memeMoralist->herald</li>
+				<li>memeMoralist->oathkeeper</li>
+			</rulesStrings>
+		</generalRules>
+		<descriptionMaker>
+			<rules>
+				<rulesStrings>
+					<li>creation(tag=meme_LIK_KnightlyCode)        ->[deity0_name] forged the first Knight and set a mortal mind upon its Throne, that the [memberNamePlural] would never stand undefended.</li>
+					<li>episode(uses=1,tag=meme_LIK_KnightlyCode)  ->The first noble of the [memberNamePlural] sat a whole night alone in the Throne, and rose changed.</li>
+					<li>intro(tag=meme_LIK_KnightlyCode)           ->On the [place_summary] [place_name], the [memberNamePlural] found a walking engine of war, asleep beneath the ash.</li>
+					<li>conflict(tag=meme_LIK_KnightlyCode)        ->A treacherous [foeLeader] coveted the house's Knights, and [foeLeader_possessive] [foeSoldiers] came to take them by night.</li>
+					<li>founderJoin(tag=meme_LIK_KnightlyCode)     ->A young [place_job] named [founderName] climbed into the silent Throne and woke the machine spirit within.</li>
+					<li>victory(tag=meme_LIK_KnightlyCode)         ->[founderName] strode out in the Knight and broke the [foeSoldiers] beneath its feet, and swore the first oath of the house.</li>
+					<li>setup(tag=meme_LIK_KnightlyCode)           ->[founderName] was the last scion of a fallen noble house, carrying its oaths across the stars.</li>
+					<li>story(uses=1,tag=meme_LIK_KnightlyCode)    ->[founderName] gathered squires and Sacristans, and raised a new house around a single ancient Knight.</li>
+					<li>lessonIntro(tag=meme_LIK_KnightlyCode)     ->My Preceptor made me stand watch beneath our Knight through a whole winter night, and only at dawn did I understand that</li>
+					<li>lesson(tag=meme_LIK_KnightlyCode)          ->a Knight is not a weapon we own, but an oath we keep</li>
+					<li>lessonReinforcement(tag=meme_LIK_KnightlyCode) ->The machine spirit remembers every pilot who broke faith with it.</li>
+					<li>archistBasis(tag=meme_LIK_KnightlyCode)    ->The archotechs are the last and greatest machine spirits, and they too must be served with honour.</li>
+					<li>archistFact(tag=meme_LIK_KnightlyCode)     ->A bonded pilot is one step closer to the minds of the archotechs.</li>
+					<li>archistProphecy(tag=meme_LIK_KnightlyCode) ->[inTheEnd], the archotechs will choose their champions from among the Throne-bonded.</li>
+				</rulesStrings>
+			</rules>
+		</descriptionMaker>
+	</MemeDef>
+
+	<!-- ===================================================== the Knights issue -->
+	<IssueDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_Knights</defName>
+		<label>Imperial Knights</label>
+		<iconPath>UI/Issues/LIK_Knights</iconPath>
+	</IssueDef>
+
+	<PreceptDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_Knights_Revered</defName>
+		<issue>LIK_Knights</issue>
+		<label>revered</label>
+		<description>The Knights are the soul of the house. Believers are uplifted while the house has Knights and lost without them; they mourn a fallen Knight deeply, celebrate a Ritual of Becoming, exalt a Noble Sacrifice, and despise a pilot who abandons a sound Knight in battle.</description>
+		<impact>High</impact>
+		<displayOrderInIssue>20</displayOrderInIssue>
+		<displayOrderInImpact>1000</displayOrderInImpact>
+		<requiredMemes><li>LIK_KnightlyCode</li></requiredMemes>
+		<comps>
+			<li Class="PreceptComp_SituationalThought"><thought>LIK_HouseKnights_Revered</thought></li>
+		</comps>
+	</PreceptDef>
+
+	<PreceptDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_Knights_Honoured</defName>
+		<issue>LIK_Knights</issue>
+		<label>honoured</label>
+		<description>The Knights are the pride of the house. Believers are glad while the house has Knights, mourn a fallen Knight, celebrate a Ritual of Becoming, honour a Noble Sacrifice, and think less of a pilot who abandons a sound Knight in battle.</description>
+		<impact>Medium</impact>
+		<displayOrderInIssue>10</displayOrderInIssue>
+		<displayOrderInImpact>100</displayOrderInImpact>
+		<requiredMemes><li>LIK_KnightlyCode</li></requiredMemes>
+		<comps>
+			<li Class="PreceptComp_SituationalThought"><thought>LIK_HouseKnights_Honoured</thought></li>
+		</comps>
+	</PreceptDef>
+
+	<!-- ===================================================== roles (BUG 2026-12-03: without a nameMaker world generation failed - Precept_Role.GenerateNameRaw) -->
+	<RulePackDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_NamerRolePreceptor</defName>
+		<rulePack>
+			<rulesStrings>
+				<li>r_roleName(p=4)->Knight Preceptor</li>
+				<li>r_roleName->Preceptor</li>
+				<li>r_roleName->Master of Squires</li>
+				<li>r_roleName->Throne Warden</li>
+			</rulesStrings>
+		</rulePack>
+	</RulePackDef>
+	<RulePackDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_NamerRoleSacristan</defName>
+		<rulePack>
+			<rulesStrings>
+				<li>r_roleName(p=4)->Sacristan</li>
+				<li>r_roleName->Enginseer</li>
+				<li>r_roleName->Keeper of the Forge</li>
+				<li>r_roleName->Tender of Spirits</li>
+			</rulesStrings>
+		</rulePack>
+	</RulePackDef>
+	<PreceptDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_IdeoRole_Preceptor</defName>
+		<label>Knight Preceptor</label>
+		<description>A veteran Throne-bonded pilot who trains the house's squires. Squires mentored by the Preceptor learn Piloting half again as fast. Needs Piloting 10.</description>
+		<issue>IdeoRole</issue>
+		<preceptClass>Precept_RoleSingle</preceptClass>
+		<iconPath>UI/Roles/LIK_Preceptor</iconPath>
+		<nameMaker>LIK_NamerRolePreceptor</nameMaker>
+		<countsTowardsPreceptLimit>false</countsTowardsPreceptLimit>
+		<canGenerateAsSpecialPrecept>false</canGenerateAsSpecialPrecept>
+		<createsRoleEmptyThought>false</createsRoleEmptyThought>
+		<impact>Medium</impact>
+		<activationBelieverCount>3</activationBelieverCount>
+		<deactivationBelieverCount>1</deactivationBelieverCount>
+		<displayOrderInImpact>3</displayOrderInImpact>
+		<requiredMemes><li>LIK_KnightlyCode</li></requiredMemes>
+		<roleTags><li>LIK_Preceptor</li></roleTags>
+		<roleRequirements>
+			<li Class="RoleRequirement_SameIdeo"><labelKey>RoleRequirementLabelSameIdeo</labelKey></li>
+			<li Class="RoleRequirement_MinSkillAny"><skills><LIK_Piloting>10</LIK_Piloting></skills></li>
+		</roleRequirements>
+		<roleEffects>
+			<li Class="RoleEffect_PawnStatOffset"><statDef>SocialImpact</statDef><modifier>0.2</modifier></li>
+			<li Class="RoleEffect_PawnStatOffset"><statDef>MentalBreakThreshold</statDef><modifier>-0.06</modifier></li>
+		</roleEffects>
+	</PreceptDef>
+
+	<PreceptDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_IdeoRole_Sacristan</defName>
+		<label>Sacristan</label>
+		<description>A tech-priest of the house who tends its Knights and their machine spirits. Builds and works faster. Needs Construction or Crafting 6.</description>
+		<issue>IdeoRole</issue>
+		<preceptClass>Precept_RoleMulti</preceptClass>
+		<iconPath>UI/Roles/LIK_Sacristan</iconPath>
+		<nameMaker>LIK_NamerRoleSacristan</nameMaker>
+		<countsTowardsPreceptLimit>false</countsTowardsPreceptLimit>
+		<canGenerateAsSpecialPrecept>false</canGenerateAsSpecialPrecept>
+		<createsRoleEmptyThought>false</createsRoleEmptyThought>
+		<impact>Medium</impact>
+		<displayOrderInImpact>2</displayOrderInImpact>
+		<requiredMemes><li>LIK_KnightlyCode</li></requiredMemes>
+		<roleTags><li>LIK_Sacristan</li></roleTags>
+		<roleRequirements>
+			<li Class="RoleRequirement_SameIdeo"><labelKey>RoleRequirementLabelSameIdeo</labelKey></li>
+			<li Class="RoleRequirement_MinSkillAny"><skills><Construction>6</Construction><Crafting>6</Crafting></skills></li>
+		</roleRequirements>
+		<roleRequiredWorkTagAny>
+			<li>Crafting</li>
+			<li>Constructing</li>
+		</roleRequiredWorkTagAny>
+		<roleEffects>
+			<li Class="RoleEffect_PawnStatOffset"><statDef>ConstructionSpeed</statDef><modifier>0.3</modifier></li>
+			<li Class="RoleEffect_PawnStatOffset"><statDef>GeneralLaborSpeed</statDef><modifier>0.3</modifier></li>
+		</roleEffects>
+	</PreceptDef>
+
+	<!-- ===================================================== thoughts -->
+	<ThoughtDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_HouseKnights_Revered</defName>
+		<workerClass>LIK.ThoughtWorker_Precept_HouseKnights</workerClass>
+		<thoughtClass>Thought_Situational</thoughtClass>
+		<validWhileDespawned>true</validWhileDespawned>
+		<stages>
+			<li><label>a house without Knights</label><description>We have no Knight. What is a house without its Knights?</description><baseMoodEffect>-4</baseMoodEffect></li>
+			<li><label>our house stands</label><description>Our Knights stand ready. The house endures.</description><baseMoodEffect>3</baseMoodEffect></li>
+		</stages>
+	</ThoughtDef>
+	<ThoughtDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_HouseKnights_Honoured</defName>
+		<workerClass>LIK.ThoughtWorker_Precept_HouseKnightsOnly</workerClass>
+		<thoughtClass>Thought_Situational</thoughtClass>
+		<validWhileDespawned>true</validWhileDespawned>
+		<stages>
+			<li><label>our house stands</label><description>Our Knights stand ready. The house endures.</description><baseMoodEffect>2</baseMoodEffect></li>
+		</stages>
+	</ThoughtDef>
+
+	<ThoughtDef MayRequire="Ludeon.RimWorld.Ideology" Name="LIK_KnightMemoryBase" Abstract="True">
+		<thoughtClass>Thought_Memory</thoughtClass>
+		<doNotApplyToQuestLodgers>true</doNotApplyToQuestLodgers>
+	</ThoughtDef>
+
+	<ThoughtDef ParentName="LIK_KnightMemoryBase" MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_KnightLost_Revered</defName>
+		<durationDays>8</durationDays><stackLimit>3</stackLimit><stackedEffectMultiplier>0.7</stackedEffectMultiplier>
+		<stages><li><label>a Knight has fallen</label><description>One of the house's Knights has fallen. An ancient machine spirit, gone.</description><baseMoodEffect>-8</baseMoodEffect></li></stages>
+	</ThoughtDef>
+	<ThoughtDef ParentName="LIK_KnightMemoryBase" MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_KnightLost_Honoured</defName>
+		<durationDays>5</durationDays><stackLimit>3</stackLimit><stackedEffectMultiplier>0.7</stackedEffectMultiplier>
+		<stages><li><label>a Knight has fallen</label><description>One of the house's Knights has fallen.</description><baseMoodEffect>-4</baseMoodEffect></li></stages>
+	</ThoughtDef>
+
+	<ThoughtDef ParentName="LIK_KnightMemoryBase" MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_NobleSacrifice_Revered</defName>
+		<durationDays>10</durationDays><stackLimit>3</stackLimit>
+		<stages><li><label>a Noble Sacrifice</label><description>A pilot of our house gave their life and their Knight to take the enemy with them. Their name will be read in the halls of the house forever.</description><baseMoodEffect>12</baseMoodEffect></li></stages>
+	</ThoughtDef>
+	<ThoughtDef ParentName="LIK_KnightMemoryBase" MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_NobleSacrifice_Honoured</defName>
+		<durationDays>6</durationDays><stackLimit>3</stackLimit>
+		<stages><li><label>a Noble Sacrifice</label><description>A pilot of our house gave their life to take the enemy with them.</description><baseMoodEffect>6</baseMoodEffect></li></stages>
+	</ThoughtDef>
+
+	<ThoughtDef ParentName="LIK_KnightMemoryBase" MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_Becoming_Revered</defName>
+		<durationDays>6</durationDays><stackLimit>3</stackLimit>
+		<stages><li><label>a new noble of the house</label><description>A squire sat the night in the Throne and rose bonded. The house grows stronger.</description><baseMoodEffect>8</baseMoodEffect></li></stages>
+	</ThoughtDef>
+	<ThoughtDef ParentName="LIK_KnightMemoryBase" MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_Becoming_Honoured</defName>
+		<durationDays>4</durationDays><stackLimit>3</stackLimit>
+		<stages><li><label>a new noble of the house</label><description>A squire completed the Ritual of Becoming.</description><baseMoodEffect>4</baseMoodEffect></li></stages>
+	</ThoughtDef>
+
+	<ThoughtDef ParentName="LIK_KnightMemoryBase" MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_AbandonedKnight_Self_Revered</defName>
+		<durationDays>10</durationDays><stackLimit>1</stackLimit>
+		<stages><li><label>I abandoned my Knight</label><description>I climbed out of a Knight that could still fight, with the enemy at hand. I broke faith with its spirit.</description><baseMoodEffect>-12</baseMoodEffect></li></stages>
+	</ThoughtDef>
+	<ThoughtDef ParentName="LIK_KnightMemoryBase" MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_AbandonedKnight_Self_Honoured</defName>
+		<durationDays>6</durationDays><stackLimit>1</stackLimit>
+		<stages><li><label>I abandoned my Knight</label><description>I climbed out of a Knight that could still fight, with the enemy at hand.</description><baseMoodEffect>-6</baseMoodEffect></li></stages>
+	</ThoughtDef>
+	<ThoughtDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_AbandonedKnight_Know_Revered</defName>
+		<thoughtClass>Thought_MemorySocial</thoughtClass>
+		<durationDays>20</durationDays><stackLimit>100</stackLimit><stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
+		<stages><li><label>abandoned a Knight in battle</label><baseOpinionOffset>-25</baseOpinionOffset></li></stages>
+	</ThoughtDef>
+	<ThoughtDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_AbandonedKnight_Know_Honoured</defName>
+		<thoughtClass>Thought_MemorySocial</thoughtClass>
+		<durationDays>12</durationDays><stackLimit>100</stackLimit><stackLimitForSameOtherPawn>1</stackLimitForSameOtherPawn>
+		<stages><li><label>abandoned a Knight in battle</label><baseOpinionOffset>-12</baseOpinionOffset></li></stages>
+	</ThoughtDef>
+
+</Defs>

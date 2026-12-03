@@ -43,7 +43,7 @@ namespace LIK
         }
 
         static int Distance(PlanetTile to) { return Mathf.CeilToInt(Find.WorldGrid.ApproxDistanceInTiles(below, to)); }
-        static float Cost(int dist) { return Mathf.Max(50f, dist * engine.FuelPerTile); }
+        static float Cost(int dist) { return CostConfig.Fuel(Mathf.Max(50f, dist * engine.FuelPerTile)); }      // at the cost level (2026-12-03)
         static int MaxForFuel() { return engine.FuelPerTile <= 0f ? 9999 : Mathf.FloorToInt(engine.TotalFuel / engine.FuelPerTile); }
 
         /// <summary>The free orbit tile nearest the point above a surface tile (searched outward a few rings if that one is taken).</summary>

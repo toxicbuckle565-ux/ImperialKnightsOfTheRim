@@ -18,7 +18,7 @@ namespace LIK
     /// </summary>
     public static class KnightDeploy
     {
-        public static int Fuel(bool storm) { return storm ? 160 : 100; }
+        public static int Fuel(bool storm) { return CostConfig.Fuel(storm ? 160 : 100); }      // at the cost level (2026-12-03)
 
         static void Reject(string s) { Messages.Message(s, MessageTypeDefOf.RejectInput, false); }
 
@@ -143,7 +143,8 @@ namespace LIK
         static string Ready(Building_LandingPad pad, List<VehiclePawn> ks)
         {
             if (pad == null || !pad.Spawned) return "The landing pad is gone.";
-            if (pad.NotReady != null) return "It cannot fly: " + pad.NotReady + ".";
+            string no = pad.NotReady ?? pad.NoPilot;
+            if (no != null) return "It cannot fly: " + no + ".";
             if (ks.Count == 0 || ks.Count > ThunderhawkUtil.Capacity(ks[0], pad.Craft.Storm)) return "Mark up to " + (pad.Craft.Storm ? 4 : 3) + " Armigers.";
             foreach (VehiclePawn v in ks) { string b = Blocked(v, pad.Map); if (b != null) return v.LabelShortCap + ": " + b + "."; }
             int fuel = Fuel(pad.Craft.Storm);

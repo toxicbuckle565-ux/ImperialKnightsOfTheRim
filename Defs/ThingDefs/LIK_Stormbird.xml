@@ -50,7 +50,7 @@
 			<isInert>true</isInert>
 		</building>
 		<inspectorTabs>
-			<li>ITab_ContentsTransporter</li>
+			<li>LIK.ITab_CraftContents</li>
 		</inspectorTabs>
 		<comps>
 			<li Class="CompProperties_Shuttle">

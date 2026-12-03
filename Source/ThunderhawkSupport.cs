@@ -38,17 +38,17 @@ namespace LIK
         public static Command Gizmo(Building_LandingPad pad, Building_ThunderhawkCraft craft)
         {
             PadCraft kind = PadCraft.Of(craft.def);
-            int fuel = kind.supportFuel;
+            int fuel = kind.SupportFuel;
             var c = new Command_Action
             {
                 defaultLabel = "Air support",
                 defaultDesc = "Send the " + kind.label + " to support a place on the ground. It stays on station for " + ThunderhawkSupport.StationTicks / 60 + " seconds; call the pilot in with the vox panel: " +
-                              (kind.Storm ? "bolter broadsides and fans, or Dreadstrike missiles." : "Hellstrike missiles, guns, or the dorsal lascannon.") + " Then it returns to refuel and rearm.\n\nAttacks hit everything in their path, friend or foe. Overhead mountain protects what is under it.\n\nUses " +
+                              (kind.Storm ? "bolter broadsides and fans, or Dreadstrike missiles." : "Hellstrike missiles, guns, or the dorsal lascannon.") + " Then it returns to refuel and rearm.\n\nAttacks hit everything in their path, friend or foe. Overhead mountain protects what is under it.\n\nNeeds a pilot aboard. Uses " +
                               fuel + " promethium.",
                 icon = GizmoIcons.Get("LIK_StrafingRun", null, TexCommand.Attack),
                 action = () => Choose(pad, craft)
             };
-            string why = pad.NotReady ?? pad.RearmState;
+            string why = pad.NotReady ?? pad.NoPilot ?? pad.RearmState;
             if (why != null) c.Disable(why.CapitalizeFirst() + ".");
             else if (craft.FuelLevel < fuel) c.Disable("Needs " + fuel + " promethium (" + craft.FuelLevel.ToString("F0") + " in the tank).");
             return c;
@@ -70,18 +70,19 @@ namespace LIK
 
         static void Begin(Building_LandingPad pad, Building_ThunderhawkCraft craft, Map map)
         {
-            if (pad.NotReady != null || pad.RearmState != null || pad.CraftThing != craft || craft.FuelLevel < PadCraft.Of(craft.def).supportFuel || On(map) != null)
+            if (pad.NotReady != null || pad.NoPilot != null || pad.RearmState != null || pad.CraftThing != craft || craft.FuelLevel < PadCraft.Of(craft.def).SupportFuel || On(map) != null)
             { Messages.Message("The craft is no longer ready.", MessageTypeDefOf.RejectInput, false); return; }
             PadCraft kind = PadCraft.Of(craft.def);
             ThingDef sd = kind.Storm ? StormDef : Def;
             if (sd == null) return;
-            craft.RefuelableComp.ConsumeFuel(kind.supportFuel);
+            craft.RefuelableComp.ConsumeFuel(kind.SupportFuel);
             KnightThunderhawk.SpawnTakeoff(pad);
             var s = (ThunderhawkSupport)ThingMaker.MakeThing(sd);
             s.home = pad;
+            s.delay = RecoveryOrder.FlightTicks + FlightTime.Between(pad.Map, map);
             if (kind.Storm) s.las = 0;
             GenSpawn.Spawn(s, map.Center, map);
-            Messages.Message("The " + kind.label + " is on its way to " + map.Parent.LabelCap + ".", new LookTargets(map.Parent), MessageTypeDefOf.PositiveEvent, false);
+            Messages.Message("The " + kind.label + " is on its way to " + map.Parent.LabelCap + " - on station in " + FlightTime.Say(s.delay) + ".", new LookTargets(map.Parent), MessageTypeDefOf.PositiveEvent, false);
         }
     }
 
@@ -96,7 +97,9 @@ namespace LIK
     {
         public const int StationTicks = 5400;                       // 90 seconds at normal speed
         public const int MissileStock = 6, FocusedCount = 2, GunRuns = 3, LasRuns = 1;
-        const int Delay = RecoveryOrder.FlightTicks;
+        public int delay = RecoveryOrder.FlightTicks;                  // user 2026-12-03: + the flight between the maps (FlightTime); saved
+        int Delay { get { return delay; } }
+        public int ArrivesIn { get { return Mathf.Max(0, Delay - age); } }
 
         public Building_LandingPad home;
         public int missiles = MissileStock, guns = GunRuns, las = LasRuns;        // missiles: single missiles left
@@ -114,6 +117,11 @@ namespace LIK
         public static bool IsMissile(AttackKind k) { return k == AttackKind.Missiles || k == AttackKind.Focused || k == AttackKind.Salvo || k == AttackKind.Hail; }
         public static bool IsGuns(AttackKind k) { return k == AttackKind.Guns || k == AttackKind.Broadside || k == AttackKind.Fan; }
         static bool IsStorm(AttackKind k) { return k >= AttackKind.Broadside; }
+        /// <summary>user 2026-12-02/03: these fire from long range, early in one long straight dive (the user's sketch); the focused pair stays close.</summary>
+        static bool LongRange(AttackKind k) { return k == AttackKind.Missiles || k == AttackKind.Salvo || k == AttackKind.Hail; }
+        static bool Dives(AttackKind k) { return LongRange(k) || k == AttackKind.Guns || k == AttackKind.Lascannon; }      // user 2026-12-03: the lascannon too (it sat on the ground)
+        /// <summary>This craft's own sound for an event (Sounds/Knights/Aircraft).</summary>
+        string Snd(string ev) { return "LIK_Snd_" + (Storm ? "stormbird_" : "thunderhawk_") + ev; }
         public bool Storm { get { return def == SupportUtil.StormDef; } }
         public string CraftName { get { return Storm ? "Stormbird" : "Thunderhawk"; } }
         public int Ammo(AttackKind k) { return IsMissile(k) ? missiles : IsGuns(k) ? guns : las; }
@@ -123,7 +131,7 @@ namespace LIK
         // ------------------------------------------------------------------ a pass
         class Run
         {
-            public AttackKind kind; public IntVec3 target; public Rot4 dir; public int t; public int launched, count, first, side = 1; public bool struck; public bool sounded;
+            public AttackKind kind; public IntVec3 target; public Rot4 dir; public int t; public int launched, count, first, side = 1; public bool struck; public bool sounded; public int soundAt, shotAge, lastLaunch = -99; public Vector3 muzzle;
         }
         Run run;
         // user 2026-12-01: it came in again from where it had started ('looks like its teleporting to the other side of the tile'): the next run starts from the side
@@ -192,16 +200,16 @@ namespace LIK
                 p.height = 18f - 10f * Ez(down) + 14f * Ez(up);
                 p.tilt = 6f * Hump(down) - 8f * Hump(up);
             }
+            else if (Dives(r.kind))
+            {
+                bool sb = IsStorm(r.kind);
+                p.height = DiveHeight(p.along, sb);
+                p.tilt = SlopeTilt(DiveHeight(p.along - 0.5f, sb), DiveHeight(p.along + 0.5f, sb));
+            }
             else if (IsStorm(r.kind))
             {
                 p.height = u < 0.5f ? 13.2f - 4f * Ez(u / 0.5f) : 9.2f + 13.2f * Ez((u - 0.5f) / 0.5f);
                 p.tilt = 5f * Ez(u / 0.1f) * (1f - Ez((u - 0.35f) / 0.15f)) - 13f * Ez((u - 0.5f) / 0.25f);
-            }
-            else if (r.kind == AttackKind.Lascannon && r.dir.IsHorizontal)
-            {
-                float low = 1f - Mathf.Pow(Mathf.Abs(2f * u - 1f), 1.6f);
-                p.height = 21f - 14f * low;
-                p.tilt = u < 0.40f ? 20f * Ez(u / 0.12f) : u < 0.7f ? 20f - 36f * Ez((u - 0.40f) / 0.22f) : -16f * (1f - Ez((u - 0.7f) / 0.3f));
             }
             else
             {
@@ -215,6 +223,30 @@ namespace LIK
             return p;
         }
 
+        /// <summary>Nose down (+) or up (-) from the slope of the flight path, like a real strafing run (user 2026-12-02); a cell apart.</summary>
+        static float SlopeTilt(float before, float after) { return Mathf.Clamp(-Mathf.Atan2(after - before, 1f) * Mathf.Rad2Deg * 0.85f, -25f, 25f); }
+        static float Herm(float a, float a0, float a1, float h0, float h1, float m0, float m1)
+        {
+            float L = a1 - a0, q = (a - a0) / L, q2 = q * q, q3 = q2 * q;
+            return (2f * q3 - 3f * q2 + 1f) * h0 + (q3 - 2f * q2 + q) * L * m0 + (-2f * q3 + 3f * q2) * h1 + (q3 - q2) * L * m1;
+        }
+        /// <summary>The user's sketch (2026-12-02): high, then one long straight dive (~19 degrees) to ~7.5 over the target, then a climb out.</summary>
+        const float DiveSlope = 0.34f, DiveTop = 40f;
+        /// user 2026-12-03: the Stormbird's way in was 'a bit too sharp, should be smooth' - its bend into the dive and its round-out are longer
+        /// (it is faster, so the same bend went by in a quarter second). Both bends are parabolas that meet the straight dive exactly (no kink).
+        static float DiveHeight(float a, bool storm)
+        {
+            const float B = 7.5f, m = DiveSlope;
+            float Lb = storm ? 95f : 45f, Lt = storm ? 75f : 33f;            // round-out over the target / the bend at the top into the dive
+            float atLb = B + m * Lb / 2f;                                     // the straight dive meets the round-out here
+            float ax = -Lb - (DiveTop - atLb) / m;                            // ... and the top level here
+            if (a < ax - Lt / 2f) return DiveTop;
+            if (a < ax + Lt / 2f) { float q = a - (ax - Lt / 2f); return DiveTop - m / (2f * Lt) * q * q; }
+            if (a < -Lb) return atLb + m * (-Lb - a);
+            if (a < 0f) { float q = -a; return B + m / (2f * Lb) * q * q; }
+            if (a < 45f) return Herm(a, 0f, 45f, B, 22f, 0f, 0.32f);
+            return 22f + 0.32f * (a - 45f);
+        }
         // picture points (west painted; east mirrored)
         static readonly Vector2[] GunsW = { Px(330, 1760), Px(1290, 1915) }, GunsS = { Px(1090, 2100), Px(1660, 2100), Px(800, 1700), Px(1950, 1700) }, GunsN = { Px(1230, 900), Px(1520, 900), Px(800, 1560), Px(1950, 1560) };
         static readonly Vector2[] MountW = { Px(1440, 2010), Px(1440, 1470), Px(1430, 2120), Px(1430, 1400), Px(1420, 2230), Px(1420, 1330) };
@@ -228,10 +260,10 @@ namespace LIK
         static Vector3 Dorsal(Pose p, Rot4 d) { return At(p, d, d.IsHorizontal ? DorW : d == Rot4.South ? DorS : DorN); }
 
         // ------------------------------------------------------------------ weapons
-        const float MissileAhead = 57f, MissileSpacing = 10f, FocusSpacing = 1.6f, HailSpacing = 8f, HailSide = 6f, BroadHalfWide = 4f, GunAhead = 17.4f, GunHalf = 24f, LasHalf = 10f, LasLead = 33f, LasLeadNS = 24f;
-        const int MissileTicks = 22, EarlyTicks = 14;                // the first missiles of a long stick are fired before the craft comes into the pass
+        const float MissileAhead = 57f, MissileSpacing = 10f, FocusSpacing = 1.6f, HailSpacing = 8f, HailSide = 6f, BroadHalfWide = 4f, GunAhead = 70f, GunHalf = 24f, GunWide = 5f, LongAhead = 114f, LasCharge = 12f, LasHalf = 10f, LasLead = 75f, LasLeadNS = 75f;      // fired from the straight dive, whose line runs through the target: the shot goes straight out along the nose
+        const int MissileTicks = 22, EarlyTicks = 14, LasShotTicks = 12;                // the first missiles of a long stick are fired before the craft comes into the pass
 
-        class Missile { public Vector3 from, to; public int age; public Vector3 last; public float radius = 4.4f; public int damage = 130; }
+        class Missile { public Vector3 from, to; public int age, ticks = MissileTicks; public bool straight; public Vector3 last; public float radius = 4.4f; public int damage = 130; public string impact; }
         class Round { public Vector3 from, to; public int age, flight; public float lag; public bool hidden; }
         class Late { public Vector3 at; public int due; public float radius; public int damage; }
         class Boom { public Vector3 at; public float r; public int age, seed; }
@@ -242,7 +274,7 @@ namespace LIK
         readonly List<Round> rounds = new List<Round>();
         readonly List<Late> late = new List<Late>();
         readonly List<Smoke> smoke = new List<Smoke>();
-        bool beam; Vector3 beamA, beamB; float charge; Vector3 chargeAt;
+        bool beam; Vector3 beamA, beamB; float charge, beamAlpha = 1f; Vector3 chargeAt;
 
         protected override void Tick()
         {
@@ -258,7 +290,7 @@ namespace LIK
             if (!leaving && missiles + guns + las <= 0) ReturnHome("+++ Weapons dry. Returning to ship. +++");
             if (leaving && missilesOut.Count == 0 && rounds.Count == 0 && late.Count == 0 && booms.Count == 0 && smoke.Count == 0 && Find.TickManager.TicksGame - replyAt > 120)
             {
-                if (home != null && home.Spawned) { home.BeginRearm(); KnightThunderhawk.SpawnReturn(home); }
+                if (home != null && home.Spawned) WorldComponent_ThunderhawkTransit.Home(home, Map, true);       // flies home; rearming starts when it lands
                 Destroy();
             }
         }
@@ -269,8 +301,14 @@ namespace LIK
             r.t++;
             if (r.t < Approach)
             {
-                if (r.t == Approach - 40) Play("Shuttle_Leaving", r.target);
-                if (IsMissile(r.kind) && r.t >= Approach - EarlyTicks) Launch(r, PoseAt(r, (r.t - Approach) / (float)Fly(r.kind)));
+                if (r.t == Approach - 55) Play(Snd("strafe_pass"), r.target);
+                if (r.t >= 0)
+                {
+                    Pose ap = PoseAt(r, (r.t - Approach) / (float)Fly(r.kind));
+                    // user 2026-12-03: long-range missiles leave early in the dive; the gun run opens up far back - both still in the approach
+                    if (IsMissile(r.kind) && (LongRange(r.kind) || r.t >= Approach - EarlyTicks)) Launch(r, ap);
+                    else if (r.kind == AttackKind.Guns) GunRun(r, ap);
+                }
                 return;
             }
             int t = r.t - Approach;
@@ -286,54 +324,64 @@ namespace LIK
             if (t >= FlyTicks) return;
             float u = t / (float)FlyTicks;
             Pose p = PoseAt(r, u);
-            Vector3 f = Fwd(r.dir), s = Side(r.dir), c = r.target.ToVector3Shifted();
+            Vector3 f = Fwd(r.dir), c = r.target.ToVector3Shifted();
             if (IsMissile(r.kind)) Launch(r, p);
             else if (r.kind == AttackKind.Broadside) Broadside(r, p, t);
             else if (r.kind == AttackKind.Fan) Fan(r, p, t);
-            else if (r.kind == AttackKind.Guns)
-            {
-                float ix = p.along + GunAhead;
-                if (Mathf.Abs(ix) > GunHalf) return;
-                if (t % 3 == 0) Play("LIK_Snd_fire_boltcannon_short", (c + f * ix).ToIntVec3());
-                // 8 rounds a tick hit the ground; 6 thin tracers a tick are SEEN, a gatling stream from each gun, all exactly parallel (user 2026-11-29:
-                // the approved preview's amount was "a bit exaggerated", the first version too sparse; "in between, more like gatling weapons")
-                Vector2[] gs = Guns(r.dir);
-                for (int n = 0; n < 8; n++)
-                {
-                    float lane = r.dir.IsHorizontal ? (n % 4 - 1.5f) * 1.4f : gs[n % gs.Length].x;
-                    rounds.Add(new Round { to = c + f * (ix + Rand.Range(-3f, 3f)) + s * (lane + Rand.Range(-1f, 1f)), flight = Rand.Range(4, 7), hidden = true });
-                    gunRounds++;
-                }
-                Vector3 mid = Vector3.zero;
-                foreach (Vector2 g in gs) mid += At(p, r.dir, g) / gs.Length;
-                Vector3 aim = c + f * ix - mid;
-                if (!r.dir.IsHorizontal) aim.x = 0f;
-                aim.y = 0f;
-                for (int n = 0; n < 6; n++)
-                {
-                    Vector3 from = At(p, r.dir, gs[(n + t * 6) % gs.Length]);
-                    rounds.Add(new Round { from = from, to = from + aim + s * Rand.Range(-0.35f, 0.35f), flight = 6, lag = (n / gs.Length) / (6f / gs.Length) });
-                }
-                if (Find.CurrentMap == Map) Find.CameraDriver.shaker.DoShake(0.3f);
-            }
+            else if (r.kind == AttackKind.Guns) GunRun(r, p);
             else
             {
+                // user 2026-12-02: a lascannon is a CANNON - one straight shot with a crack; 2026-12-03: fired from the same straight dive as the other runs
                 Vector3 m = Dorsal(p, r.dir);
                 float end = p.along + (r.dir.IsHorizontal ? LasLead : LasLeadNS);
-                if (end > -LasHalf - 16f && end < LasHalf) { charge = Mathf.Clamp01((end + LasHalf + 16f) / 16f); chargeAt = m; }
-                if (Mathf.Abs(end) <= LasHalf)
+                if (!r.struck)
                 {
-                    beam = true; beamA = m; beamB = c + f * end;
-                    if (!r.sounded) { r.sounded = true; Play("LIK_Snd_fire_magna_lascannon_twin", r.target); }
-                    Burn(beamB, 1.6f, 45);
-                    late.Add(new Late { at = beamB + new Vector3(Rand.Range(-1.4f, 1.4f), 0f, Rand.Range(-1.2f, 1.2f)), due = age + Rand.Range(8, 70), radius = 2.4f, damage = 30 });
-                    if (!r.struck && end >= 0f)
+                    if (end > -LasCharge && end < 0f) { charge = Mathf.Clamp01((end + LasCharge) / LasCharge); chargeAt = m; }
+                    if (end >= 0f)
                     {
-                        r.struck = true;
-                        Blast(c, 6.9f, 450, 2f, "LIK_Snd_impact_explosion_huge", 1.6f);
+                        r.struck = true; r.shotAge = age; r.muzzle = m;
+                        Play(Snd("lascannon_shot"), r.target);
+                        Blast(c, 6.9f, 450, 2f, Snd("lascannon_strike"), 1.6f);
+                        Burn(c, 1.6f, 45);
+                        for (int k = 0; k < 4; k++)
+                            late.Add(new Late { at = c + new Vector3(Rand.Range(-3f, 3f), 0f, Rand.Range(-2.4f, 2.4f)), due = age + Rand.Range(8, 70), radius = 2.4f, damage = 30 });
                     }
                 }
+                int since = age - r.shotAge;
+                if (r.struck && since < LasShotTicks)
+                {
+                    beam = true; beamA = r.muzzle; beamB = c;
+                    beamAlpha = since < 3 ? 1f : 1f - (since - 3f) / (LasShotTicks - 3f);
+                }
             }
+        }
+
+        /// <summary>Heavy bolters, user 2026-12-03: fired far back in the dive (rounds land ~70 cells ahead), a wide lane, and only then the craft goes over it.</summary>
+        void GunRun(Run r, Pose p)
+        {
+            Vector3 f = Fwd(r.dir), s = Side(r.dir), c = r.target.ToVector3Shifted();
+            float ix = p.along + GunAhead;
+            if (Mathf.Abs(ix) > GunHalf) return;
+            if (!r.sounded) { r.sounded = true; r.soundAt = r.t; Play(Snd("heavybolter_burst"), (c + f * ix).ToIntVec3()); }
+            if (r.t == r.soundAt + 8) Play(Snd("heavybolter_impacts"), r.target);
+            Vector2[] gs = Guns(r.dir);
+            for (int n = 0; n < 12; n++)
+            {
+                float lane = r.dir.IsHorizontal ? (n % 6 - 2.5f) * 1.6f : gs[n % gs.Length].x * 1.2f;
+                rounds.Add(new Round { to = c + f * (ix + Rand.Range(-3f, 3f)) + s * (lane + Rand.Range(-1.2f, 1.2f)), flight = Rand.Range(6, 10), hidden = true });
+                gunRounds++;
+            }
+            Vector3 mid = Vector3.zero;
+            foreach (Vector2 g in gs) mid += At(p, r.dir, g) / gs.Length;
+            Vector3 aim = c + f * ix - mid;
+            if (!r.dir.IsHorizontal) aim.x = 0f;
+            aim.y = 0f;
+            for (int n = 0; n < 6; n++)
+            {
+                Vector3 from = At(p, r.dir, gs[(n + r.t * 6) % gs.Length]);
+                rounds.Add(new Round { from = from, to = from + aim + f * Rand.Range(-2f, 2f) + s * Rand.Range(-GunWide + 1f, GunWide - 1f), flight = 8, lag = (n / gs.Length) / (6f / gs.Length) });
+            }
+            if (Find.CurrentMap == Map) Find.CameraDriver.shaker.DoShake(0.3f);
         }
 
         // ------------------------------------------------------------------ the Stormbird's bolters (hidden rounds do the damage, like the Thunderhawk's guns; the tracers are picture)
@@ -345,7 +393,8 @@ namespace LIK
         {
             if (Mathf.Abs(p.along) > GunHalf) return;
             Vector3 f = Fwd(r.dir), s = Side(r.dir), c = r.target.ToVector3Shifted();
-            if (t % 3 == 0) Play("LIK_Snd_fire_boltcannon_short", (c + f * p.along).ToIntVec3());
+            if (t - run.soundAt >= 80 || !run.sounded) { run.sounded = true; run.soundAt = t; Play(Snd("heavybolter_burst"), (c + f * p.along).ToIntVec3()); }
+            if (t == run.soundAt + 8) Play(Snd("heavybolter_impacts"), (c + f * p.along).ToIntVec3());
             // it flies on side * Side of the target, so the guns of the other flank fire
             Vector2[] gs = StormGuns(r.dir);
             int first = r.dir.IsHorizontal ? (r.side > 0 ? 0 : 2) : (r.side > 0 ? 0 : 2);
@@ -370,7 +419,8 @@ namespace LIK
             float ix = p.along + GunAhead;
             if (Mathf.Abs(ix) <= GunHalf)
             {
-                if (t % 3 == 0) Play("LIK_Snd_fire_boltcannon_short", (c + f * ix).ToIntVec3());
+                if (!r.sounded) { r.sounded = true; r.soundAt = t; Play(Snd("heavybolter_burst"), (c + f * ix).ToIntVec3()); }
+                if (t == r.soundAt + 8) Play(Snd("heavybolter_impacts"), (c + f * ix).ToIntVec3());
                 float w = FanHalf(ix);
                 for (int n = 0; n < 15; n++)
                 {
@@ -390,7 +440,7 @@ namespace LIK
             float back = p.along - 12f;                              // parting shots
             if (back < -GunHalf || back > GunHalf - 6f) return;
             Vector3 rear = At(p, r.dir, r.dir.IsHorizontal ? StormbirdGfx.RearW : r.dir == Rot4.South ? StormbirdGfx.RearS : StormbirdGfx.RearN);
-            if (t % 4 == 0) Play("LIK_Snd_fire_boltcannon_short", (c + f * back).ToIntVec3());
+            if (!r.struck) { r.struck = true; Play(Snd("heavybolter_burst"), (c + f * back).ToIntVec3()); }       // the rear gun: its own burst
             for (int n = 0; n < 4; n++)
             {
                 float at = Mathf.Clamp(back + Rand.Range(-3f, 3f), -GunHalf, GunHalf), w = Mathf.Min(2.4f, FanHalf(at));
@@ -408,7 +458,15 @@ namespace LIK
             bool focus = r.kind == AttackKind.Focused;
             bool storm = IsStorm(r.kind);
             float hit = (r.launched - (r.count - 1) / 2f) * (focus ? FocusSpacing : r.kind == AttackKind.Hail ? HailSpacing : r.kind == AttackKind.Salvo ? 0.6f : MissileSpacing);
-            if (p.along < hit - MissileAhead) return;
+            bool far = LongRange(r.kind);
+            if (far)
+            {
+                // all from the same place early in the dive, 3 ticks apart (the faster Stormbird lets go further out, so they still land before it is over them)
+                float speed = Span / Fly(r.kind), ahead = LongAhead * speed / (Span / 84f);
+                if (p.along < -ahead || r.t - r.lastLaunch < 3) return;
+            }
+            else if (p.along < hit - MissileAhead) return;
+            r.lastLaunch = r.t;
             Vector3 f = Fwd(r.dir), s = Side(r.dir), c = r.target.ToVector3Shifted();
             Vector2[] mounts = storm ? (r.dir.IsHorizontal ? StormbirdGfx.MountW : r.dir == Rot4.South ? StormbirdGfx.MountS : StormbirdGfx.MountN) : r.dir.IsHorizontal ? MountW : MountNS;
             Vector2 m = mounts[Mathf.Clamp(r.first + r.launched, 0, MissileStock - 1)];
@@ -416,8 +474,20 @@ namespace LIK
             if (r.kind == AttackKind.Hail) side = (r.launched % 2 == 0 ? -HailSide : HailSide) + Rand.Range(-0.6f, 0.6f);
             else if (r.kind == AttackKind.Salvo) side = 2f * Mathf.Sin(r.launched * 1.05f);
             Vector3 from = At(p, r.dir, m);
-            missilesOut.Add(new Missile { from = from, to = c + f * (hit + (r.kind == AttackKind.Salvo ? 2f * Mathf.Cos(r.launched * 1.05f) : 0f)) + s * side, last = from, radius = storm ? 4.9f : 4.4f, damage = storm ? 150 : 130 });
-            Play("LIK_Snd_fire_missile_A_single", r.target);
+            Vector3 to = c + f * (hit + (r.kind == AttackKind.Salvo ? 2f * Mathf.Cos(r.launched * 1.05f) : 0f)) + s * side;
+            var mis = new Missile { from = from, to = to, last = from, radius = storm ? 4.9f : 4.4f, damage = storm ? 150 : 130, impact = Snd(Storm ? "dreadstrike_impact" : "hellstrike_impact") };
+            if (far)
+            {
+                // straight to the target like a real missile (user 2026-12-02): leaves at about the craft's speed and speeds up (95 + 280 t cells/s)
+                Vector3 d = to - from; d.y = 0f;
+                float tf = (-95f + Mathf.Sqrt(95f * 95f + 4f * 140f * d.magnitude)) / (2f * 140f);
+                mis.straight = true; mis.ticks = Mathf.Max(8, Mathf.CeilToInt(tf * 60f));
+            }
+            missilesOut.Add(mis);
+            Vector3 fromCell = from; fromCell.y = 0f;
+            IntVec3 heard = fromCell.ToIntVec3().InBounds(Map) ? fromCell.ToIntVec3() : r.target;
+            Play(Snd(Storm ? "dreadstrike_launch" : "hellstrike_launch"), heard);
+            if (r.launched % 3 == 0) Play(Snd("missile_flight"), r.target);
             r.launched++;
         }
 
@@ -438,9 +508,9 @@ namespace LIK
                 Vector3 now = MissilePos(m, m.age);
                 if (m.age > 2)
                     for (int k = 0; k < 2; k++) smoke.Add(new Smoke { at = Vector3.Lerp(m.last, now, (k + Rand.Value) / 2f) + new Vector3(Rand.Range(-0.1f, 0.1f), 0f, Rand.Range(-0.1f, 0.1f)), life = Rand.Range(90, 140), k = Rand.Range(0, 4), size = Rand.Range(0.8f, 1.2f) });
-                if (m.age < MissileTicks) continue;
+                if (m.age < m.ticks) continue;
                 missilesOut.RemoveAt(i);
-                Blast(m.to, m.radius, m.damage, 0.9f, "LIK_Snd_impact_explosion_large", 0.9f);
+                Blast(m.to, m.radius, m.damage, 0.9f, m.impact ?? "LIK_Snd_impact_explosion_large", 0.9f);
                 for (int k = 0; k < 2; k++)
                     late.Add(new Late { at = m.to + new Vector3(Rand.Range(-3.2f, 3.2f), 0f, Rand.Range(-2f, 2f)), due = age + Rand.Range(12, 68), radius = 2.4f, damage = 35 });
             }
@@ -457,7 +527,12 @@ namespace LIK
 
         static Vector3 MissilePos(Missile m, float age)
         {
-            float z = age / 60f, T = MissileTicks / 60f;
+            float z = age / 60f, T = m.ticks / 60f;
+            if (m.straight)
+            {
+                float e(float q) { return 95f * q + 140f * q * q; }
+                return Vector3.Lerp(m.from, m.to, Mathf.Clamp01(e(z) / e(T)));
+            }
             float d(float q) { return 95f * q + 237f * Mathf.Pow(Mathf.Max(0f, q - 0.04f), 2f); }
             float u = Mathf.Clamp01(d(z) / d(T));
             Vector3 v = Vector3.Lerp(m.from, m.to, u);
@@ -518,7 +593,7 @@ namespace LIK
             if (r == null) return Rand.Chance(0.6f);
             Vector3 d = (x - r.target).ToVector3();
             float along = Mathf.Abs(Vector3.Dot(d, Fwd(r.dir))), across = Mathf.Abs(Vector3.Dot(d, Side(r.dir)));
-            float wide = r.kind == AttackKind.Fan ? FanHalf(Vector3.Dot(d, Fwd(r.dir))) : r.kind == AttackKind.Broadside ? BroadHalfWide : 4f;
+            float wide = r.kind == AttackKind.Fan ? FanHalf(Vector3.Dot(d, Fwd(r.dir))) : r.kind == AttackKind.Broadside ? BroadHalfWide : GunWide + 0.5f;
             float e = Mathf.Max(across / (wide + 1f), Mathf.Pow(along / GunHalf, 3f));
             float n = 0.65f * Mathf.PerlinNoise(x.x * 0.21f + r.target.z * 0.37f, x.z * 0.21f + r.target.x * 0.37f) + 0.35f * Mathf.PerlinNoise(x.x * 0.63f + 31.7f, x.z * 0.63f + 8.3f);
             return n < 0.3f + 0.45f * e * e;
@@ -628,11 +703,13 @@ namespace LIK
             if (charge > 0f) DropLaunchFx.Quad(ThunderhawkGfx.Late(DropLaunchFx.Glow, 2), chargeAt, over, 1.2f + 2.2f * charge, 1.2f + 2.2f * charge, new Color(1f, 0.25f, 0.2f, 1f));
             if (beam)
             {
-                Line(beamA, beamB, over + 0.01f, 2.1f, new Color(1f, 0.12f, 0.08f, 0.35f));
-                Line(beamA, beamB, over + 0.02f, 1.1f, new Color(1f, 0.25f, 0.18f, 0.7f));
-                Line(beamA, beamB, over + 0.03f, 0.5f, new Color(1f, 0.65f, 0.55f, 1f));
-                Line(beamA, beamB, over + 0.04f, 0.22f, new Color(1f, 0.98f, 0.95f, 1f));
-                DropLaunchFx.Quad(DropLaunchFx.Glow, beamB, over + 0.05f, 5f, 4f, new Color(1f, 0.5f, 0.25f, 1f));
+                float ba = beamAlpha;
+                Line(beamA, beamB, over + 0.01f, 2.1f, new Color(1f, 0.12f, 0.08f, 0.35f * ba));
+                Line(beamA, beamB, over + 0.02f, 1.1f, new Color(1f, 0.25f, 0.18f, 0.7f * ba));
+                Line(beamA, beamB, over + 0.03f, 0.5f, new Color(1f, 0.65f, 0.55f, ba));
+                Line(beamA, beamB, over + 0.04f, 0.22f, new Color(1f, 0.98f, 0.95f, ba));
+                DropLaunchFx.Quad(DropLaunchFx.Glow, beamA, over + 0.05f, 2.4f, 2.4f, new Color(1f, 0.45f, 0.3f, ba));
+                DropLaunchFx.Quad(DropLaunchFx.Glow, beamB, over + 0.05f, 5f, 4f, new Color(1f, 0.5f, 0.25f, ba));
             }
         }
 
@@ -710,6 +787,7 @@ namespace LIK
             Scribe_Values.Look(ref guns, "guns", GunRuns);
             Scribe_Values.Look(ref las, "las", LasRuns);
             Scribe_Values.Look(ref age, "supportAge", 0);
+            Scribe_Values.Look(ref delay, "flightDelay", RecoveryOrder.FlightTicks);
             Scribe_Values.Look(ref leaving, "leaving", false);
         }
 
@@ -720,7 +798,7 @@ namespace LIK
         static void Extent(AttackKind k, int shots, out float half, out float wide)
         {
             half = IsGuns(k) ? GunHalf : LasHalf + 5f;
-            wide = k == AttackKind.Broadside ? BroadHalfWide + 2f : k == AttackKind.Fan ? FanHalf(GunHalf) + 1f : IsGuns(k) || IsMissile(k) ? 6f : 7f;
+            wide = k == AttackKind.Broadside ? BroadHalfWide + 2f : k == AttackKind.Fan ? FanHalf(GunHalf) + 1f : k == AttackKind.Guns ? GunWide + 3f : IsMissile(k) ? 6f : 8f;
             if (!IsMissile(k)) return;
             half = k == AttackKind.Salvo ? 7f : (shots - 1) / 2f * (k == AttackKind.Focused ? FocusSpacing : k == AttackKind.Hail ? HailSpacing : MissileSpacing) + 5f;
             if (k == AttackKind.Salvo) wide = 7f;
@@ -845,7 +923,7 @@ namespace LIK
             else Widgets.DrawBoxSolid(S, CogUI.INK);
             CogUI.Label(new Rect(S.x + 12f, S.y + 8f, S.width - 24f, 22f), "VOX-LINK // " + s.CraftName.ToUpperInvariant(), CogUI.G3, 17, true);
             int secs = s.TicksLeft / 60;
-            string st = !s.OnStation ? "INBOUND" : s.Leaving ? "RETURNING" : "ON STATION  " + secs / 60 + ":" + (secs % 60).ToString("00");
+            string st = !s.OnStation ? "INBOUND  " + FlightTime.Say(s.ArrivesIn) : s.Leaving ? "RETURNING" : "ON STATION  " + secs / 60 + ":" + (secs % 60).ToString("00");
             CogUI.Label(new Rect(S.x + 12f, S.y + 34f, 180f, 20f), st, CogUI.G2, 13, false, TextAnchor.UpperLeft, false, true);
             Rect bar = new Rect(S.x + 190f, S.y + 36f, S.width - 204f, 14f);
             CogUI.Border(bar, CogUI.G2, 1f);
@@ -857,16 +935,16 @@ namespace LIK
                     ? "Fan strafe: the turrets fire ahead, starting narrow and opening out, and the rear gun rakes the lane behind."
                     : "Broadside: it flies past beside the target and the turrets of one side pour fire into it. Which side is the pilot's choice.", fan ? "FAN STRAFE" : "BROADSIDE", () => fan = !fan);
                 Button(new Rect(S.x + 12f + w2 + 8f, S.y + 62f, w2, 62f), s, hail ? AttackKind.Hail : AttackKind.Salvo, "MISSILES", hail
-                    ? "Dreadstrike hail: all six missiles, spread wide."
-                    : "Dreadstrike salvo: all six missiles on one spot.", hail ? "HAIL" : "SALVO", () => hail = !hail);
+                    ? "Dreadstrike hail: all six missiles, spread wide, fired from long range."
+                    : "Dreadstrike salvo: all six missiles on one spot, fired from long range.", hail ? "HAIL" : "SALVO", () => hail = !hail);
             }
             float w = (S.width - 24f - 16f) / 3f;
             if (!s.Storm) {
             Button(new Rect(S.x + 12f, S.y + 62f, w, 62f), s, focused ? AttackKind.Focused : AttackKind.Missiles, "MISSILES", focused
                 ? "Focused: two Hellstrike missiles on one spot."
-                : "Long stick: every missile left, one after another in a line, 10 cells apart. The fewer are left, the shorter the line.", focused ? "FOCUSED" : "LONG STICK", () => focused = !focused);
-            Button(new Rect(S.x + 12f + w + 8f, S.y + 62f, w, 62f), s, AttackKind.Guns, "GUNS", "A long, wide lane raked by the heavy bolters.");
-            Button(new Rect(S.x + 12f + 2f * (w + 8f), S.y + 62f, w, 62f), s, AttackKind.Lascannon, "LASCANNON", "The dorsal lascannon: one beam dragged across the target, and one very big strike.");
+                : "Long stick: every missile left, fired from long range early in the dive, in a line 10 cells apart. The fewer are left, the shorter the line.", focused ? "FOCUSED" : "LONG STICK", () => focused = !focused);
+            Button(new Rect(S.x + 12f + w + 8f, S.y + 62f, w, 62f), s, AttackKind.Guns, "GUNS", "The heavy bolters open up far back in the dive and tear up a long, wide lane; then the craft flies over it.");
+            Button(new Rect(S.x + 12f + 2f * (w + 8f), S.y + 62f, w, 62f), s, AttackKind.Lascannon, "LASCANNON", "The dorsal lascannon: a steep swoop down, then ONE straight cannon shot - a very big strike.");
             }
             if (CogUI.Button(new Rect(S.x + 12f, S.y + 134f, S.width - 24f, 30f), "Return to ship") && s.OnStation && !s.Leaving && !s.Busy) s.ReturnHome("+++ Understood. Returning to ship. +++");
             CogUI.Label(new Rect(S.x + 12f, S.y + 176f, S.width - 24f, 44f), s.Reply, CogUI.G4, 14, false, TextAnchor.UpperLeft, true);

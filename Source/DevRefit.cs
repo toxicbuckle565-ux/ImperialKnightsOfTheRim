@@ -17,7 +17,7 @@ namespace LIK
     {
         public static void Postfix(VehiclePawn __instance, ref IEnumerable<Gizmo> __result)
         {
-            if (!Prefs.DevMode || __instance.Faction != Faction.OfPlayer || KnightLoadout.ClassFor(__instance.VehicleDef) == null) return;
+            if (!Prefs.DevMode || !LIKMod.I.devButtons || __instance.Faction != Faction.OfPlayer || KnightLoadout.ClassFor(__instance.VehicleDef) == null) return;
             __result = __result.Concat(Make(__instance));
         }
 

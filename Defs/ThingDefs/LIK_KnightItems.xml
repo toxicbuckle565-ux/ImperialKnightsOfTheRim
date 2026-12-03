@@ -554,7 +554,7 @@
 	<ThingDef ParentName="ResourceBase">
 		<defName>LIK_LifeSupport_Armiger</defName>
 		<label>Armiger life-support module</label>
-		<description>A sealed life-support module for the Armiger Knight, forged at the Mechanicum manufactorum. Fitted at the hangar (optional), it recycles air, fluids and neural coolant for the pilot and greatly slows neural strain, ageing and the shock of damage, so the Knight can fight for days.</description>
+		<description>A sealed life-support module for the Armiger Knight, forged at the Mechanicum manufactorum. Fitted at the hangar (optional), it recycles air, fluids and neural coolant for the pilot and greatly slows neural strain and the shock of damage, so the Knight can fight for days.</description>
 		<graphicData>
 			<texPath>Things/Knights/LifeSupport/armiger</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -578,7 +578,7 @@
 	<ThingDef ParentName="ResourceBase">
 		<defName>LIK_LifeSupport_Questoris</defName>
 		<label>Questoris life-support module</label>
-		<description>A sealed life-support module for the Questoris Knight, forged at the Mechanicum manufactorum. Fitted at the hangar (optional), it recycles air, fluids and neural coolant for the pilot and greatly slows neural strain, ageing and the shock of damage, so the Knight can fight for days.</description>
+		<description>A sealed life-support module for the Questoris Knight, forged at the Mechanicum manufactorum. Fitted at the hangar (optional), it recycles air, fluids and neural coolant for the pilot and greatly slows neural strain and the shock of damage, so the Knight can fight for days.</description>
 		<graphicData>
 			<texPath>Things/Knights/LifeSupport/questoris</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -602,7 +602,7 @@
 	<ThingDef ParentName="ResourceBase">
 		<defName>LIK_LifeSupport_Dominus</defName>
 		<label>Dominus life-support module</label>
-		<description>A sealed life-support module for the Dominus Knight, forged at the Mechanicum manufactorum. Fitted at the hangar (optional), it recycles air, fluids and neural coolant for the pilot and greatly slows neural strain, ageing and the shock of damage, so the Knight can fight for days.</description>
+		<description>A sealed life-support module for the Dominus Knight, forged at the Mechanicum manufactorum. Fitted at the hangar (optional), it recycles air, fluids and neural coolant for the pilot and greatly slows neural strain and the shock of damage, so the Knight can fight for days.</description>
 		<graphicData>
 			<texPath>Things/Knights/LifeSupport/dominus</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -626,7 +626,7 @@
 	<ThingDef ParentName="ResourceBase">
 		<defName>LIK_LifeSupport_Cerastus</defName>
 		<label>Cerastus life-support module</label>
-		<description>A sealed life-support module for the Cerastus Knight, forged at the Mechanicum manufactorum. Fitted at the hangar (optional), it recycles air, fluids and neural coolant for the pilot and greatly slows neural strain, ageing and the shock of damage, so the Knight can fight for days.</description>
+		<description>A sealed life-support module for the Cerastus Knight, forged at the Mechanicum manufactorum. Fitted at the hangar (optional), it recycles air, fluids and neural coolant for the pilot and greatly slows neural strain and the shock of damage, so the Knight can fight for days.</description>
 		<graphicData>
 			<texPath>Things/Knights/LifeSupport/cerastus</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -650,7 +650,7 @@
 	<ThingDef ParentName="ResourceBase">
 		<defName>LIK_LifeSupport_Acastus</defName>
 		<label>Acastus life-support module</label>
-		<description>A sealed life-support module for the Acastus Knight, forged at the Mechanicum manufactorum. Fitted at the hangar (optional), it recycles air, fluids and neural coolant for the pilot and greatly slows neural strain, ageing and the shock of damage, so the Knight can fight for days.</description>
+		<description>A sealed life-support module for the Acastus Knight, forged at the Mechanicum manufactorum. Fitted at the hangar (optional), it recycles air, fluids and neural coolant for the pilot and greatly slows neural strain and the shock of damage, so the Knight can fight for days.</description>
 		<graphicData>
 			<texPath>Things/Knights/LifeSupport/acastus</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
@@ -705,6 +705,7 @@
 			<drawSize>(2.17,2.17)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -717,6 +718,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Armiger</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -729,6 +733,7 @@
 			<drawSize>(1.73,1.73)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -741,6 +746,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Armiger</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -753,6 +761,7 @@
 			<drawSize>(1.63,1.63)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -765,6 +774,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Armiger</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -777,6 +789,7 @@
 			<drawSize>(1.87,1.87)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -789,6 +802,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Armiger</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -801,6 +817,7 @@
 			<drawSize>(1.81,1.81)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -813,6 +830,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Armiger</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -825,6 +845,7 @@
 			<drawSize>(1.8,1.8)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -837,6 +858,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -849,6 +873,7 @@
 			<drawSize>(1.53,1.53)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -861,6 +886,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -873,6 +901,7 @@
 			<drawSize>(1.52,1.52)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -885,6 +914,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -897,6 +929,7 @@
 			<drawSize>(1.71,1.71)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -909,6 +942,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -921,6 +957,7 @@
 			<drawSize>(1.29,1.29)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -933,6 +970,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -945,6 +985,7 @@
 			<drawSize>(1.75,1.75)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -957,6 +998,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -969,6 +1013,7 @@
 			<drawSize>(1.4,1.4)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -981,6 +1026,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -993,6 +1041,7 @@
 			<drawSize>(0.96,0.96)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1005,6 +1054,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1017,6 +1069,7 @@
 			<drawSize>(0.93,0.93)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1029,6 +1082,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1041,6 +1097,7 @@
 			<drawSize>(1.67,1.67)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1053,6 +1110,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1065,6 +1125,7 @@
 			<drawSize>(1.47,1.47)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1077,6 +1138,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Dominus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1089,6 +1153,7 @@
 			<drawSize>(1.6,1.6)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1101,6 +1166,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Dominus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1113,6 +1181,7 @@
 			<drawSize>(1.91,1.91)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1125,6 +1194,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Dominus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1137,6 +1209,7 @@
 			<drawSize>(1.69,1.69)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1149,6 +1222,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Dominus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1161,6 +1237,7 @@
 			<drawSize>(1.44,1.44)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1173,6 +1250,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Dominus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1185,6 +1265,7 @@
 			<drawSize>(1.54,1.54)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1197,6 +1278,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Dominus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1209,6 +1293,7 @@
 			<drawSize>(1.18,1.18)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1221,6 +1306,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Dominus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1233,6 +1321,7 @@
 			<drawSize>(1.82,1.82)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1245,6 +1334,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Armiger</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1257,6 +1349,7 @@
 			<drawSize>(1.64,1.64)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1269,6 +1362,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Armiger</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1281,6 +1377,7 @@
 			<drawSize>(1.65,1.65)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1293,6 +1390,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Armiger</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1305,6 +1405,7 @@
 			<drawSize>(1.9,1.9)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1317,6 +1418,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Armiger</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1329,6 +1433,7 @@
 			<drawSize>(1.5,1.5)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1341,6 +1446,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Armiger</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1353,6 +1461,7 @@
 			<drawSize>(1.77,1.77)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1365,6 +1474,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1377,6 +1489,7 @@
 			<drawSize>(1.76,1.76)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1389,6 +1502,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1401,6 +1517,7 @@
 			<drawSize>(1.7,1.7)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1413,6 +1530,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1425,6 +1545,7 @@
 			<drawSize>(1.79,1.79)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1437,6 +1558,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1449,6 +1573,7 @@
 			<drawSize>(1.52,1.52)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1461,6 +1586,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1473,6 +1601,7 @@
 			<drawSize>(1.66,1.66)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1485,6 +1614,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1497,6 +1629,7 @@
 			<drawSize>(1.79,1.79)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1509,6 +1642,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1521,6 +1657,7 @@
 			<drawSize>(1.58,1.58)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1533,6 +1670,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1545,6 +1685,7 @@
 			<drawSize>(1.71,1.71)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1557,6 +1698,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1569,6 +1713,7 @@
 			<drawSize>(1.95,1.95)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1581,6 +1726,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Questoris</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1593,6 +1741,7 @@
 			<drawSize>(1.94,1.94)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1605,6 +1754,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Cerastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1617,6 +1769,7 @@
 			<drawSize>(1.8,1.8)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1629,6 +1782,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Cerastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1641,6 +1797,7 @@
 			<drawSize>(1.87,1.87)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1653,6 +1810,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Cerastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1665,6 +1825,7 @@
 			<drawSize>(1.59,1.59)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1677,6 +1838,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Cerastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1689,6 +1853,7 @@
 			<drawSize>(1.45,1.45)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1701,6 +1866,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Cerastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1713,6 +1881,7 @@
 			<drawSize>(2.08,2.08)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1725,6 +1894,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Cerastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1737,6 +1909,7 @@
 			<drawSize>(2.13,2.13)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1749,6 +1922,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Cerastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1761,6 +1937,7 @@
 			<drawSize>(1.27,1.27)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1773,6 +1950,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Cerastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1785,6 +1965,7 @@
 			<drawSize>(1.75,1.75)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1797,6 +1978,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Acastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1809,6 +1993,7 @@
 			<drawSize>(1.63,1.63)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1821,6 +2006,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Acastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1833,6 +2021,7 @@
 			<drawSize>(1.94,1.94)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1845,6 +2034,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Acastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1857,6 +2049,7 @@
 			<drawSize>(1.85,1.85)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1869,6 +2062,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Acastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1881,6 +2077,7 @@
 			<drawSize>(1.16,1.16)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1893,6 +2090,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Acastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 	<ThingDef ParentName="ResourceBase">
@@ -1905,6 +2105,7 @@
 			<drawSize>(1.16,1.16)</drawSize>
 		</graphicData>
 		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
 		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
 		<useHitPoints>true</useHitPoints>
 		<tradeability>None</tradeability>
@@ -1917,6 +2118,9 @@
 		<thingCategories>
 			<li>LIK_KnightWeapons_Acastus</li>
 		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
 	</ThingDef>
 
 </Defs>

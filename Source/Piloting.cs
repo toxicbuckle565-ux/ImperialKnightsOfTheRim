@@ -75,7 +75,8 @@ namespace LIK
             Pawn best = null;
             foreach (Pawn p in TollUtil.Pilots(v))
                 if (best == null || Level(p) > Level(best)) best = p;
-            return HitChance(best);
+            if (best == null && SpiritUtil.Ghost(v)) return 0.6f;                     // the Throne fights on alone
+            return Mathf.Min(0.99f, HitChance(best) * SpiritUtil.HitFactor(v, best));  // machine spirit Accord / rage (2026-12-02)
         }
 
         public static int MinLevelFor(VehiclePawn v)
@@ -132,6 +133,18 @@ namespace LIK
                 JobFailReason.Is("has not undergone the Ritual of Becoming");
                 return;
             }
+            // Lost to the Throne (2026-12-02): whole only in their own Knight, they will sit no other
+            if (SpiritUtil.LostStage(pawn) >= 2)
+            {
+                int ownId;
+                var gc = GameComponent_MachineSpirit.Instance;
+                if (gc != null && gc.lostTo.TryGetValue(pawn.thingIDNumber, out ownId) && ownId != __instance.vehicle.thingIDNumber)
+                {
+                    __result = false;
+                    JobFailReason.Is("is lost to the Throne of another Knight and will sit no other");
+                    return;
+                }
+            }
             int need = PilotingUtil.MinLevelFor(__instance.vehicle);
             if (need <= 0) return;
             if (PilotingUtil.Level(pawn) < need)
@@ -155,7 +168,7 @@ namespace LIK
             if (v == null || v.def.GetModExtension<DefModExtension_KnightToll>() == null) return;
             List<Pawn> pilots = TollUtil.Pilots(v);
             if (pilots.Count == 0) return;
-            __result *= PilotingUtil.SpeedFactor(pilots[0]);
+            __result *= PilotingUtil.SpeedFactor(pilots[0]) * SpiritUtil.SpeedFactor(v, pilots[0]);
         }
     }
 }

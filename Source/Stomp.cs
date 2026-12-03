@@ -18,7 +18,7 @@ namespace LIK
     public class MapComponent_KnightStomp : MapComponent
     {
         const int Interval = 10;
-        const int Cooldown = 60;            // ticks between stomps of one Knight
+        const int Cooldown = 180;           // ticks between stomps of one Knight (user 2026-12-03: weaker / rarer - was 60)
         readonly Dictionary<int, int> next = new Dictionary<int, int>();
 
         public MapComponent_KnightStomp(Map map) : base(map) { }
@@ -77,10 +77,10 @@ namespace LIK
             foreach (Pawn p in hit)
             {
                 bool under = body.Contains(p.Position);
-                float dmg = (30f + 8f * size) * (under ? 2.5f : 1f) * (p == target ? 1f : 0.6f);
+                float dmg = (18f + 5f * size) * (under ? 1.8f : 1f) * (p == target ? 1f : 0.4f);      // 2026-12-03: was (30 + 8 x size), x2.5 under, x0.6 beside
                 if (p.BodySize > 4f) dmg *= 0.5f;           // a thrumbo-sized beast is hurt, not flattened
                 p.TakeDamage(new DamageInfo(DamageDefOf.Blunt, dmg, 1.2f, -1f, v));
-                if (!p.Dead && p.stances?.stunner != null) p.stances.stunner.StunFor(90, v, false);
+                if (!p.Dead && p.stances?.stunner != null) p.stances.stunner.StunFor(45, v, false);
             }
 
             // the blow: the Knight's own footfall, dust, a shake, rubble

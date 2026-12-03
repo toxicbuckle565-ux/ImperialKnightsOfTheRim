@@ -42,7 +42,7 @@ namespace LIK
             return true;
         }
 
-        public static int StepSteel(VehicleComponent c) { return Mathf.Max(1, Mathf.CeilToInt(c.MaxHealth * Step * SteelPerHealth)); }
+        public static int StepSteel(VehicleComponent c) { return CostConfig.Steel(c.MaxHealth * Step * SteelPerHealth); }
 
         static int Carried(VehiclePawn v)
         {

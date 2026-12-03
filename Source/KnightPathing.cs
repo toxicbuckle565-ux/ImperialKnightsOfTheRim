@@ -91,6 +91,20 @@ namespace LIK
         static readonly MethodInfo For = NewPather ? AccessTools.Method(Settings, "For", new[] { typeof(VehiclePawn) }) : null;
         static bool broken;
 
+        static readonly FieldInfo CurPath = AccessTools.Field(typeof(VehiclePathFollower), "curPath");
+        /// <summary>Cells left on the path it is walking now; -1 = not known.</summary>
+        public static int PathLeft(VehiclePawn v)
+        {
+            try
+            {
+                object path = CurPath?.GetValue(v.vehiclePather);
+                if (path == null) return -1;
+                PropertyInfo nl = AccessTools.Property(path.GetType(), "NodesLeft") ?? AccessTools.Property(path.GetType(), "NodesLeftCount");
+                return nl == null ? -1 : (int)nl.GetValue(path);
+            }
+            catch { return -1; }
+        }
+
         /// <summary>Steps of the real way there; -1 = no way, 0 = not known.</summary>
         public static int Steps(VehiclePawn v, IntVec3 to)
         {

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- IDEOLOGY STRUCTURES (user 2026-12-03 'yes go ahead and do both'): IMPERIAL CREED (the God-Emperor + the Omnissiah; the loyal Knight house)
+     and FALLEN CREED (the Ruinous Powers; renegade Knight houses). Their founding stories use their own story segments (lik_*), so no
+     vanilla or other mod's myth text gets mixed in, and the text names its gods outright instead of [deity0_name] (deity order is not fixed).
+     Ideology DLC only. -->
+<Defs>
+
+	<!-- ============================================================ IMPERIAL CREED -->
+	<IdeoStoryPatternDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_ImperialCreedStory</defName>
+		<segments>
+			<li>lik_imp_origin</li>
+			<li>lik_imp_house</li>
+			<li>lik_imp_trial</li>
+			<li>lik_imp_oath</li>
+		</segments>
+		<rules>
+			<include><li>IdeoDescriptionGlobal</li></include>
+			<rulesStrings>
+				<li>lik_imp_origin->Ten thousand years ago the Emperor of Mankind united the stars, and was set upon the Golden Throne, where He watches over humanity still.</li>
+				<li>lik_imp_origin->When the Emperor rose from Old Earth, the Knight worlds knelt to Him, and swore their houses to His Throne for all time.</li>
+				<li>lik_imp_origin->The Emperor sits upon the Golden Throne of Terra, neither living nor dead, and His light alone holds back the dark between the stars.</li>
+				<li>lik_imp_house->The [memberNamePlural] are a house of that oath, cast far from Terra to [place_name], the [place_summary], with their Knights and their honour.</li>
+				<li>lik_imp_house->On the [place_summary] [place_name], the [memberNamePlural] guard what the Mechanicus left them: the Throne Mechanicum, and the ancient Knights it wakes.</li>
+				<li>lik_imp_house->The Omnissiah lent the [memberNamePlural] the machine spirits of their Knights; the Emperor lent them the will to ride them.</li>
+				<li>lik_imp_trial->When the [foeSoldiers] came to [place_name], the house's Knights strode out to meet them, and the ground shook beneath the Emperor's wrath.</li>
+				<li>lik_imp_trial->A traitor [foeLeader] tempted the house to break its oath. The [memberNamePlural] answered with lance and cannon.</li>
+				<li>lik_imp_trial->In the darkest hour, a noble of the house overloaded a dying Knight's core and took the [foeSoldiers] with them. The house still reads their name.</li>
+				<li>lik_imp_oath->Every [memberName] swears to serve the Emperor, honour the machine spirit, and never abandon a Knight that can still fight.</li>
+				<li>lik_imp_oath->The Emperor protects. The Knights endure. The oath is kept.</li>
+				<li>lik_imp_oath->So it was, and so it shall be, until the stars burn out: the Emperor protects, and the house remembers.</li>
+			</rulesStrings>
+		</rules>
+	</IdeoStoryPatternDef>
+
+	<MemeDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_Structure_ImperialCreed</defName>
+		<label>Imperial Creed</label>
+		<description>This is a variant of the theist structure. The God-Emperor of Mankind sits upon the Golden Throne of Terra, and the Omnissiah - the Machine God of the Mechanicus - breathes life into the Knights. Each house holds one of them highest.</description>
+		<category>Structure</category>
+		<groupDef>Theist_Embodied</groupDef>
+		<iconPath>UI/Structures/LIK_ImperialCreed</iconPath>
+		<impact>0</impact>
+		<worshipRoomLabel>chapel</worshipRoomLabel>
+		<deityCount>1</deityCount>      <!-- user 2026-12-03: one or the other (2 drew the same name twice) -->
+		<allowSymbolsFromDeity>false</allowSymbolsFromDeity>
+		<symbolPackOverride>true</symbolPackOverride>
+		<fixedDeityNameTypes>
+			<li><name>the God-Emperor</name><type>Master of Mankind</type></li>
+			<li><name>the Omnissiah</name><type>Machine God</type></li>
+		</fixedDeityNameTypes>
+		<generalRules>
+			<rulesStrings>
+				<li>r_ideoName(p=99)->[packIdeoName]</li>
+				<li>r_ideoName(p=99)->[packAdjective] [packIdeoName]</li>
+				<li>memeCreed->creed</li>
+				<li>memeCreed->cult</li>
+				<li>memeCreed->ecclesiarchy</li>
+				<li>memeHyphenPrefix->imperi</li>
+				<li>memeConcept->the Golden Throne</li>
+				<li>memeConcept->the Emperor's light</li>
+				<li>memeLeaderNoun->High Monarch</li>
+				<li>memeLeaderNoun->Princeps</li>
+				<li>memeLeaderAdjective->Imperial</li>
+				<li>memeLeaderAdjective->Throne-sworn</li>
+				<li>memeMoralist(p=3)->Confessor</li>
+				<li>memeMoralist->Herald</li>
+				<li>memeMoralist->Preacher</li>
+			</rulesStrings>
+		</generalRules>
+		<descriptionMaker>
+			<patterns><li><def>LIK_ImperialCreedStory</def></li></patterns>
+			<constants>
+				<li><key>structure_theist</key><value>true</value></li>
+				<li><key>structure_likImperial</key><value>true</value></li>
+			</constants>
+		</descriptionMaker>
+		<symbolPacks>
+			<li><ideoName>Imperial Creed</ideoName><adjective>Imperial</adjective><member>Imperial</member><prefix>true</prefix></li>
+			<li><ideoName>Imperial Cult</ideoName><adjective>Imperial</adjective><member>faithful</member><prefix>true</prefix></li>
+			<li><ideoName>Lectitio Divinitatus</ideoName><adjective>devout</adjective><member>faithful</member><prefix>true</prefix></li>
+			<li><ideoName>Oath of the Throne</ideoName><adjective>Throne-sworn</adjective><member>sworn</member><prefix>true</prefix></li>
+		</symbolPacks>
+	</MemeDef>
+
+	<!-- ============================================================ FALLEN CREED -->
+	<IdeoStoryPatternDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_FallenCreedStory</defName>
+		<segments>
+			<li>lik_fall_origin</li>
+			<li>lik_fall_break</li>
+			<li>lik_fall_power</li>
+			<li>lik_fall_oath</li>
+		</segments>
+		<rules>
+			<include><li>IdeoDescriptionGlobal</li></include>
+			<rulesStrings>
+				<li>lik_fall_origin->Once the [memberNamePlural] knelt to the corpse-god on his Golden Throne, and called it honour.</li>
+				<li>lik_fall_origin->The houses swore to the Emperor long ago. The [memberNamePlural] remember the oath only as a chain they broke.</li>
+				<li>lik_fall_origin->Before the fall, the [memberNamePlural] were a noble house like any other - proud, blind, and bound to a Throne that never answered.</li>
+				<li>lik_fall_break->On the [place_summary] [place_name], the voices came through the Throne Mechanicum, and the nobles listened.</li>
+				<li>lik_fall_break->A [foeLeader] of the Imperium came to [place_name] to bring the house to heel. The [memberNamePlural] gave the [foeSoldiers] to the warp instead.</li>
+				<li>lik_fall_break->The machine spirits of the house's Knights were fed blood and fury until something else woke within them.</li>
+				<li>lik_fall_power->Now the Ruinous Powers ride with the [memberNamePlural]. Their Knights are crowned with spikes, and their hunger has no end.</li>
+				<li>lik_fall_power->What the [memberNamePlural] want, they take. What they cannot take, they burn.</li>
+				<li>lik_fall_power->The house kneels to no Throne but its own, and to the gods of the warp who granted it.</li>
+				<li>lik_fall_oath->Every [memberName] swears the dark oath: no mercy, no surrender, no master but strength.</li>
+				<li>lik_fall_oath->Let the loyal houses come. Their Knights will make fine trophies.</li>
+				<li>lik_fall_oath->Blood for the house. Skulls for its Thrones.</li>
+			</rulesStrings>
+		</rules>
+	</IdeoStoryPatternDef>
+
+	<MemeDef MayRequire="Ludeon.RimWorld.Ideology">
+		<defName>LIK_Structure_FallenCreed</defName>
+		<label>Fallen Creed</label>
+		<description>This is a variant of the theist structure. The house broke its oath to the Emperor and gave itself to the Ruinous Powers of the warp. Its machine spirits are corrupted, its nobles answer to no Throne but their own.</description>
+		<category>Structure</category>
+		<groupDef>Theist_Embodied</groupDef>
+		<iconPath>UI/Structures/LIK_FallenCreed</iconPath>
+		<impact>0</impact>
+		<worshipRoomLabel>dark shrine</worshipRoomLabel>
+		<deityCount>1</deityCount>
+		<allowSymbolsFromDeity>false</allowSymbolsFromDeity>
+		<symbolPackOverride>true</symbolPackOverride>
+		<fixedDeityNameTypes>
+			<li><name>the Ruinous Powers</name><type>Gods of the Warp</type></li>
+		</fixedDeityNameTypes>
+		<generalRules>
+			<rulesStrings>
+				<li>r_ideoName(p=99)->[packIdeoName]</li>
+				<li>r_ideoName(p=99)->[packAdjective] [packIdeoName]</li>
+				<li>memeCreed->pact</li>
+				<li>memeCreed->dark oath</li>
+				<li>memeHyphenPrefix->warp</li>
+				<li>memeConcept->the warp</li>
+				<li>memeConcept->dominion</li>
+				<li>memeLeaderNoun->Tyrant</li>
+				<li>memeLeaderNoun->Despot</li>
+				<li>memeLeaderAdjective->dread</li>
+				<li>memeLeaderAdjective->fallen</li>
+				<li>memeMoralist(p=3)->Dark Herald</li>
+				<li>memeMoralist->Warpspeaker</li>
+			</rulesStrings>
+		</generalRules>
+		<descriptionMaker>
+			<patterns><li><def>LIK_FallenCreedStory</def></li></patterns>
+			<constants>
+				<li><key>structure_theist</key><value>true</value></li>
+				<li><key>structure_likFallen</key><value>true</value></li>
+			</constants>
+		</descriptionMaker>
+		<symbolPacks>
+			<li><ideoName>Fallen Creed</ideoName><adjective>fallen</adjective><member>renegade</member><prefix>true</prefix></li>
+			<li><ideoName>Dark Oath</ideoName><adjective>oathbreaker</adjective><member>oathbreaker</member><prefix>true</prefix></li>
+			<li><ideoName>Pact of Ruin</ideoName><adjective>ruinous</adjective><member>dreadsworn</member><prefix>true</prefix></li>
+		</symbolPacks>
+	</MemeDef>
+
+</Defs>

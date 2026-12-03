@@ -88,6 +88,19 @@ namespace LIK
             Apply();
         }
 
+        /// <summary>user 2026-12-03 ('the cost slider to cover all added costs in the mod'): a running cost the mod charges in code (repairs,
+        /// rearming, promethium for flights, the orbital move) at the chosen level and fine tune - the written amount is the Challenge one.</summary>
+        public static int Run(ThingDef material, float amount)
+        {
+            if (amount <= 0f) return 0;
+            float extra = LIKMod.I != null ? Mathf.Clamp(LIKMod.I.costExtra, 0.1f, 5f) : 1f;
+            float f = Factor(Current, material) * extra;
+            if (f <= 0f) f = 0.1f;                                    // a level that drops this material still costs a little of it
+            return Mathf.Max(1, Mathf.CeilToInt(amount * f));
+        }
+        public static int Steel(float amount) { return Run(ThingDefOf.Steel, amount); }
+        public static int Fuel(float amount) { return Run(ThingDefOf.Chemfuel, amount); }
+
         public static Tier Current
         {
             get { return Tiers[Mathf.Clamp(LIKMod.I != null ? LIKMod.I.costTier : DefaultTier, 0, Tiers.Length - 1)]; }

@@ -113,9 +113,55 @@ namespace LIK
             lock (SeekOrders) SeekOrders.Remove(v.thingIDNumber);
         }
 
+        // ---- WAIT YOUR TURN (user 2026-12-03: 'an armiger rerouting all across a town to get to an enemy when other armigers are blocking the way').
+        // A walk much longer than the straight line, while a squadmate stands in that straight line, is not taken: it waits for the way to clear
+        // (they move on). Only after DetourPatience of waiting does it take the long way. Walls and buildings alone do not count - only Knights.
+        const float DetourK = 1.8f, DetourC = 15f;
+        const int DetourPatience = 600, DetourRecheck = 90;     // 10 s at most, looks again every 1.5 s
+        readonly Dictionary<int, int> detourSince = new Dictionary<int, int>();
+
+        /// <summary>True = do not walk this way now: it is a big detour round a squadmate.</summary>
+        bool WaitTurn(VehiclePawn v, IntVec3 dest, int steps)
+        {
+            int id = v.thingIDNumber, now = Find.TickManager.TicksGame;
+            float straight = v.Position.DistanceTo(dest);
+            if (steps <= 0 || steps <= straight * DetourK + DetourC || !KnightInWay(v, dest)) { detourSince.Remove(id); return false; }
+            int since;
+            if (!detourSince.TryGetValue(id, out since)) detourSince[id] = since = now;
+            return now - since < DetourPatience;
+        }
+
+        /// <summary>A Knight of its own side standing in the straight way to dest (the first 30 cells of it).</summary>
+        bool KnightInWay(VehiclePawn self, IntVec3 dest)
+        {
+            Vector3 from = self.Position.ToVector3Shifted(), to = dest.ToVector3Shifted();
+            Vector3 ab = to - from; float len = ab.magnitude;
+            if (len < 2f) return false;
+            ab /= len;
+            float reach = Mathf.Min(len, 30f), mine = Mathf.Max(self.def.size.x, self.def.size.z) * 0.5f;
+            IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                VehiclePawn k = pawns[i] as VehiclePawn;
+                if (k == null || k == self || k.Faction != self.Faction || KnightLoadout.ClassFor(k.VehicleDef) == null) continue;
+                Vector3 p = k.Position.ToVector3Shifted() - from;
+                float u = Vector3.Dot(p, ab);
+                if (u <= 0f || u > reach) continue;
+                float r = Mathf.Max(k.def.size.x, k.def.size.z) * 0.5f + mine + 1f;
+                if ((p - ab * u).sqrMagnitude < r * r) return true;
+            }
+            return false;
+        }
+
         void Order(VehiclePawn v, IntVec3 dest)
         {
             if (!dest.IsValid || !dest.InBounds(map)) return;
+            if (KnightPathing.NewPather && v.Position.DistanceTo(dest) > 6f && KnightInWay(v, dest)
+                && WaitTurn(v, dest, KnightPathing.Steps(v, dest)))
+            {
+                waitUntil[v.thingIDNumber] = Find.TickManager.TicksGame + DetourRecheck;     // a squadmate is in the way: wait for it to move on
+                return;
+            }
             Job job = JobMaker.MakeJob(JobDefOf.Goto, dest);
             job.locomotionUrgency = LocomotionUrgency.Jog;
             lock (SeekOrders) SeekOrders[v.thingIDNumber] = dest;
@@ -130,7 +176,7 @@ namespace LIK
         public void Toggled(VehiclePawn v, bool on)
         {
             int id = v.thingIDNumber;
-            manualHold.Remove(id); badDest.Remove(id); shotHold.Remove(id); frozen.Remove(id); waitUntil.Remove(id); noShot.Remove(id); skipped.Clear(); plans.Remove(id); ramTries.Remove(id); KnightRam.Stop(v);
+            manualHold.Remove(id); detourSince.Remove(id); badDest.Remove(id); shotHold.Remove(id); frozen.Remove(id); waitUntil.Remove(id); noShot.Remove(id); skipped.Clear(); plans.Remove(id); ramTries.Remove(id); KnightRam.Stop(v);
             if (on) { if (v.Spawned && !InFlightLine(v)) Unstick(v); }
             else StopOwnOrder(v);
         }
@@ -232,6 +278,7 @@ namespace LIK
             if (Find.TickManager.TicksGame % Interval != 17) return;
             GameComponent_Seek seek = GameComponent_Seek.Instance;
             if (seek == null) return;
+            try { PlanFormation(seek); } catch (System.Exception e) { form = null; Log.ErrorOnce("[LIK] seek & destroy formation failed: " + e, 0x5eed4f); }
             foreach (Thing t in map.listerThings.ThingsInGroup(ThingRequestGroup.Pawn).ToList())
             {
                 VehiclePawn v = t as VehiclePawn;
@@ -406,6 +453,18 @@ namespace LIK
                 return;
             }
 
+            if (InFormation(v)) return;                                               // on contact: its place in the line beside the lead (2026-12-02)
+            {
+                // walking our order, and the path it is on became a big detour round a squadmate (the game re-routes when the way is blocked): stop and wait
+                IntVec3 goingTo;
+                if (lastDest.TryGetValue(id, out goingTo) && v.vehiclePather.Moving && v.CurJobDef == JobDefOf.Goto && v.CurJob != null && v.CurJob.targetA.Cell == goingTo
+                    && v.Position.DistanceTo(goingTo) > 6f && WaitTurn(v, goingTo, KnightPathing.PathLeft(v)))
+                {
+                    StopOwnOrder(v);
+                    waitUntil[id] = now + DetourRecheck;
+                    return;
+                }
+            }
             float dist = v.Position.DistanceTo(target.Position);
             bool engaged = dist <= standoff && GenSight.LineOfSight(v.Position, target.Position, map);
             if (IsAIKnight(v)) KnightRam.SetGoal(v, engaged ? IntVec3.Invalid : target.Position);   // nobody in its sights: it must get to them
@@ -427,6 +486,7 @@ namespace LIK
                 return;
             }
 
+            if (FollowSquad(v, target)) return;                                         // far off and a squadmate is nearer: fall in behind it (2026-12-02)
             IntVec3 last;
             if (lastDest.TryGetValue(v.thingIDNumber, out last) && v.CurJobDef == JobDefOf.Goto && v.vehiclePather.Moving
                 && last.DistanceTo(target.Position) < Mathf.Max(4f, standoff * 0.4f)) return;   // already heading there
@@ -686,7 +746,8 @@ namespace LIK
                     {
                         if (!tr.AutoTarget || tr.TurretDisabled || !tr.HasAmmo) continue;
                         Thing cur = tr.targetInfo.IsValid ? tr.targetInfo.Thing : null;
-                        if (cur is Pawn cp && !cp.Dead && !cp.Downed) continue;          // already on a pawn
+                        bool curBlocked = cur != null && FriendInLine(v, tr.TurretLocation, cur.DrawPos);
+                        if (cur is Pawn cp && !cp.Dead && !cp.Downed && !curBlocked) continue;          // already on a pawn (with a clear lane)
                         if (tr.targetInfo.IsValid && cur == null) continue;               // ground the player aimed at
                         Pawn best = null; float bd = float.MaxValue;
                         Vector3 loc = tr.TurretLocation;
@@ -695,6 +756,7 @@ namespace LIK
                             if (!tr.InRange(p) || !tr.AngleBetween(p.DrawPos)) continue;
                             float d = (p.DrawPos - loc).sqrMagnitude;
                             if (d >= bd) continue;
+                            if (FriendInLine(v, loc, p.DrawPos)) continue;                   // a squadmate in the way: not over its head (2026-12-02)
                             if (!Patch_PierceTargetsThroughWalls.PiercesAt(tr, p.DrawPos) && !tr.TryFindShootLineFromTo(loc.ToIntVec3(), p, out _)) continue;   // burn-through guns ignore walls
                             bd = d; best = p;
                         }
@@ -709,21 +771,39 @@ namespace LIK
         /// User 2026-11-13: the Knight stood still while a pawn hacked at its feet. A hostile pawn close to the Knight's footprint is walked
         /// over: the Knight strides through its cell (the stomp crushes what ends up underfoot). True if it set off.
         /// </summary>
+        // recording 2026-12-02 (user: 'the knight moving back and forth like it's trying to target 2 enemies at once'): in a swarm the nearest pawn
+        // switched sides every check and the Knight strode left, right, left. Now: only a FEW pawns at its feet are walked over (a crowd is left to the
+        // guns and the stomp), it keeps to the one it chose until that one is gone, and a new stride waits StrideGapTicks; pawns in front come first.
+        const int StrideGapTicks = 180, CrowdAtFeet = 3;
+        readonly Dictionary<int, KeyValuePair<Pawn, int>> stride = new Dictionary<int, KeyValuePair<Pawn, int>>();   // Knight -> (pawn, tick it set off)
+
         bool WalkOverPawns(VehiclePawn v)
         {
             CellRect body = v.OccupiedRect();
             CellRect near = body.ExpandedBy(2).ClipInsideMap(map);
             Pawn foe = null; float best = float.MaxValue;
+            int count = 0;
+            int id = v.thingIDNumber, now = Find.TickManager.TicksGame;
+            KeyValuePair<Pawn, int> st;
+            bool had = stride.TryGetValue(id, out st);
+            Pawn keep = null;
+            Vector3 face = v.Rotation.FacingCell.ToVector3();
             foreach (IntVec3 c in near)
             {
                 if (body.Contains(c)) continue;
                 foreach (Thing t in c.GetThingList(map))
                     if (t is Pawn p && !(p is VehiclePawn) && !p.Dead && !p.Downed && p.HostileTo(v))
                     {
-                        float d = (p.DrawPos - v.DrawPos).sqrMagnitude;
+                        count++;
+                        if (had && p == st.Key) keep = p;
+                        Vector3 rel = p.DrawPos - v.DrawPos; rel.y = 0f;
+                        float d = rel.sqrMagnitude * (Vector3.Dot(rel, face) < 0f ? 2.5f : 1f);      // behind it: much less wanted
                         if (d < best) { best = d; foe = p; }
                     }
             }
+            if (count == 0 || count >= CrowdAtFeet) { stride.Remove(id); return false; }
+            if (keep != null) foe = keep;                                                   // stay with the one it went for
+            else if (had && now - st.Value < StrideGapTicks) return false;                  // just strode: let the stomp and guns work first
             if (foe == null) return false;
             // aim past the pawn so the stride carries the Knight over it
             int size = Mathf.Max(v.def.size.x, v.def.size.z);
@@ -737,8 +817,162 @@ namespace LIK
             foreach (IntVec3 c in GenRadial.RadialCellsAround(aim, 3f, true))
                 if (Fits(v, c)) { dest = c; break; }
             if (!dest.IsValid) return false;
+            if (keep == null) stride[id] = new KeyValuePair<Pawn, int>(foe, now);
             Order(v, dest);
             return lastDest.TryGetValue(v.thingIDNumber, out last) && last == dest;
+        }
+
+        // ------------------------------------------------------------------ squad: follow behind (recording 2026-12-02)
+        // User: 'a knight pathed all across the city to get to an enemy ... it would be nice to follow behind the other knights' (and: 'I like how
+        // they clump up like a team'). A player Knight on Seek & destroy whose target is still far off and that has a squadmate clearly nearer to
+        // that target walks in behind that squadmate (the side away from the enemy) instead of finding its own way round. Only squadmates that are
+        // nearer the target are followed, so two Knights never follow each other; the one in front leads.
+        const float FollowFrom = 20f, AheadBy = 8f;
+
+        bool FollowSquad(VehiclePawn v, Thing target)
+        {
+            if (v.Faction != Faction.OfPlayer || target == null) return false;
+            GameComponent_Seek seek = GameComponent_Seek.Instance;
+            float myD = v.Position.DistanceTo(target.Position);
+            if (myD < FollowFrom) return false;                                             // close: go for it directly
+            VehiclePawn lead = null; float leadD = float.MaxValue;
+            foreach (Pawn p in map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
+            {
+                VehiclePawn k = p as VehiclePawn;
+                if (k == null || k == v || !k.Drafted || k.Downed || k.Dead || KnightLoadout.ClassFor(k.VehicleDef) == null) continue;
+                if (seek != null && !seek.Get(k) && !SpiritUtil.InWrath(k)) continue;        // only Knights out hunting form the squad
+                if (k.Position.DistanceTo(target.Position) > myD - AheadBy) continue;         // not ahead of it
+                float d = k.Position.DistanceTo(v.Position);
+                if (d < leadD) { leadD = d; lead = k; }
+            }
+            if (lead == null) return false;
+            // the spot behind the leader, on the side away from the enemy
+            Vector3 away = (lead.Position - target.Position).ToVector3(); away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = (v.Position - lead.Position).ToVector3();
+            away.Normalize();
+            float gap = (Mathf.Max(lead.def.size.x, lead.def.size.z) + Mathf.Max(v.def.size.x, v.def.size.z)) * 0.5f + 2f;
+            IntVec3 behind = (lead.Position.ToVector3Shifted() + away * gap).ToIntVec3();
+            if (v.Position.DistanceTo(behind) <= 4f) { KnightFacing.FaceBest(v, map); return true; }         // in its place in the column
+            IntVec3 last;
+            if (lastDest.TryGetValue(v.thingIDNumber, out last) && v.CurJobDef == JobDefOf.Goto && v.vehiclePather.Moving && last.DistanceTo(behind) <= 5f) return true;   // on the way
+            foreach (IntVec3 c in GenRadial.RadialCellsAround(behind, 6f, true))
+            {
+                if (!Fits(v, c)) continue;
+                IntVec3 leg = Leg(v, c);
+                if (!leg.IsValid || leg == v.Position) return false;
+                Order(v, leg);
+                return true;
+            }
+            return false;
+        }
+
+        // ------------------------------------------------------------------ formation: deploy into a line on contact (user 2026-12-02)
+        // Simulation approved by the user ('looks good'): Knights on Seek travel in single file behind the one in front (FollowSquad); once that lead
+        // Knight is near the enemy, the others take slots LEFT and RIGHT of it in a shallow wedge (line abreast), so nobody fires over a squadmate.
+        // A Knight with no room for a slot (a narrow street) goes on as before. Guns never pick a target with a squadmate in the line (PawnsFirst).
+        class Formation { public VehiclePawn lead; public Vector3 dir; public readonly Dictionary<int, IntVec3> slots = new Dictionary<int, IntVec3>(); }
+        Formation form;
+        const float ContactExtra = 6f;
+
+        float StandoffOf(VehiclePawn v)
+        {
+            float standoff = float.MaxValue;
+            foreach (VehicleTurret tr in v.CompVehicleTurrets.Turrets)
+                if (!tr.TurretDisabled && tr.HasAmmo && tr.def.maxRange > 0f) standoff = Mathf.Min(standoff, tr.MaxRange);
+            if (standoff == float.MaxValue) standoff = 25f;
+            standoff = Mathf.Clamp(standoff * 0.85f, 3f, 40f);
+            float melee = KnightFacing.MeleeReach(v);
+            return melee > 0f ? Mathf.Max(2.5f, melee * 0.75f) : standoff;
+        }
+
+        void PlanFormation(GameComponent_Seek seek)
+        {
+            List<VehiclePawn> squad = map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer).OfType<VehiclePawn>()
+                .Where(k => k.Drafted && !k.Downed && !k.Dead && k.CompVehicleTurrets != null && KnightLoadout.ClassFor(k.VehicleDef) != null && seek.Get(k)
+                            && !SpiritUtil.InWrath(k) && !SpiritUtil.Ghost(k) && !KnightLanding.Recovering(k) && k.CanMoveFinal)
+                .OrderBy(k => k.thingIDNumber).ToList();
+            if (squad.Count < 2) { form = null; return; }
+            Vector3 mid = Vector3.zero; foreach (VehiclePawn k in squad) mid += k.Position.ToVector3Shifted(); mid /= squad.Count;
+            List<Pawn> foes = map.mapPawns.AllPawnsSpawned.Where(p => !p.Dead && !p.Downed && !(p is VehiclePawn && KnightLoadout.ClassFor(((VehiclePawn)p).VehicleDef) == null && p.Faction == null)
+                                                                    && p.HostileTo(Faction.OfPlayer) && !p.IsPrisoner && !p.Position.Fogged(map))
+                .OrderBy(p => (p.DrawPos - mid).sqrMagnitude).Take(6).ToList();
+            if (foes.Count == 0) { form = null; return; }
+            Vector3 e = Vector3.zero; foreach (Pawn p in foes) e += p.DrawPos; e /= foes.Count; e.y = 0f;
+            Vector3 dir = e - mid; dir.y = 0f;
+            if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
+            dir.Normalize();
+            if (form == null) form = new Formation();
+            if (form.dir != Vector3.zero) { dir = (form.dir * 0.75f + dir * 0.25f); dir.y = 0f; if (dir.sqrMagnitude < 0.01f) dir = form.dir; dir.Normalize(); }   // the line wheels, it does not jump
+            form.dir = dir;
+            VehiclePawn best = squad.OrderBy(k => (k.DrawPos - e).sqrMagnitude).First();
+            if (form.lead == null || !squad.Contains(form.lead) || (form.lead.DrawPos - e).magnitude > (best.DrawPos - e).magnitude + 8f) form.lead = best;
+            VehiclePawn lead = form.lead;
+            Dictionary<int, IntVec3> old = new Dictionary<int, IntVec3>(form.slots);
+            form.slots.Clear();
+            // contact: the lead is within (its gun range + a little) of the nearest enemy
+            float near = foes.Min(p => p.Position.DistanceTo(lead.Position));
+            if (near > StandoffOf(lead) + ContactExtra) return;
+            float gap = squad.Max(k => (float)Mathf.Max(k.def.size.x, k.def.size.z)) + 2f;
+            Vector3 side = new Vector3(-dir.z, 0f, dir.x);
+            List<IntVec3> taken = new List<IntVec3> { lead.Position };
+            List<VehiclePawn> rest = squad.Where(k => k != lead).ToList();
+            for (int i = 0; i < rest.Count * 2 && rest.Count > 0; i++)
+            {
+                int rank = i / 2 + 1; float sgn = i % 2 == 0 ? 1f : -1f;
+                Vector3 want = lead.Position.ToVector3Shifted() + side * sgn * rank * gap - dir * rank * 1.2f;
+                IntVec3 wc = want.ToIntVec3();
+                if (!wc.InBounds(map)) continue;
+                // the nearest Knight still without a place takes it (its old place counts as nearer: no swapping sides every second)
+                VehiclePawn who = rest.OrderBy(k => k.Position.DistanceTo(wc) - (old.TryGetValue(k.thingIDNumber, out IntVec3 o) && o.DistanceTo(wc) < 4f ? 6f : 0f)).First();
+                IntVec3 cell = IntVec3.Invalid; int tries = 0;
+                foreach (IntVec3 c in GenRadial.RadialCellsAround(wc, 3f, true))
+                {
+                    if (!c.InBounds(map) || taken.Any(t => t.DistanceTo(c) < gap - 1.5f)) continue;
+                    if (++tries > 14) break;
+                    if (Fits(who, c)) { cell = c; break; }
+                }
+                if (!cell.IsValid) continue;                                       // no room on this side (a street): it carries on as before
+                form.slots[who.thingIDNumber] = cell; taken.Add(cell); rest.Remove(who);
+            }
+        }
+
+        /// <summary>This Knight has a place in the line: go there, or hold it facing the enemy. False = not in a formation now.</summary>
+        bool InFormation(VehiclePawn v)
+        {
+            IntVec3 cell;
+            if (form == null || v.Faction != Faction.OfPlayer || !form.slots.TryGetValue(v.thingIDNumber, out cell)) return false;
+            if (v.Position.DistanceTo(cell) <= 2f)
+            {
+                StopOwnOrder(v);
+                KnightFacing.FaceBest(v, map);
+                return true;
+            }
+            IntVec3 last;
+            if (lastDest.TryGetValue(v.thingIDNumber, out last) && v.CurJobDef == JobDefOf.Goto && v.vehiclePather.Moving && last.DistanceTo(cell) <= 3f) return true;   // on the way
+            IntVec3 leg = Leg(v, cell);
+            if (!leg.IsValid || leg == v.Position) return false;
+            Order(v, leg);
+            return true;
+        }
+
+        /// <summary>Another player Knight stands between this gun and the spot it would shoot at.</summary>
+        bool FriendInLine(VehiclePawn self, Vector3 from, Vector3 to)
+        {
+            from.y = 0f; to.y = 0f;
+            Vector3 ab = to - from; float len2 = ab.sqrMagnitude;
+            if (len2 < 1f) return false;
+            IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                VehiclePawn k = pawns[i] as VehiclePawn;
+                if (k == null || k == self || k.Faction != Faction.OfPlayer || KnightLoadout.ClassFor(k.VehicleDef) == null) continue;
+                Vector3 p = k.DrawPos; p.y = 0f;
+                float u = Vector3.Dot(p - from, ab) / len2;
+                if (u <= 0.05f || u >= 0.98f) continue;
+                float r = Mathf.Max(k.def.size.x, k.def.size.z) * 0.5f;
+                if ((from + ab * u - p).sqrMagnitude < r * r) return true;
+            }
+            return false;
         }
 
         bool FindStandCell(VehiclePawn v, Thing target, float standoff, bool melee, out IntVec3 result)

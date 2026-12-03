@@ -227,8 +227,15 @@ namespace LIK
         public CompProperties_KnightHead() { compClass = typeof(CompKnightHead); }
     }
 
-    public class CompKnightHead : ThingComp
+    public class CompKnightHead : ThingComp, IThingHolder
     {
+        // relic weapons fitted on this Knight (KnightRelics.cs, user 2026-12-03): kept aboard, not used up
+        ThingOwner<Thing> relics;
+        public ThingOwner<Thing> Relics { get { return relics ?? (relics = new ThingOwner<Thing>(this, false, LookMode.Deep)); } }
+        public bool HasRelics { get { return relics != null && relics.Count > 0; } }
+        public IThingHolder ParentHolder { get { return parent as IThingHolder; } }
+        public ThingOwner GetDirectlyHeldThings() { return Relics; }
+        public void GetChildHolders(List<IThingHolder> outChildren) { ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings()); }
         public string headId;
         public Dictionary<string, int> modeShells = new Dictionary<string, int>();      // arms with two modes: rounds in the gun half that is not fitted now (WeaponModeUtil.Swap)
         public bool lifeSupport;            // a life-support module is fitted (see TollUtil.LifeSupportFactors)
@@ -254,6 +261,7 @@ namespace LIK
         public bool paintInit;              // paintable Knight: its colours were set up (KnightPaint.EnsureInitial)
         public List<KnightSticker> stickers = new List<KnightSticker>(); // stickers (Stickers.cs)
         public int stickerVersion;          // bumped when the stickers change (drawing cache); not saved
+        public MachineSpirit spirit;        // 2026-12-02: this Knight's machine spirit (MachineSpirit.cs); saved
 
         public float ShieldMax
         {
@@ -292,6 +300,9 @@ namespace LIK
         public override string CompInspectStringExtra()
         {
             string s = modules.Count > 0 ? "Modules: " + string.Join(", ", modules.Select(m => m.label)) : null;
+            if (HasRelics) { string rl = "Bears the relic " + string.Join(", ", relics.Select(r => r.LabelShort)) + " (+10% damage)"; s = s == null ? rl : s + "\n" + rl; }
+            string spText = parent is VehiclePawn spv ? SpiritUtil.Inspect(spv) : null;       // machine spirit (2026-12-02)
+            if (spText != null) s = s == null ? spText : s + "\n" + spText;
             string vsText = voidShield ? "Void shield: " + Mathf.RoundToInt(shieldCharge < 0f ? ShieldMax : shieldCharge) + " / " + Mathf.RoundToInt(ShieldMax) : null;
             if (vsText != null) s = s == null ? vsText : s + "\n" + vsText;
             // graviton singularity cannon heat (Gravity.cs Overload)
@@ -309,6 +320,7 @@ namespace LIK
         {
             base.PostExposeData();
             Scribe_Values.Look(ref headId, "headId");
+            Scribe_Deep.Look(ref spirit, "machineSpirit");
             Scribe_Collections.Look(ref modeShells, "modeShells", LookMode.Value, LookMode.Value);
             if (modeShells == null) modeShells = new Dictionary<string, int>();
             Scribe_Values.Look(ref lifeSupport, "lifeSupport", false);
@@ -333,6 +345,7 @@ namespace LIK
             Scribe_Values.Look(ref paintInit, "paintInit", false);
             Scribe_Collections.Look(ref stickers, "stickers", LookMode.Deep);
             if (stickers == null) stickers = new List<KnightSticker>();
+            Scribe_Deep.Look(ref relics, "relics", this);
         }
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
@@ -506,7 +519,7 @@ namespace LIK
             KnightLoadout.SetHead(knight, cls, order.headIndex);
             CompKnightHead kc = knight.GetComp<CompKnightHead>();
             if (kc != null) { kc.lifeSupport = order.lifeSupport && cls.lifeSupport != null; kc.voidShield = order.voidShield && cls.voidShield != null; kc.shieldCharge = -1f; KnightModules.Set(knight, order.modules); }
-            foreach (Thing t in items) t.Destroy();
+            foreach (Thing t in items) { if (KnightRelics.IsRelic(t)) KnightRelics.Consume(t, knight); else t.Destroy(); }      // relic weapons go aboard the new Knight
             GenSpawn.Spawn(knight, KnightCell(knight.VehicleDef), Map, KnightFacing, WipeMode.VanishOrMoveAside, false);   // feet on the drawn bay (true 35-degree art)
             knight.GetComp<CompKnightHead>()?.Apply();          // after the skin, which can reset the drawing
             if (KnightPaint.Paintable(knight.VehicleDef))
@@ -606,22 +619,19 @@ namespace LIK
             var taken = new List<Thing>();
             foreach (ThingDef d in need)
             {
-                Thing found = Map.listerThings.ThingsOfDef(d).FirstOrDefault(t => t.Spawned && !taken.Contains(t));
+                Thing found = KnightRelics.Prefer(Map.listerThings.ThingsOfDef(d)).FirstOrDefault(t => t.Spawned && !taken.Contains(t));      // a relic first
                 if (found == null) { Messages.Message("Missing " + d.label + " in stock.", this, MessageTypeDefOf.RejectInput, false); return false; }
                 taken.Add(found);
             }
-            foreach (Thing t in taken) t.SplitOff(1).Destroy();
+            var returnedThings = returned.Select(d => KnightRelics.TakeOff(d, v)).ToList();      // the very relic comes back if it bore one
+            foreach (Thing t in taken) KnightRelics.Consume(t, v);                               // a relic goes aboard, not used up
             KnightLoadout.Apply(v, cls, keys);
             if (!v.Spawned) OrbitalDropDraw.ForgetTurrets(v);       // docked (clamped) Knight: redraw with the new weapons
             if (cls.heads.Count > 0) { KnightLoadout.SetHead(v, cls, headIdx); v.GetComp<CompKnightHead>()?.Apply(); }
             CompKnightHead lc = v.GetComp<CompKnightHead>();
             if (lc != null && cls.lifeSupport != null) lc.lifeSupport = ls;
             if (lc != null && cls.voidShield != null) { if (lc.voidShield != vs) lc.shieldCharge = -1f; lc.voidShield = vs; }
-            foreach (ThingDef d in returned)
-            {
-                Thing item = ThingMaker.MakeThing(d);
-                GenPlace.TryPlaceThing(item, SlotCell(0), Map, ThingPlaceMode.Near);
-            }
+            foreach (Thing item in returnedThings) GenPlace.TryPlaceThing(item, SlotCell(0), Map, ThingPlaceMode.Near);
             serviceNotified = false;
             Messages.Message(v.LabelShort + " refitted. New weapons are loaded from the dock's steel supply.", v.Spawned ? new LookTargets(v) : new LookTargets(this), MessageTypeDefOf.PositiveEvent, false);
             return true;
@@ -657,7 +667,8 @@ namespace LIK
             KnightClassDef cls = order.cls;
             var returned = new List<ThingDef>();
             RefitNeeds(v, cls, order.turretKeys, order.headIndex, order.lifeSupport, order.voidShield, returned, order.modules);
-            foreach (Thing t in items) t.SplitOff(1).Destroy();
+            var returnedThings = returned.Select(d => KnightRelics.TakeOff(d, v)).ToList();      // the very relic comes back if it bore one
+            foreach (Thing t in items) KnightRelics.Consume(t, v);                               // a relic goes aboard, not used up
             KnightLoadout.Apply(v, cls, order.turretKeys);
             if (!v.Spawned) OrbitalDropDraw.ForgetTurrets(v);       // docked (clamped) Knight: redraw with the new weapons
             if (cls.heads.Count > 0) { KnightLoadout.SetHead(v, cls, order.headIndex); v.GetComp<CompKnightHead>()?.Apply(); }
@@ -665,7 +676,7 @@ namespace LIK
             KnightModules.Set(v, order.modules);
             if (lc != null && cls.lifeSupport != null) lc.lifeSupport = order.lifeSupport;
             if (lc != null && cls.voidShield != null) { if (lc.voidShield != order.voidShield) lc.shieldCharge = -1f; lc.voidShield = order.voidShield; }
-            foreach (ThingDef d in returned) GenPlace.TryPlaceThing(ThingMaker.MakeThing(d), SlotCell(0), Map, ThingPlaceMode.Near);
+            foreach (Thing item in returnedThings) GenPlace.TryPlaceThing(item, SlotCell(0), Map, ThingPlaceMode.Near);
             order = null;
             serviceNotified = false;
             Messages.Message(v.LabelShort + " refitted" + (doer != null ? " by " + doer.LabelShort : "") + ". New weapons are loaded from the dock's steel supply.",
@@ -735,7 +746,7 @@ namespace LIK
                     if (c.HealthPercent >= 1f) continue;
                     float heal = Mathf.Min(c.MaxHealth - c.Health, c.MaxHealth * RepairFractionPerRare);
                     if (heal <= 0f) continue;
-                    if (!DockUtil.TakeSteel(Map, Mathf.CeilToInt(heal * SteelPerRepairedHealth))) { shortage = true; anyLeft = true; break; }
+                    if (!DockUtil.TakeSteel(Map, CostConfig.Steel(heal * SteelPerRepairedHealth))) { shortage = true; anyLeft = true; break; }
                     c.HealComponent(heal);
                     changed = true;
                     if (c.HealthPercent < 1f) anyLeft = true;
@@ -752,7 +763,7 @@ namespace LIK
                     int cap = t.def.magazineCapacity;
                     int missing = cap - t.shellCount;
                     if (missing <= 0) continue;
-                    int cost = cap >= 500 ? 0 : Mathf.CeilToInt(missing * t.def.chargePerAmmoCount);       // melee-style weapons have no real magazine
+                    int cost = cap >= 500 && !AmmoConfig.Scaled(t.def) ? 0 : Mathf.CeilToInt(missing * t.def.chargePerAmmoCount);       // melee-style weapons have no real magazine
                     // each weapon is refilled with what it fires: steel for guns and missiles, chemfuel for the flame cannons
                     ThingDef ammo = t.def.ammunition.AllowedThingDefs.FirstOrDefault() ?? ThingDefOf.Steel;
                     if (cost > 0 && !DockUtil.Take(Map, ammo, cost)) { shortage = true; anyLeft = true; lastShortOf = ammo; continue; }
@@ -793,6 +804,7 @@ namespace LIK
         {
             foreach (Gizmo g in base.GetGizmos()) yield return g;
             foreach (Gizmo g in PilotTraining.HangarGizmos(this)) yield return g;
+            foreach (Gizmo g in SpiritUtil.HangarGizmos(this)) yield return g;
             if (Prefs.DevMode)                           // dev only (user 2026-11-21): the doors belong to the orbital drop; this is for testing
                 yield return new Command_Action
                 {
@@ -844,6 +856,7 @@ namespace LIK
                 };
             }
             foreach (Gizmo g in DropGizmos()) yield return g;
+            foreach (Gizmo g in StowedPilot.Gizmos(this)) yield return g;           // board / climb out of the stowed Knight (2026-12-03)
             if (InstantBuild.On) foreach (Gizmo g in InstantBuild.Hangar(this)) yield return g;
             if (order != null)
                 yield return new Command_Action
@@ -1216,7 +1229,7 @@ namespace LIK
             if (cls.lifeSupport != null)
             {
                 Vector2 lp = new Vector2(view.x + 60f, view.y + 50f);
-                string lsTip = "Life-support module (optional): " + (lsOn ? "FITTED" : "not fitted") + " (" + Stock(cls.lifeSupport) + " in stock). It feeds and rests the pilot, seals their wounds and keeps their mood from falling below 10% (no mental breaks) while inside - diseases still need a doctor, and greatly slows neural strain, ageing and damage shock. Click to " + (lsOn ? "remove" : "fit") + " it.";
+                string lsTip = "Life-support module (optional): " + (lsOn ? "FITTED" : "not fitted") + " (" + Stock(cls.lifeSupport) + " in stock). It feeds and rests the pilot, seals their wounds and keeps their mood from falling below 10% (no mental breaks) while inside - diseases still need a doctor, and greatly slows neural strain and damage shock. Click to " + (lsOn ? "remove" : "fit") + " it.";
                 if (DrawSlot(lp, boxSize, "Life support (optional)", lsOn ? "Fitted" : "None", lsOn ? cls.lifeSupport.uiIcon : null, lsTip)) lsOn = !lsOn;
             }
 
