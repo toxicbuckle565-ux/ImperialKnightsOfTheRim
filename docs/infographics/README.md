@@ -5,7 +5,7 @@ They are also used on the [Steam Workshop page](https://steamcommunity.com/share
 
 ## Latest update
 
-![Update: The Air Wing](11_update.png)
+![Update: Houses and Oaths](11_update.png)
 
 ![Intro](01_intro.png)
 ![The Knights](02_knights.png)

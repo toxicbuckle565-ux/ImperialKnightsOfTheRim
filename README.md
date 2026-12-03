@@ -6,7 +6,7 @@ A RimWorld 1.6 / 1.7 (beta) mod: pilot towering Imperial Knights across the Rim.
 
 ## Latest update: The Air Wing
 
-![Update: The Air Wing](docs/infographics/11_update.png)
+![Update: Houses and Oaths](docs/infographics/11_update.png)
 
 ![Imperial Knights of the Rim](docs/infographics/01_intro.png)
 ![The Knights](docs/infographics/02_knights.png)
