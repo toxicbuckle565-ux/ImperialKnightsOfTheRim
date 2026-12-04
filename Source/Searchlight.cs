@@ -34,6 +34,7 @@ namespace LIK
         {
             { "Armiger", new[] { new Vector2(0.10f, 0.28f), new Vector2(0.12f, 0.28f), new Vector2(-0.10f, 0.28f) } },
             { "Questoris", new[] { new Vector2(0.10f, 0.25f), new Vector2(0.16f, 0.24f), new Vector2(-0.10f, 0.20f) } },
+            { "Destrier", new[] { new Vector2(0.10f, 0.25f), new Vector2(0.14f, 0.26f), new Vector2(-0.10f, 0.22f) } },   // 2026-12-03: estimate, like the Questoris
             { "Cerastus", new[] { new Vector2(0.10f, 0.35f), new Vector2(0.12f, 0.36f), new Vector2(-0.10f, 0.34f) } },
             { "Dominus", new[] { new Vector2(0.10f, 0.23f), new Vector2(0.14f, 0.28f), new Vector2(-0.11f, 0.20f) } },
             { "Acastus", new[] { new Vector2(0.12f, 0.27f), new Vector2(0.17f, 0.26f), new Vector2(-0.12f, 0.24f) } },

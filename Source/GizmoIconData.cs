@@ -37,6 +37,12 @@ namespace LIK
             { "LIK_OrbitalDrop|Dominus", new float[] { 13.689f, 13.689f, 100.623f, 100.623f } },
             { "LIK_OrbitalDrop|Cerastus", new float[] { 24.813f, 28.393f, 78.153f, 78.153f } },
             { "LIK_OrbitalDrop|Acastus", new float[] { 21.624f, 17.524f, 84.753f, 84.753f } },
+            { "LIK_Refit|Destrier", new float[] { -9.391f, -10.540f, 130.783f, 130.783f } },
+            { "LIK_Paint|Destrier", new float[] { -15.391f, -8.540f, 130.783f, 130.783f } },
+            { "LIK_PilotAboard|Destrier", new float[] { -14.373f, -9.482f, 136.745f, 136.745f } },
+            { "LIK_Dock|Destrier", new float[] { 4.174f, 0.953f, 119.652f, 119.652f } },
+            { "LIK_Undock|Destrier", new float[] { 4.174f, -7.047f, 119.652f, 119.652f } },
+            { "LIK_OrbitalDrop|Destrier", new float[] { 14.311f, 14.958f, 99.379f, 99.379f } },
         };
     }
 }

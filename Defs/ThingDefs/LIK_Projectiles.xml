@@ -1836,4 +1836,178 @@
 		</modExtensions>
 	</ThingDef>
 
+
+	<!-- ===== Knight Destrier (merged by Tools/merge_destrier_defs.py, 2026-12-03) ===== -->
+	<ThingDef ParentName="BaseBullet">
+		<defName>LIK_Proj_chastiser</defName>
+		<label>chastiser gatling cannon shot</label>
+		<thingClass>LIK.Bullet_Knight</thingClass>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<graphicData>
+			<texPath>Things/Knights/Projectiles/tracer</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<shaderType>MoteGlow</shaderType>
+			<drawSize>1.7</drawSize>
+		</graphicData>
+		<projectile>
+			<damageDef>Bullet</damageDef>
+			<damageAmountBase>18</damageAmountBase>
+			<armorPenetrationBase>0.35</armorPenetrationBase>
+			<stoppingPower>2.0</stoppingPower>
+			<speed>90</speed>
+		</projectile>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_ShotFx">
+				<style>tracer</style>
+				<power>0.62</power>
+			</li>
+		</modExtensions>
+	</ThingDef>
+	<ThingDef ParentName="BaseBullet">
+		<defName>LIK_Proj_fragbombard</defName>
+		<label>frag bombard shot</label>
+		<thingClass>LIK.Projectile_KnightShell</thingClass>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<graphicData>
+			<texPath>Things/Knights/Projectiles/shell</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>2.6</drawSize>
+		</graphicData>
+		<projectile>
+			<damageDef>Bullet</damageDef>
+			<damageAmountBase>24</damageAmountBase>
+			<armorPenetrationBase>0.40</armorPenetrationBase>
+			<stoppingPower>2.0</stoppingPower>
+			<speed>70</speed>
+			<explosionRadius>2.0</explosionRadius>
+			<soundExplode>LIK_Snd_impact_explosion_small</soundExplode>
+			<screenShakeFactor>3.2</screenShakeFactor>
+		</projectile>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_ShotFx">
+				<style>shell</style>
+				<power>1.50</power>
+				<closeExtra>1.0</closeExtra>
+				<closeRange>14</closeRange>
+			</li>
+		</modExtensions>
+	</ThingDef>
+	<ThingDef ParentName="BaseBullet">
+		<defName>LIK_Proj_bellatussword</defName>
+		<label>Bellatus reaper chainsword shot</label>
+		<thingClass>LIK.Projectile_KnightMelee</thingClass>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<graphicData>
+			<texPath>Things/Knights/Projectiles/none</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>1.1</drawSize>
+		</graphicData>
+		<projectile>
+			<damageDef>Cut</damageDef>
+			<damageAmountBase>100</damageAmountBase>
+			<armorPenetrationBase>1.10</armorPenetrationBase>
+			<stoppingPower>2.0</stoppingPower>
+			<speed>90</speed>
+			<explosionRadius>1.4</explosionRadius>
+			<soundExplode>LIK_Snd_impact_chainsword</soundExplode>
+		</projectile>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_MeleeFx">
+				<swingArc>25</swingArc>
+				<swingTicks>20</swingTicks>
+				<look>chain</look>
+				<slash>true</slash>
+				<thundercharge>1.4</thundercharge>
+			</li>
+		</modExtensions>
+	</ThingDef>
+	<ThingDef ParentName="BaseBullet">
+		<defName>LIK_Proj_bellatussweep</defName>
+		<label>Bellatus reaper chainsword (sweep) shot</label>
+		<thingClass>LIK.Projectile_KnightMelee</thingClass>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<graphicData>
+			<texPath>Things/Knights/Projectiles/none</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>1.1</drawSize>
+		</graphicData>
+		<projectile>
+			<damageDef>Cut</damageDef>
+			<damageAmountBase>45</damageAmountBase>
+			<armorPenetrationBase>0.70</armorPenetrationBase>
+			<stoppingPower>2.0</stoppingPower>
+			<speed>90</speed>
+			<explosionRadius>1.4</explosionRadius>
+			<soundExplode>LIK_Snd_impact_chainsword</soundExplode>
+		</projectile>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_MeleeFx">
+				<swingArc>70</swingArc>
+				<swingTicks>30</swingTicks>
+				<look>chain</look>
+				<slash>true</slash>
+				<arcStrike>true</arcStrike>
+				<thundercharge>1.2</thundercharge>
+			</li>
+		</modExtensions>
+	</ThingDef>
+	<ThingDef ParentName="BaseBullet">
+		<defName>LIK_Proj_thundershock</defName>
+		<label>thundershock spear shot</label>
+		<thingClass>LIK.Projectile_KnightMelee</thingClass>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<graphicData>
+			<texPath>Things/Knights/Projectiles/none</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>1.1</drawSize>
+		</graphicData>
+		<projectile>
+			<damageDef>Stab</damageDef>
+			<damageAmountBase>115</damageAmountBase>
+			<armorPenetrationBase>1.50</armorPenetrationBase>
+			<stoppingPower>2.0</stoppingPower>
+			<speed>90</speed>
+			<explosionRadius>1.0</explosionRadius>
+			<soundExplode>LIK_Snd_impact_shocklance</soundExplode>
+		</projectile>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_MeleeFx">
+				<look>electric</look>
+				<thrust>3.0</thrust>
+				<thrustTicks>22</thrustTicks>
+				<lance>1.25</lance>
+				<thundercharge>1.5</thundercharge>
+			</li>
+		</modExtensions>
+	</ThingDef>
+	<ThingDef ParentName="BaseBullet">
+		<defName>LIK_Proj_thundershocksweep</defName>
+		<label>thundershock spear (sweep) shot</label>
+		<thingClass>LIK.Projectile_KnightMelee</thingClass>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<graphicData>
+			<texPath>Things/Knights/Projectiles/none</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>1.1</drawSize>
+		</graphicData>
+		<projectile>
+			<damageDef>Stab</damageDef>
+			<damageAmountBase>40</damageAmountBase>
+			<armorPenetrationBase>1.10</armorPenetrationBase>
+			<stoppingPower>2.0</stoppingPower>
+			<speed>90</speed>
+			<explosionRadius>1.4</explosionRadius>
+			<soundExplode>LIK_Snd_impact_shocklance</soundExplode>
+		</projectile>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_MeleeFx">
+				<swingArc>60</swingArc>
+				<swingTicks>28</swingTicks>
+				<look>electric</look>
+				<arcStrike>true</arcStrike>
+				<lance>1.25</lance>
+				<thundercharge>1.25</thundercharge>
+			</li>
+		</modExtensions>
+	</ThingDef>
 </Defs>

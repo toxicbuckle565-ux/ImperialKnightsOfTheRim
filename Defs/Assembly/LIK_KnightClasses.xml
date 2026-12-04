@@ -927,4 +927,117 @@
 		</heads>
 	</LIK.KnightClassDef>
 
+
+	<!-- ===== Knight Destrier (merged by Tools/merge_destrier_defs.py, 2026-12-03) ===== -->
+	<LIK.KnightClassDef>
+		<defName>LIK_Class_Destrier</defName>
+		<label>Destrier Knight</label>
+		<vehicle>LIK_Destrier</vehicle>
+		<research>LIK_DestrierKnights</research>
+		<assembleWork>40000</assembleWork>
+		<constructionSkill>9</constructionSkill>
+		<drawCells>9.840</drawCells>
+		<headPos>(0, 1.81)</headPos>
+		<lifeSupport>LIK_LifeSupport_Destrier</lifeSupport>
+		<hangarTex>Things/Knights/Destrier/destrier_hangar</hangarTex>
+		<hull>
+			<identifier>LIK_Hull</identifier>
+			<graphicData>
+				<texPath>Things/Knights/Destrier/Hull/hull</texPath>
+				<graphicClass>Vehicles.Graphic_Vehicle</graphicClass>
+				<shaderType>CutoutComplexRGB</shaderType>
+				<color>(85,126,188)</color>
+				<colorTwo>(216,192,138)</colorTwo>
+				<colorThree>(255,255,255)</colorThree>
+				<drawSize>(9.840,9.840)</drawSize>
+				<drawOffsetNorth>(0,0.0025,0)</drawOffsetNorth>
+				<drawOffsetEast>(0,0.0025,0)</drawOffsetEast>
+				<drawOffsetSouth>(0,0.0025,0)</drawOffsetSouth>
+				<drawOffsetWest>(0,0.0025,0)</drawOffsetWest>
+			</graphicData>
+		</hull>
+		<parts>
+			<li>LIK_Part_Destrier_legs</li>
+			<li>LIK_Part_Destrier_torso</li>
+			<li>LIK_Part_Destrier_core</li>
+			<li>LIK_Part_Destrier_throne</li>
+		</parts>
+		<mounts>
+			<li>
+				<key>armL</key>
+				<label>Left arm</label>
+				<optional>false</optional>
+				<pos>(-1.92, 0.75)</pos>
+				<uiPos>(0.760, 0.420)</uiPos>
+				<options>
+					<li>
+						<weapon>LIK_Weapon_destrier_bombard</weapon>
+						<turretKey>armL_destrier_bombard</turretKey>
+					</li>
+					<li>
+						<weapon>LIK_Weapon_destrier_gatling</weapon>
+						<turretKey>armL_destrier_gatling</turretKey>
+					</li>
+					<li>
+						<weapon>LIK_Weapon_destrier_chainsword</weapon>
+						<turretKey>armL_destrier_chainsword</turretKey>
+						<altTurretKeys><li>armL_destrier_chainswordsweep</li></altTurretKeys>
+						<autoAlt>true</autoAlt>
+					</li>
+					<li>
+						<weapon>LIK_Weapon_destrier_spear</weapon>
+						<turretKey>armL_destrier_spear</turretKey>
+						<altTurretKeys><li>armL_destrier_spearsweep</li></altTurretKeys>
+						<autoAlt>true</autoAlt>
+					</li>
+				</options>
+			</li>
+			<li>
+				<key>armR</key>
+				<label>Right arm</label>
+				<optional>false</optional>
+				<pos>(1.92, 0.75)</pos>
+				<uiPos>(0.240, 0.420)</uiPos>
+				<options>
+					<li>
+						<weapon>LIK_Weapon_destrier_gatling</weapon>
+						<turretKey>armR_destrier_gatling</turretKey>
+					</li>
+					<li>
+						<weapon>LIK_Weapon_destrier_bombard</weapon>
+						<turretKey>armR_destrier_bombard</turretKey>
+					</li>
+					<li>
+						<weapon>LIK_Weapon_destrier_chainsword</weapon>
+						<turretKey>armR_destrier_chainsword</turretKey>
+						<altTurretKeys><li>armR_destrier_chainswordsweep</li></altTurretKeys>
+						<autoAlt>true</autoAlt>
+					</li>
+					<li>
+						<weapon>LIK_Weapon_destrier_spear</weapon>
+						<turretKey>armR_destrier_spear</turretKey>
+						<altTurretKeys><li>armR_destrier_spearsweep</li></altTurretKeys>
+						<autoAlt>true</autoAlt>
+					</li>
+				</options>
+			</li>
+			<li>
+				<key>carapace</key>
+				<label>Carapace</label>
+				<optional>false</optional>
+				<pos>(-1.46, 0.48)</pos>
+				<uiPos>(0.660, 0.250)</uiPos>
+				<options>
+					<li>
+						<weapon>LIK_Weapon_destrier_stubber</weapon>
+						<turretKey>carapace_destrier_stubber</turretKey>
+					</li>
+				</options>
+			</li>
+		</mounts>
+		<skins>
+		</skins>
+		<heads>
+		</heads>
+	</LIK.KnightClassDef>
 </Defs>

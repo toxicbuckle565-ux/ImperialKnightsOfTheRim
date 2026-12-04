@@ -216,6 +216,7 @@ namespace LIK
 
             // the wreck: a class that fits the colony's strength
             var classes = new List<string> { "Armiger" };
+            if (points > 900f) classes.Add("Destrier");
             if (points > 1200f) { classes.Add("Questoris"); classes.Add("Cerastus"); }
             if (points > 3000f) classes.Add("Dominus");
             KnightClassDef cls = KnightQuestUtil.Class(classes.RandomElement()) ?? KnightQuestUtil.Class("Armiger");

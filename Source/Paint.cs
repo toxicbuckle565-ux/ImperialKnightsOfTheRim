@@ -97,6 +97,18 @@ namespace LIK
             renderer.AddOverlay("LIK_Pauldron", GraphicOverlay.Create(cls.pauldron, v));
         }
 
+        /// <summary>Classes with a pennant painted in colour three (mask blue; user 2026-12-04: 'an option to colour the flags as well').</summary>
+        public static bool HasFlag(VehicleDef d) { return d != null && d.defName == "LIK_Destrier"; }
+        public static Color Slot(PaintChoice p, int k) { return k == 0 ? p.one : k == 1 ? p.two : p.three; }
+        public static void SetSlot(PaintChoice p, int k, Color c) { if (k == 0) p.one = c; else if (k == 1) p.two = c; else p.three = c; }
+        static bool White(Color c) { return c.r > 0.99f && c.g > 0.99f && c.b > 0.99f; }
+        /// <summary>Knights saved before the pennant became paintable carry white as colour three: give them the painted red.</summary>
+        public static void FixFlag(VehiclePawn v)
+        {
+            if (v?.patternData == null || !HasFlag(v.VehicleDef) || !White(v.patternData.colorThree)) return;
+            v.patternData.colorThree = Defaults(v.VehicleDef).three;
+        }
+
         public static PaintChoice Defaults(VehicleDef d)
         {
             return new PaintChoice { one = d.graphicData.color, two = d.graphicData.colorTwo, three = (d.graphicData as GraphicDataRGB)?.colorThree ?? Color.white };
@@ -123,6 +135,7 @@ namespace LIK
         public static PaintChoice Current(VehiclePawn v)
         {
             PaintChoice c = v?.patternData != null ? new PaintChoice { one = v.patternData.color, two = v.patternData.colorTwo, three = v.patternData.colorThree } : Defaults(v.VehicleDef);
+            if (HasFlag(v?.VehicleDef) && White(c.three)) c.three = Defaults(v.VehicleDef).three;
             CompKnightHead kc = v?.GetComp<CompKnightHead>();
             if (kc?.stickers != null) c.stickers = kc.stickers.Select(s => s.Copy()).ToList();
             return c;
@@ -394,15 +407,18 @@ namespace LIK
 
             // ---- pigment: armour / trim tabs + the colour wheel on glass
             float cx = 444f, cw = 290f;
-            for (int k = 0; k < 2; k++)
+            bool flag = KnightPaint.HasFlag(cls.vehicle);
+            int tabs = flag ? 3 : 2;
+            if (slot >= tabs) slot = 0;
+            for (int k = 0; k < tabs; k++)
             {
-                Rect tab = new Rect(cx + k * (cw / 2f), y0, cw / 2f - 4f, 30f);
+                Rect tab = new Rect(cx + k * (cw / tabs), y0, cw / tabs - 4f, 30f);
                 bool sel = k == slot;
                 CogUI.Fill(tab, sel ? CogUI.PANEL_SEL : CogUI.PANEL);
                 CogUI.Border(tab, sel ? CogUI.G4 : CogUI.G2, sel ? 2f : 1f);
-                Widgets.DrawBoxSolid(new Rect(tab.x + 6f, tab.y + 6f, 18f, 18f), k == 0 ? p.one : p.two);
+                Widgets.DrawBoxSolid(new Rect(tab.x + 6f, tab.y + 6f, 18f, 18f), KnightPaint.Slot(p, k));
                 CogUI.Border(new Rect(tab.x + 6f, tab.y + 6f, 18f, 18f), CogUI.INK, 1f);
-                CogUI.Label(new Rect(tab.x + 32f, tab.y, tab.width - 34f, 30f), k == 0 ? "ARMOUR" : "TRIM", sel ? CogUI.G4 : CogUI.G2, 15, true, TextAnchor.MiddleLeft);
+                CogUI.Label(new Rect(tab.x + 32f, tab.y, tab.width - 34f, 30f), k == 0 ? "ARMOUR" : k == 1 ? "TRIM" : "FLAG", sel ? CogUI.G4 : CogUI.G2, 15, true, TextAnchor.MiddleLeft);
                 if (Widgets.ButtonInvisible(tab)) slot = k;
             }
             Rect pig = new Rect(cx, y0 + 38f, cw, 300f);
@@ -410,25 +426,25 @@ namespace LIK
             Rect pg = new Rect(pig.x + 4f, pig.y + 23f, pig.width - 8f, pig.height - 27f);
             CogUI.Fill(pg, CogUI.GLASS);
             if (!Input.GetMouseButton(0)) dragging = false;
-            Color c = slot == 0 ? p.one : p.two;
+            Color c = KnightPaint.Slot(p, slot);
             if (ColourWheel.Draw(new Rect(pg.x + 8f, pg.y + 8f, pg.width - 16f, pg.height - 12f), ref c, ref dragging, "LIKpaint", true))
             {
-                if (slot == 0) p.one = c; else p.two = c;
+                KnightPaint.SetSlot(p, slot, c);
             }
-            CogUI.Label(new Rect(cx, pig.yMax + 8f, cw, 60f), "> armour = the plates, trim = the edging and emblems. Metal, lights and the outline keep their own colours.", CogUI.G2, 11, false, TextAnchor.UpperLeft, true);
+            CogUI.Label(new Rect(cx, pig.yMax + 8f, cw, 60f), flag ? "> armour = the plates, trim = the edging and emblems, flag = the pennant. Metal, lights and the outline keep their own colours." : "> armour = the plates, trim = the edging and emblems. Metal, lights and the outline keep their own colours.", CogUI.G2, 11, false, TextAnchor.UpperLeft, true);
 
             // ---- house colours
             float rx = cx + cw + 14f, rw = R.width - 10f - rx;
             PaintChoice d = KnightPaint.Defaults(cls.vehicle);
-            if (SchemeRow(new Rect(rx, y0, rw, 32f), "Standard colours", d.one, d.two)) { p.one = d.one; p.two = d.two; }
+            if (SchemeRow(new Rect(rx, y0, rw, 32f), "Standard colours", d.one, d.two)) { p.one = d.one; p.two = d.two; p.three = d.three; }
             // ---- copy / paste a colour scheme (user 2026-11-17: match Knights whose colours are not in the house list). Armour + trim only:
             // sticker positions belong to one class's body, so they are not carried over.
             float bw = (rw - 6f) / 2f;
-            if (CogUI.Button(new Rect(rx, y0 + 38f, bw, 30f), "Copy colours")) { KnightPaint.Clipboard = new PaintChoice { one = p.one, two = p.two }; }
+            if (CogUI.Button(new Rect(rx, y0 + 38f, bw, 30f), "Copy colours")) { KnightPaint.Clipboard = new PaintChoice { one = p.one, two = p.two, three = flag ? p.three : Color.clear }; }
             TooltipHandler.TipRegion(new Rect(rx, y0 + 38f, bw, 30f), "Remember these armour and trim colours, to paste them on another Knight.");
             bool canPaste = KnightPaint.Clipboard != null;
             if (CogUI.Button(new Rect(rx + bw + 6f, y0 + 38f, bw, 30f), canPaste ? "Paste colours" : "Paste (nothing copied)") && canPaste)
-            { p.one = KnightPaint.Clipboard.one; p.two = KnightPaint.Clipboard.two; }
+            { p.one = KnightPaint.Clipboard.one; p.two = KnightPaint.Clipboard.two; if (flag && KnightPaint.Clipboard.three.a > 0f) p.three = KnightPaint.Clipboard.three; }
             if (canPaste) KnightPaint.DrawSwatch(new Rect(rx + bw + 6f + bw - 34f, y0 + 44f, 28f, 18f), KnightPaint.Clipboard.one, KnightPaint.Clipboard.two);
             Rect list = new Rect(rx, y0 + 76f, rw, R.height - 10f - y0 - 76f);
             CogUI.Panel(list, "YOUR KNIGHTS // KNIGHT HOUSES");
@@ -530,19 +546,22 @@ namespace LIK
 
             // ---- colour wheels (armour / trim)
             float cx = 436f, cw = 300f;
-            for (int k = 0; k < 2; k++)
+            bool flag = KnightPaint.HasFlag(cls.vehicle);
+            int tabs = flag ? 3 : 2;
+            if (slot >= tabs) slot = 0;
+            for (int k = 0; k < tabs; k++)
             {
-                Rect tab = new Rect(cx + k * (cw / 2f), 40f, cw / 2f - 4f, 30f);
+                Rect tab = new Rect(cx + k * (cw / tabs), 40f, cw / tabs - 4f, 30f);
                 Widgets.DrawBoxSolid(tab, k == slot ? new Color(0.15f, 0.3f, 0.15f, 0.9f) : new Color(0.08f, 0.1f, 0.13f, 0.85f));
-                Widgets.DrawBoxSolid(new Rect(tab.x + 4f, tab.y + 5f, 20f, 20f), k == 0 ? p.one : p.two);
-                Widgets.Label(new Rect(tab.x + 30f, tab.y + 5f, tab.width - 30f, 24f), k == 0 ? "Armour" : "Trim");
+                Widgets.DrawBoxSolid(new Rect(tab.x + 4f, tab.y + 5f, 20f, 20f), KnightPaint.Slot(p, k));
+                Widgets.Label(new Rect(tab.x + 30f, tab.y + 5f, tab.width - 30f, 24f), k == 0 ? "Armour" : k == 1 ? "Trim" : "Flag");
                 if (Widgets.ButtonInvisible(tab)) slot = k;
             }
             if (!Input.GetMouseButton(0)) dragging = false;
-            Color c = slot == 0 ? p.one : p.two;
+            Color c = KnightPaint.Slot(p, slot);
             if (ColourWheel.Draw(new Rect(cx, 80f, cw, 260f), ref c, ref dragging, "LIKpaint"))
             {
-                if (slot == 0) p.one = c; else p.two = c;
+                KnightPaint.SetSlot(p, slot, c);
             }
             Text.Font = GameFont.Tiny;
             GUI.color = new Color(0.75f, 0.75f, 0.75f);
@@ -552,11 +571,11 @@ namespace LIK
             // ---- house colours
             float rx = cx + cw + 16f, rw = inRect.width - rx;
             PaintChoice d = KnightPaint.Defaults(cls.vehicle);
-            if (SchemeButton(new Rect(rx, 40f, rw, 32f), "Standard colours", d.one, d.two)) { p.one = d.one; p.two = d.two; }
+            if (SchemeButton(new Rect(rx, 40f, rw, 32f), "Standard colours", d.one, d.two)) { p.one = d.one; p.two = d.two; p.three = d.three; }
             float hb = (rw - 6f) / 2f;
-            if (Widgets.ButtonText(new Rect(rx, 78f, hb, 28f), "Copy colours")) KnightPaint.Clipboard = new PaintChoice { one = p.one, two = p.two };
+            if (Widgets.ButtonText(new Rect(rx, 78f, hb, 28f), "Copy colours")) KnightPaint.Clipboard = new PaintChoice { one = p.one, two = p.two, three = flag ? p.three : Color.clear };
             if (Widgets.ButtonText(new Rect(rx + hb + 6f, 78f, hb, 28f), KnightPaint.Clipboard != null ? "Paste colours" : "Paste (nothing copied)") && KnightPaint.Clipboard != null)
-            { p.one = KnightPaint.Clipboard.one; p.two = KnightPaint.Clipboard.two; }
+            { p.one = KnightPaint.Clipboard.one; p.two = KnightPaint.Clipboard.two; if (flag && KnightPaint.Clipboard.three.a > 0f) p.three = KnightPaint.Clipboard.three; }
             Widgets.Label(new Rect(rx, 112f, rw, 24f), "Your Knights / Knight houses");
             Rect outer = new Rect(rx, 136f, rw, inRect.height - 136f - 52f);
             List<VehiclePawn> mine = KnightPaint.OtherKnights(knight);

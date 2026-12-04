@@ -3,7 +3,7 @@
 	<!-- Knights walk over the hitbox pieces of their own hangars (user 2026-11-30): docking stays as it was. A patch, so regenerating the
 	     Knight defs does not lose it. -->
 	<Operation Class="PatchOperationAdd">
-		<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Armiger" or defName="LIK_Questoris" or defName="LIK_Cerastus" or defName="LIK_Dominus" or defName="LIK_Acastus"]/properties</xpath>
+		<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Armiger" or defName="LIK_Destrier" or defName="LIK_Questoris" or defName="LIK_Cerastus" or defName="LIK_Dominus" or defName="LIK_Acastus"]/properties</xpath>
 		<value>
 			<customThingCosts>
 				<li>

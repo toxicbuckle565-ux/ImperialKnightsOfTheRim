@@ -33,18 +33,24 @@ namespace LIK
         public int shockTicks;         // ... for this long
         public bool hurl;              // 8th ed. thunderstrike: a slain vehicle / monster is thrown at another enemy
         public float shred;            // HH3 Shred: chance per struck pawn of +25 % damage
+        public float lance;            // > 1: 10th ed. [LANCE] (Destrier thundershock spear) - a blow struck while charging (the Knight moved in the last 3 s) hits this many times harder
+        public float thundercharge;    // > 1: Destrier Thundercharge - with BOTH a thundershock spear and a Bellatus reaper chainsword fitted, +2 attacks = this damage factor
     }
 
     /// <summary>A Knight's melee strike (the 'projectile' that carries a close-combat blow) with optional extra effects.</summary>
     public class Projectile_KnightMelee : Projectile_Explosive
     {
         bool arc; Vector3 pivot; float aim, reach, half;
+        float bonus = 1f;              // Lance / Thundercharge (Destrier, 2026-12-03), fixed at launch
+
+        public override int DamageAmount { get { return bonus > 1f ? Mathf.Max(1, Mathf.RoundToInt(base.DamageAmount * bonus)) : base.DamageAmount; } }
 
         public override void ExposeData()
         {
             base.ExposeData();
             Scribe_Values.Look(ref arc, "arc", false); Scribe_Values.Look(ref pivot, "pivot");
             Scribe_Values.Look(ref aim, "aim"); Scribe_Values.Look(ref reach, "reach"); Scribe_Values.Look(ref half, "half");
+            Scribe_Values.Look(ref bonus, "bonus", 1f);
         }
 
         public override void Launch(Thing launcher, Vector3 origin, LocalTargetInfo usedTarget, LocalTargetInfo intendedTarget, ProjectileHitFlags hitFlags, bool preventFriendlyFire = false, Thing equipment = null, ThingDef targetCoverDef = null)
@@ -53,6 +59,13 @@ namespace LIK
             {
                 TurretMotion.pendingArc = false;
                 arc = true; pivot = TurretMotion.arcPivot; aim = TurretMotion.arcAim; reach = TurretMotion.arcReach; half = TurretMotion.arcHalf;
+            }
+            DefModExtension_MeleeFx lfx = def.GetModExtension<DefModExtension_MeleeFx>();
+            bonus = 1f;
+            if (lfx != null && launcher is Vehicles.VehiclePawn kv)
+            {
+                if (lfx.lance > 1f && DestrierRules.Charging(kv)) bonus *= lfx.lance;
+                if (lfx.thundercharge > 1f && DestrierRules.Thundercharge(kv)) bonus *= lfx.thundercharge;
             }
             base.Launch(launcher, origin, usedTarget, intendedTarget, hitFlags, preventFriendlyFire, equipment, targetCoverDef);
         }
@@ -145,6 +158,32 @@ namespace LIK
                 if (fx.knockback > 0f) KnightEffects.Knockback(p, from, fx.knockback, fx.maxKnockSize);
             }
             QuestorisWeapons.MeleeAfter(fx, struck, map, from, dmg0, ap0, dd0, who, weapon0);
+        }
+    }
+
+    /// <summary>Knight Destrier datasheet rules (10th ed., 2026-12-03): Lance on the thundershock spear, Thundercharge with spear + chainsword.</summary>
+    public static class DestrierRules
+    {
+        public const int ChargeWindow = 180;   // ticks: a blow struck within 3 s of moving counts as a charge
+        public static bool Charging(Vehicles.VehiclePawn v)
+        {
+            if (v.vehiclePather != null && v.vehiclePather.Moving) return true;
+            CompKnightHead h = v.GetComp<CompKnightHead>();
+            return h != null && h.lastMovedTick > 0 && Find.TickManager.TicksGame - h.lastMovedTick <= ChargeWindow;
+        }
+        public static bool Thundercharge(Vehicles.VehiclePawn v)
+        {
+            var ts = v.CompVehicleTurrets?.Turrets;
+            if (ts == null) return false;
+            bool spear = false, sword = false;
+            foreach (Vehicles.VehicleTurret t in ts)
+            {
+                string n = t?.def?.defName;
+                if (n == null) continue;
+                if (n.StartsWith("LIK_Turret_destrier_spear")) spear = true;
+                if (n.StartsWith("LIK_Turret_destrier_chainsword")) sword = true;
+            }
+            return spear && sword;
         }
     }
 

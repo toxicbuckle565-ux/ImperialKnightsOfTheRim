@@ -28,19 +28,19 @@ namespace LIK
             switch (v?.def?.defName)
             {
                 case "LIK_Armiger": return storm ? 4 : 3;
-                case "LIK_Questoris": return storm ? 2 : 1;
+                case "LIK_Questoris": case "LIK_Destrier": return storm ? 2 : 1;
                 case "LIK_Dominus": return storm ? 2 : 0;
                 case "LIK_Cerastus": case "LIK_Acastus": return storm ? 1 : 0;
                 default: return 0;
             }
         }
-        public static string Carries(bool storm) { return storm ? "up to 4 Armigers, 2 Questoris, 2 Dominus, 1 Cerastus or 1 Acastus" : "up to 3 Armigers, or 1 Questoris"; }
+        public static string Carries(bool storm) { return storm ? "up to 4 Armigers, 2 Destriers, 2 Questoris, 2 Dominus, 1 Cerastus or 1 Acastus" : "up to 3 Armigers, or 1 Destrier or Questoris"; }
         static bool Storm(Building_LandingPad b) { return b?.Craft?.Storm == true; }
 
         /// <summary>Twice how far the Knight's picture reaches above its centre (cells), west view: where the clamps take hold.</summary>
         public static float PicHeight(VehiclePawn v)
         {
-            switch (v.def.defName) { case "LIK_Armiger": return 4.84f; case "LIK_Cerastus": return 9.64f; case "LIK_Dominus": return 7.74f; case "LIK_Acastus": return 12.94f; default: return 7.16f; }
+            switch (v.def.defName) { case "LIK_Armiger": return 4.84f; case "LIK_Destrier": return 5.57f; case "LIK_Cerastus": return 9.64f; case "LIK_Dominus": return 7.74f; case "LIK_Acastus": return 12.94f; default: return 7.16f; }
         }
 
         public static int RowSpacing(ThingDef d) { return d.defName == "LIK_Armiger" ? 4 : d.defName == "LIK_Dominus" ? 8 : 7; }       // in line on the ground: footprint (Armiger 4x4) and picture

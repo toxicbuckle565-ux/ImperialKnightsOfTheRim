@@ -91,4 +91,19 @@
 		<researchViewY>0</researchViewY>
 	</ResearchProjectDef>
 
+
+	<!-- ===== Knight Destrier (merged by Tools/merge_destrier_defs.py, 2026-12-03) ===== -->
+	<ResearchProjectDef>
+		<defName>LIK_DestrierKnights</defName>
+		<label>Destrier Knights</label>
+		<description>Unlocks the Destrier Knight at the Mechanicum manufactorum: A Bellatus-class Knight: shorter than a Questoris but far larger than an Armiger, and faster still when its ram jets are lit - they burn extra chemfuel, but keep it ahead of the Armigers it hunts beside. Each arm takes a chastiser gatling cannon, a frag bombard, a Bellatus reaper chainsword or a thundershock spear, and a heavy stubber rides on its carapace. Piloted by a single noble through the Throne Mechanicum.</description>
+		<tab>LIK_KnightsTab</tab>
+		<baseCost>9000</baseCost>
+		<techLevel>Spacer</techLevel>
+		<prerequisites>
+			<li>LIK_ArmigerKnights</li>
+		</prerequisites>
+		<researchViewX>2</researchViewX>
+		<researchViewY>1</researchViewY>
+	</ResearchProjectDef>
 </Defs>

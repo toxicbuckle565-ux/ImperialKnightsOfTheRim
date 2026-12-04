@@ -204,6 +204,30 @@
 				<value><armorPenetrationBase>352</armorPenetrationBase></value>
 			</li>
 			<li Class="PatchOperationReplace">
+				<xpath>Defs/ThingDef[defName="LIK_Proj_chastiser"]/projectile/armorPenetrationBase</xpath>
+				<value><armorPenetrationBase>34</armorPenetrationBase></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/ThingDef[defName="LIK_Proj_fragbombard"]/projectile/armorPenetrationBase</xpath>
+				<value><armorPenetrationBase>42</armorPenetrationBase></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/ThingDef[defName="LIK_Proj_bellatussword"]/projectile/armorPenetrationBase</xpath>
+				<value><armorPenetrationBase>214</armorPenetrationBase></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/ThingDef[defName="LIK_Proj_bellatussweep"]/projectile/armorPenetrationBase</xpath>
+				<value><armorPenetrationBase>104</armorPenetrationBase></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/ThingDef[defName="LIK_Proj_thundershock"]/projectile/armorPenetrationBase</xpath>
+				<value><armorPenetrationBase>352</armorPenetrationBase></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/ThingDef[defName="LIK_Proj_thundershocksweep"]/projectile/armorPenetrationBase</xpath>
+				<value><armorPenetrationBase>214</armorPenetrationBase></value>
+			</li>
+			<li Class="PatchOperationReplace">
 				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Acastus"]/statBases/ArmorRating_Sharp</xpath>
 				<value><ArmorRating_Sharp>63</ArmorRating_Sharp></value>
 			</li>
@@ -442,6 +466,86 @@
 			<li Class="PatchOperationAdd">
 				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Cerastus"]/components/li[key="RightLeg"]</xpath>
 				<value><armor><ArmorRating_Sharp>51</ArmorRating_Sharp><ArmorRating_Blunt>102</ArmorRating_Blunt></armor></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/statBases/ArmorRating_Sharp</xpath>
+				<value><ArmorRating_Sharp>48</ArmorRating_Sharp></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/statBases/ArmorRating_Blunt</xpath>
+				<value><ArmorRating_Blunt>96</ArmorRating_Blunt></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="Reactor"]/armor/ArmorRating_Sharp</xpath>
+				<value><ArmorRating_Sharp>39</ArmorRating_Sharp></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="Reactor"]/armor/ArmorRating_Blunt</xpath>
+				<value><ArmorRating_Blunt>78</ArmorRating_Blunt></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="FrontArmor"]/armor/ArmorRating_Sharp</xpath>
+				<value><ArmorRating_Sharp>48</ArmorRating_Sharp></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="FrontArmor"]/armor/ArmorRating_Blunt</xpath>
+				<value><ArmorRating_Blunt>96</ArmorRating_Blunt></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="LeftArmor"]/armor/ArmorRating_Sharp</xpath>
+				<value><ArmorRating_Sharp>45</ArmorRating_Sharp></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="LeftArmor"]/armor/ArmorRating_Blunt</xpath>
+				<value><ArmorRating_Blunt>90</ArmorRating_Blunt></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="RightArmor"]/armor/ArmorRating_Sharp</xpath>
+				<value><ArmorRating_Sharp>45</ArmorRating_Sharp></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="RightArmor"]/armor/ArmorRating_Blunt</xpath>
+				<value><ArmorRating_Blunt>90</ArmorRating_Blunt></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="BackArmor"]/armor/ArmorRating_Sharp</xpath>
+				<value><ArmorRating_Sharp>36</ArmorRating_Sharp></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="BackArmor"]/armor/ArmorRating_Blunt</xpath>
+				<value><ArmorRating_Blunt>72</ArmorRating_Blunt></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="FuelTank"]/armor/ArmorRating_Sharp</xpath>
+				<value><ArmorRating_Sharp>30</ArmorRating_Sharp></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="FuelTank"]/armor/ArmorRating_Blunt</xpath>
+				<value><ArmorRating_Blunt>60</ArmorRating_Blunt></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="Throne"]/armor/ArmorRating_Sharp</xpath>
+				<value><ArmorRating_Sharp>60</ArmorRating_Sharp></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="Throne"]/armor/ArmorRating_Blunt</xpath>
+				<value><ArmorRating_Blunt>120</ArmorRating_Blunt></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="Servos"]/armor/ArmorRating_Sharp</xpath>
+				<value><ArmorRating_Sharp>33</ArmorRating_Sharp></value>
+			</li>
+			<li Class="PatchOperationReplace">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="Servos"]/armor/ArmorRating_Blunt</xpath>
+				<value><ArmorRating_Blunt>66</ArmorRating_Blunt></value>
+			</li>
+			<li Class="PatchOperationAdd">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="LeftLeg"]</xpath>
+				<value><armor><ArmorRating_Sharp>45</ArmorRating_Sharp><ArmorRating_Blunt>90</ArmorRating_Blunt></armor></value>
+			</li>
+			<li Class="PatchOperationAdd">
+				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Destrier"]/components/li[key="RightLeg"]</xpath>
+				<value><armor><ArmorRating_Sharp>45</ArmorRating_Sharp><ArmorRating_Blunt>90</ArmorRating_Blunt></armor></value>
 			</li>
 			<li Class="PatchOperationReplace">
 				<xpath>Defs/Vehicles.VehicleDef[defName="LIK_Dominus"]/statBases/ArmorRating_Sharp</xpath>

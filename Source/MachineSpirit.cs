@@ -130,7 +130,8 @@ namespace LIK
         static float AccordGainMult(SpiritTemper t) { return t == SpiritTemper.Proud ? 0.6f : t == SpiritTemper.Ancient ? 0.4f : t == SpiritTemper.Restless ? 1.5f : 1f; }
         public static float NeglectDays(SpiritTemper t) { return t == SpiritTemper.Restless ? 8f : t == SpiritTemper.Ancient ? 20f : 15f; }
 
-        public static bool IsHelm(VehiclePawn v) { return v != null && !PilotTraining.NeedsThrone(v) && KnightLoadout.ClassFor(v.VehicleDef)?.defName.Contains("Armiger") == true; }
+        /// <summary>Armiger: Helm Mechanicum, no Throne and no ancestors (lore check 2026-12-03). Independent of the skill setting.</summary>
+        public static bool IsHelm(VehiclePawn v) { return v != null && KnightLoadout.ClassFor(v.VehicleDef)?.defName.Contains("Armiger") == true; }
 
         public static float Accord(MachineSpirit sp, Pawn p, VehiclePawn v)
         {
@@ -188,11 +189,26 @@ namespace LIK
         public static void AddLost(Pawn p, float amount, VehiclePawn knight)
         {
             if (p?.health == null || amount <= 0f || SpiritDefOf.LIK_LostToThrone == null) return;
+            bool helm = IsHelm(knight);
+            if (helm) amount *= 0.5f;      // user 2026-12-03: a Bondsman loses their sense of self in the Helm (Codex IK 8th p58-59) - slower, no ancestors
             int before = LostStage(p);
             Hediff h = p.health.GetOrAddHediff(SpiritDefOf.LIK_LostToThrone);
             h.Severity = Mathf.Min(h.def.maxSeverity, h.Severity + amount);
             int after = LostStage(p);
             if (after <= before) return;
+            if (helm)
+            {
+                if (after == 2 && knight != null) GameComponent_MachineSpirit.Instance?.SetLostTo(p, knight);
+                if (after == 0)
+                    Messages.Message(p.LabelShortCap + " is losing their sense of self in the Helm Mechanicum: the Armiger's spirit lingers in their mind even away from it.", p, MessageTypeDefOf.NegativeEvent, false);
+                else
+                    Find.LetterStack.ReceiveLetter(after == 1 ? "Losing self in the Helm: " + p.LabelShort : "Lost in the Helm: " + p.LabelShort,
+                        after == 1
+                            ? p.LabelShortCap + " is losing their sense of self to the Helm Mechanicum, as Bondsmen do. The spirit's wrath takes them more easily now. This cannot be undone - only slowed by company, a Knight Preceptor and the Sacristans' rites."
+                            : p.LabelShortCap + " is lost in the Helm" + (knight != null ? " of " + Of(knight)?.name : "") + ". They are whole only in their Armiger: they will pilot no other Knight, the spirit seizes it often, and among people they are cold and erratic. This is permanent.",
+                        LetterDefOf.NegativeEvent, p);
+                return;
+            }
             if (after == 0)
                 Messages.Message(p.LabelShortCap + " hears the echoes of the Throne's ancestors even away from the Knight.", p, MessageTypeDefOf.NegativeEvent, false);
             else
@@ -582,7 +598,7 @@ namespace LIK
                     else SpiritUtil.ChangePressure(p, -0.4f * hours);
                     // prolonged use of the Throne: about 480 hours at the helm per stage
                     SpiritUtil.AddLost(p, hours / 480f * s.driftMult * SpiritUtil.LostMitigation(p, v), v);
-                    if (hourly && p.needs?.mood?.thoughts?.memories != null)
+                    if (hourly && !SpiritUtil.IsHelm(v) && p.needs?.mood?.thoughts?.memories != null)     // ancestor voices: Thrones only (a Helm has no ancestors)
                     {
                         if (acc < 0.35f || st >= 1 || (sp.temper == SpiritTemper.Ancient && acc < 0.6f))
                             p.needs.mood.thoughts.memories.TryGainMemory(SpiritDefOf.LIK_WhisperingEngrams);
@@ -905,6 +921,7 @@ namespace LIK
             if (h == null || (h.role.HandlingTypes & HandlingType.Movement) == 0) return;
             VehiclePawn v = h.vehicle;
             if (v == null || !v.Spawned || v.Faction != Faction.OfPlayer) return;
+            if (SpiritUtil.IsHelm(v)) return;     // an Armiger has no Throne to fight on (lore check 2026-12-03)
             if (!Rand.Chance(LIKMod.I.ghostChance)) return;
             __state = v;
         }

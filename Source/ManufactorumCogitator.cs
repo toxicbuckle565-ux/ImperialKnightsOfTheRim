@@ -38,7 +38,7 @@ namespace LIK
         {
             this.m = m;
             doCloseX = true; forcePause = true; absorbInputAroundWindow = true; closeOnAccept = false;
-            string[] want = { "Armiger", "Questoris", "Cerastus", "Dominus", "Acastus" };
+            string[] want = { "Armiger", "Destrier", "Questoris", "Cerastus", "Dominus", "Acastus" };
             classes = DefDatabase<KnightClassDef>.AllDefsListForReading
                 .OrderBy(c => { int i = System.Array.FindIndex(want, w => c.defName.EndsWith(w)); return i < 0 ? 99 : i; }).ToList();
             if (cls == null || !classes.Contains(cls)) cls = classes.FirstOrDefault(c => c.Unlocked) ?? classes.FirstOrDefault();

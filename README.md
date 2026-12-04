@@ -15,9 +15,10 @@ A RimWorld 1.6 / 1.7 (beta) mod: pilot towering Imperial Knights across the Rim.
 
 **Every weapon, the buildings and the roadmap:** see [docs/infographics](docs/infographics/README.md).
 
-Five Knight classes, each with its own weapons, armour and hangar:
+Six Knight classes, each with its own weapons, armour and hangar:
 
 - **Armiger** - the fast, light hunter of the household
+- **Destrier** - the Bellatus-class charger, ram jets lit for speed, lance and chainsword for the Thundercharge
 - **Questoris** - the classic battle-ready Knight with the widest weapon choice
 - **Cerastus** - the swift Knight-Lancer, Acheron, Castigator and Atrapos patterns
 - **Dominus** - the heavy Castellan and Valiant with shoulder and carapace guns

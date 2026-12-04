@@ -5346,4 +5346,635 @@
 		</graphicData>
 			<gizmoIconTexPath>Things/Knights/VoidShield/questoris</gizmoIconTexPath>
 	</Vehicles.VehicleTurretDef>
+
+	<!-- ===== Knight Destrier (merged by Tools/merge_destrier_defs.py, 2026-12-03) ===== -->
+	<Vehicles.VehicleTurretDef ParentName="VehicleTurretBase">
+		<defName>LIK_Turret_destrier_gatling</defName>
+		<label>Chastiser gatling cannon</label>
+		<description>A hail of high-velocity shells at close and middle range.</description>
+		<turretType>Rotatable</turretType>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_ShotSound">
+				<sound>LIK_Snd_fire_gatling_short</sound>
+				<perBurst>true</perBurst>
+			</li>
+			<li Class="LIK.DefModExtension_Muzzle">
+				<points>
+					<li>
+						<side>base</side>
+						<pos>(-0.02, 0.56)</pos>
+					</li>
+					<li>
+						<side>east</side>
+						<pos>(1.09, 2.47)</pos>
+					</li>
+					<li>
+						<side>east|L</side>
+						<pos>(1.09, 2.47)</pos>
+					</li>
+					<li>
+						<side>north</side>
+						<pos>(-0.02, 0.56)</pos>
+					</li>
+					<li>
+						<side>north|L</side>
+						<pos>(0.01, 0.56)</pos>
+					</li>
+					<li>
+						<side>south</side>
+						<pos>(-0.01, 2.70)</pos>
+					</li>
+					<li>
+						<side>south|L</side>
+						<pos>(0.02, 2.70)</pos>
+					</li>
+					<li>
+						<side>west</side>
+						<pos>(-1.09, 2.47)</pos>
+					</li>
+					<li>
+						<side>west|L</side>
+						<pos>(-1.09, 2.47)</pos>
+					</li>
+				</points>
+			</li>
+		</modExtensions>
+		<!-- firing sound: LIK.DefModExtension_ShotSound above (Tools/weapon_sounds.py). Reload sound: Tools/gen_knight_sounds.py. -->
+		<reloadSound>LIK_Snd_reload</reloadSound>
+		<projectile>LIK_Proj_chastiser</projectile>
+		<reloadTimer>4</reloadTimer>
+		<warmUpTimer>1.5</warmUpTimer>
+		<magazineCapacity>150</magazineCapacity>
+		<genericAmmo>true</genericAmmo>
+		<autoRefuelProportion>0.5</autoRefuelProportion>
+		<autoSnapTargeting>false</autoSnapTargeting>
+		<rotationSpeed>1.60</rotationSpeed>
+		<projectileOffset>0.6</projectileOffset>
+		<minRange>3</minRange>
+		<maxRange>28</maxRange>
+		<recoil>
+			<distanceTotal>0.2</distanceTotal>
+			<distancePerTick>0.05</distancePerTick>
+			<speedMultiplierPostRecoil>0.1</speedMultiplierPostRecoil>
+		</recoil>
+		<fireModes>
+			<li>
+				<shotsPerBurst>8</shotsPerBurst>
+				<ticksBetweenShots>3</ticksBetweenShots>
+				<ticksBetweenBursts>50</ticksBetweenBursts>
+				<label>Burst</label>
+				<texPath>UI/Gizmos/FireRate_Burst</texPath>
+			</li>
+		</fireModes>
+		<graphicData>
+			<texPath>Things/Knights/Weapons/destrier/turret_destrier_gatling</texPath>
+			<graphicClass>Vehicles.Graphic_Turret</graphicClass>
+			<drawSize>(7.4,7.4)</drawSize>
+			<shaderType>CutoutComplexRGB</shaderType>
+			<color>(85,126,188)</color>
+			<colorTwo>(216,192,138)</colorTwo>
+			<colorThree>(255,255,255)</colorThree>
+		</graphicData>
+		<ammunition>
+			<thingDefs>
+				<li>Steel</li>
+			</thingDefs>
+		</ammunition>
+	</Vehicles.VehicleTurretDef>
+	<Vehicles.VehicleTurretDef ParentName="VehicleTurretBase">
+		<defName>LIK_Turret_destrier_bombard</defName>
+		<label>Frag bombard</label>
+		<description>Lobs a storm of fragmentation shells that shred infantry in the open.</description>
+		<turretType>Rotatable</turretType>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_ShotSound">
+				<sound>LIK_Snd_fire_siegebreaker_double</sound>
+				<perBurst>true</perBurst>
+			</li>
+			<li Class="LIK.DefModExtension_Muzzle">
+				<points>
+					<li>
+						<side>base</side>
+						<pos>(-0.01, 0.30)</pos>
+					</li>
+					<li>
+						<side>east</side>
+						<pos>(1.23, 2.17)</pos>
+					</li>
+					<li>
+						<side>east|L</side>
+						<pos>(1.23, 2.17)</pos>
+					</li>
+					<li>
+						<side>north</side>
+						<pos>(-0.01, 0.30)</pos>
+					</li>
+					<li>
+						<side>north|L</side>
+						<pos>(-0.00, 0.30)</pos>
+					</li>
+					<li>
+						<side>south</side>
+						<pos>(0.00, 2.76)</pos>
+					</li>
+					<li>
+						<side>south|L</side>
+						<pos>(0.01, 2.76)</pos>
+					</li>
+					<li>
+						<side>west</side>
+						<pos>(-1.23, 2.18)</pos>
+					</li>
+					<li>
+						<side>west|L</side>
+						<pos>(-1.23, 2.18)</pos>
+					</li>
+				</points>
+			</li>
+		</modExtensions>
+		<!-- firing sound: LIK.DefModExtension_ShotSound above (Tools/weapon_sounds.py). Reload sound: Tools/gen_knight_sounds.py. -->
+		<reloadSound>LIK_Snd_reload</reloadSound>
+		<projectile>LIK_Proj_fragbombard</projectile>
+		<reloadTimer>4</reloadTimer>
+		<warmUpTimer>1.5</warmUpTimer>
+		<magazineCapacity>40</magazineCapacity>
+		<genericAmmo>true</genericAmmo>
+		<autoRefuelProportion>0.5</autoRefuelProportion>
+		<autoSnapTargeting>false</autoSnapTargeting>
+		<rotationSpeed>1.40</rotationSpeed>
+		<projectileOffset>0.3</projectileOffset>
+		<minRange>4</minRange>
+		<maxRange>28</maxRange>
+		<recoil>
+			<distanceTotal>0.2</distanceTotal>
+			<distancePerTick>0.05</distancePerTick>
+			<speedMultiplierPostRecoil>0.1</speedMultiplierPostRecoil>
+		</recoil>
+		<fireModes>
+			<li>
+				<shotsPerBurst>4</shotsPerBurst>
+				<ticksBetweenShots>10</ticksBetweenShots>
+				<ticksBetweenBursts>90</ticksBetweenBursts>
+				<label>Burst</label>
+				<texPath>UI/Gizmos/FireRate_Burst</texPath>
+			</li>
+		</fireModes>
+		<graphicData>
+			<texPath>Things/Knights/Weapons/destrier/turret_destrier_bombard</texPath>
+			<graphicClass>Vehicles.Graphic_Turret</graphicClass>
+			<drawSize>(7.0,7.0)</drawSize>
+			<shaderType>CutoutComplexRGB</shaderType>
+			<color>(85,126,188)</color>
+			<colorTwo>(216,192,138)</colorTwo>
+			<colorThree>(255,255,255)</colorThree>
+		</graphicData>
+		<ammunition>
+			<thingDefs>
+				<li>Steel</li>
+			</thingDefs>
+		</ammunition>
+	</Vehicles.VehicleTurretDef>
+	<Vehicles.VehicleTurretDef ParentName="VehicleTurretBase">
+		<defName>LIK_Turret_destrier_chainsword</defName>
+		<label>Bellatus reaper chainsword</label>
+		<description>A versatile blade that grinds through tough targets or sweeps squads aside.</description>
+		<turretType>Rotatable</turretType>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_ShotSound">
+				<sound>LIK_Snd_fire_chainsword</sound>
+				<minGapTicks>100</minGapTicks>
+			</li>
+			<li Class="LIK.DefModExtension_Muzzle">
+				<points>
+					<li>
+						<side>base</side>
+						<pos>(-0.01, 1.27)</pos>
+					</li>
+					<li>
+						<side>east</side>
+						<pos>(0.83, 3.44)</pos>
+					</li>
+					<li>
+						<side>east|L</side>
+						<pos>(0.83, 3.44)</pos>
+					</li>
+					<li>
+						<side>north</side>
+						<pos>(-0.01, 1.27)</pos>
+					</li>
+					<li>
+						<side>north|L</side>
+						<pos>(-0.00, 1.27)</pos>
+					</li>
+					<li>
+						<side>south</side>
+						<pos>(0.00, 2.95)</pos>
+					</li>
+					<li>
+						<side>south|L</side>
+						<pos>(0.01, 2.95)</pos>
+					</li>
+					<li>
+						<side>west</side>
+						<pos>(-0.83, 3.45)</pos>
+					</li>
+					<li>
+						<side>west|L</side>
+						<pos>(-0.83, 3.45)</pos>
+					</li>
+				</points>
+			</li>
+		</modExtensions>
+		<!-- firing sound: LIK.DefModExtension_ShotSound above (Tools/weapon_sounds.py). Reload sound: Tools/gen_knight_sounds.py. -->
+		<reloadSound>LIK_Snd_reload</reloadSound>
+		<projectile>LIK_Proj_bellatussword</projectile>
+		<reloadTimer>4</reloadTimer>
+		<warmUpTimer>1.5</warmUpTimer>
+		<magazineCapacity>999</magazineCapacity>
+		<autoSnapTargeting>false</autoSnapTargeting>
+		<rotationSpeed>2.30</rotationSpeed>
+		<projectileOffset>1.3</projectileOffset>
+		<minRange>1</minRange>
+		<maxRange>7</maxRange>
+		<fireModes>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>30</ticksBetweenBursts>
+				<label>Auto: strike one, sweep crowds</label>
+				<texPath>UI/Gizmos/FireRate_Auto</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>30</ticksBetweenBursts>
+				<label>Strike</label>
+				<texPath>UI/Gizmos/FireRate_Single</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>30</ticksBetweenBursts>
+				<label>Sweep</label>
+				<texPath>UI/Gizmos/FireRate_Burst</texPath>
+			</li>
+		</fireModes>
+		<graphicData>
+			<texPath>Things/Knights/Weapons/destrier/turret_destrier_chainsword</texPath>
+			<graphicClass>Vehicles.Graphic_Turret</graphicClass>
+			<drawSize>(8.6,8.6)</drawSize>
+			<shaderType>CutoutComplexRGB</shaderType>
+			<color>(85,126,188)</color>
+			<colorTwo>(216,192,138)</colorTwo>
+			<colorThree>(255,255,255)</colorThree>
+		</graphicData>
+		<!-- melee: no ammunition (VF never reloads or hauls for it) -->
+	</Vehicles.VehicleTurretDef>
+	<Vehicles.VehicleTurretDef ParentName="VehicleTurretBase">
+		<defName>LIK_Turret_destrier_spear</defName>
+		<label>Thundershock spear</label>
+		<description>An enormous rocket-assisted power lance that punches through the heaviest armour.</description>
+		<turretType>Rotatable</turretType>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_ShotSound">
+				<sound>LIK_Snd_fire_shock_lance</sound>
+				<minGapTicks>70</minGapTicks>
+			</li>
+			<li Class="LIK.DefModExtension_Muzzle">
+				<points>
+					<li>
+						<side>base</side>
+						<pos>(-0.00, 0.57)</pos>
+					</li>
+					<li>
+						<side>east</side>
+						<pos>(1.05, 2.81)</pos>
+					</li>
+					<li>
+						<side>east|L</side>
+						<pos>(1.05, 2.81)</pos>
+					</li>
+					<li>
+						<side>north</side>
+						<pos>(-0.00, 0.57)</pos>
+					</li>
+					<li>
+						<side>north|L</side>
+						<pos>(-0.00, 0.57)</pos>
+					</li>
+					<li>
+						<side>south</side>
+						<pos>(0.00, 2.66)</pos>
+					</li>
+					<li>
+						<side>south|L</side>
+						<pos>(0.00, 2.66)</pos>
+					</li>
+					<li>
+						<side>west</side>
+						<pos>(-1.05, 2.81)</pos>
+					</li>
+					<li>
+						<side>west|L</side>
+						<pos>(-1.05, 2.81)</pos>
+					</li>
+				</points>
+			</li>
+		</modExtensions>
+		<!-- firing sound: LIK.DefModExtension_ShotSound above (Tools/weapon_sounds.py). Reload sound: Tools/gen_knight_sounds.py. -->
+		<reloadSound>LIK_Snd_reload</reloadSound>
+		<projectile>LIK_Proj_thundershock</projectile>
+		<reloadTimer>4</reloadTimer>
+		<warmUpTimer>1.5</warmUpTimer>
+		<magazineCapacity>999</magazineCapacity>
+		<autoSnapTargeting>false</autoSnapTargeting>
+		<rotationSpeed>2.10</rotationSpeed>
+		<projectileOffset>0.6</projectileOffset>
+		<minRange>1</minRange>
+		<maxRange>10</maxRange>
+		<fireModes>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>34</ticksBetweenBursts>
+				<label>Auto: strike one, sweep crowds</label>
+				<texPath>UI/Gizmos/FireRate_Auto</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>34</ticksBetweenBursts>
+				<label>Strike lance</label>
+				<texPath>UI/Gizmos/FireRate_Single</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>34</ticksBetweenBursts>
+				<label>Sweep lance</label>
+				<texPath>UI/Gizmos/FireRate_Burst</texPath>
+			</li>
+		</fireModes>
+		<graphicData>
+			<texPath>Things/Knights/Weapons/destrier/turret_destrier_spear</texPath>
+			<graphicClass>Vehicles.Graphic_Turret</graphicClass>
+			<drawSize>(8.6,8.6)</drawSize>
+			<shaderType>CutoutComplexRGB</shaderType>
+			<color>(85,126,188)</color>
+			<colorTwo>(216,192,138)</colorTwo>
+			<colorThree>(255,255,255)</colorThree>
+		</graphicData>
+		<!-- melee: no ammunition (VF never reloads or hauls for it) -->
+	</Vehicles.VehicleTurretDef>
+	<Vehicles.VehicleTurretDef ParentName="VehicleTurretBase">
+		<defName>LIK_Turret_destrier_stubber</defName>
+		<label>Destrier heavy stubber</label>
+		<description>Rapid fire against light infantry, from the carapace beside the head.</description>
+		<turretType>Rotatable</turretType>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_ShotSound">
+				<sound>LIK_Snd_fire_stubber_short</sound>
+				<perBurst>true</perBurst>
+			</li>
+		</modExtensions>
+		<!-- firing sound: LIK.DefModExtension_ShotSound above (Tools/weapon_sounds.py). Reload sound: Tools/gen_knight_sounds.py. -->
+		<reloadSound>LIK_Snd_reload</reloadSound>
+		<projectile>LIK_Proj_stubber</projectile>
+		<reloadTimer>4</reloadTimer>
+		<warmUpTimer>1.5</warmUpTimer>
+		<magazineCapacity>200</magazineCapacity>
+		<genericAmmo>true</genericAmmo>
+		<autoRefuelProportion>0.5</autoRefuelProportion>
+		<autoSnapTargeting>false</autoSnapTargeting>
+		<rotationSpeed>2.60</rotationSpeed>
+		<projectileOffset>0.7</projectileOffset>
+		<minRange>2</minRange>
+		<maxRange>36</maxRange>
+		<recoil>
+			<distanceTotal>0.2</distanceTotal>
+			<distancePerTick>0.05</distancePerTick>
+			<speedMultiplierPostRecoil>0.1</speedMultiplierPostRecoil>
+		</recoil>
+		<fireModes>
+			<li>
+				<shotsPerBurst>10</shotsPerBurst>
+				<ticksBetweenShots>3</ticksBetweenShots>
+				<ticksBetweenBursts>30</ticksBetweenBursts>
+				<label>Burst</label>
+				<texPath>UI/Gizmos/FireRate_Burst</texPath>
+			</li>
+		</fireModes>
+		<graphicData>
+			<texPath>Things/Knights/Weapons/destrier/turret_destrier_stubber</texPath>
+			<graphicClass>Vehicles.Graphic_Turret</graphicClass>
+			<drawSize>(1.6,1.6)</drawSize>
+		</graphicData>
+		<ammunition>
+			<thingDefs>
+				<li>Steel</li>
+			</thingDefs>
+		</ammunition>
+	</Vehicles.VehicleTurretDef>
+	<Vehicles.VehicleTurretDef ParentName="VehicleTurretBase">
+		<defName>LIK_Turret_destrier_chainswordsweep</defName>
+		<label>Sweep (Bellatus reaper chainsword)</label>
+		<description>Wide sweep of the Bellatus chainsword - used when enemies crowd around.</description>
+		<turretType>Rotatable</turretType>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_ShotSound">
+				<sound>LIK_Snd_fire_chainsword</sound>
+				<minGapTicks>100</minGapTicks>
+			</li>
+			<li Class="LIK.DefModExtension_Muzzle">
+				<points>
+					<li>
+						<side>base</side>
+						<pos>(-0.01, 1.27)</pos>
+					</li>
+					<li>
+						<side>east</side>
+						<pos>(0.83, 3.44)</pos>
+					</li>
+					<li>
+						<side>east|L</side>
+						<pos>(0.83, 3.44)</pos>
+					</li>
+					<li>
+						<side>north</side>
+						<pos>(-0.01, 1.27)</pos>
+					</li>
+					<li>
+						<side>north|L</side>
+						<pos>(-0.00, 1.27)</pos>
+					</li>
+					<li>
+						<side>south</side>
+						<pos>(0.00, 2.95)</pos>
+					</li>
+					<li>
+						<side>south|L</side>
+						<pos>(0.01, 2.95)</pos>
+					</li>
+					<li>
+						<side>west</side>
+						<pos>(-0.83, 3.45)</pos>
+					</li>
+					<li>
+						<side>west|L</side>
+						<pos>(-0.83, 3.45)</pos>
+					</li>
+				</points>
+			</li>
+		</modExtensions>
+		<!-- firing sound: LIK.DefModExtension_ShotSound above (Tools/weapon_sounds.py). Reload sound: Tools/gen_knight_sounds.py. -->
+		<reloadSound>LIK_Snd_reload</reloadSound>
+		<projectile>LIK_Proj_bellatussweep</projectile>
+		<reloadTimer>4</reloadTimer>
+		<warmUpTimer>1.5</warmUpTimer>
+		<magazineCapacity>999</magazineCapacity>
+		<autoSnapTargeting>false</autoSnapTargeting>
+		<rotationSpeed>2.50</rotationSpeed>
+		<projectileOffset>1.3</projectileOffset>
+		<minRange>1</minRange>
+		<maxRange>7</maxRange>
+		<recoil>
+			<distanceTotal>0.2</distanceTotal>
+			<distancePerTick>0.05</distancePerTick>
+			<speedMultiplierPostRecoil>0.1</speedMultiplierPostRecoil>
+		</recoil>
+		<fireModes>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>26</ticksBetweenBursts>
+				<label>Auto: strike one, sweep crowds</label>
+				<texPath>UI/Gizmos/FireRate_Auto</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>26</ticksBetweenBursts>
+				<label>Strike</label>
+				<texPath>UI/Gizmos/FireRate_Single</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>26</ticksBetweenBursts>
+				<label>Sweep</label>
+				<texPath>UI/Gizmos/FireRate_Burst</texPath>
+			</li>
+		</fireModes>
+		<graphicData>
+			<texPath>Things/Knights/Weapons/destrier/turret_destrier_chainsword</texPath>
+			<graphicClass>Vehicles.Graphic_Turret</graphicClass>
+			<drawSize>(8.6,8.6)</drawSize>
+			<shaderType>CutoutComplexRGB</shaderType>
+			<color>(85,126,188)</color>
+			<colorTwo>(216,192,138)</colorTwo>
+			<colorThree>(255,255,255)</colorThree>
+		</graphicData>
+		<!-- melee: no ammunition (VF never reloads or hauls for it) -->
+	</Vehicles.VehicleTurretDef>
+	<Vehicles.VehicleTurretDef ParentName="VehicleTurretBase">
+		<defName>LIK_Turret_destrier_spearsweep</defName>
+		<label>Sweep lance (thundershock spear)</label>
+		<description>Wide sweep of the thundershock spear - used when enemies crowd around.</description>
+		<turretType>Rotatable</turretType>
+		<modExtensions>
+			<li Class="LIK.DefModExtension_ShotSound">
+				<sound>LIK_Snd_fire_shock_lance</sound>
+				<minGapTicks>70</minGapTicks>
+			</li>
+			<li Class="LIK.DefModExtension_Muzzle">
+				<points>
+					<li>
+						<side>base</side>
+						<pos>(-0.00, 0.57)</pos>
+					</li>
+					<li>
+						<side>east</side>
+						<pos>(1.05, 2.81)</pos>
+					</li>
+					<li>
+						<side>east|L</side>
+						<pos>(1.05, 2.81)</pos>
+					</li>
+					<li>
+						<side>north</side>
+						<pos>(-0.00, 0.57)</pos>
+					</li>
+					<li>
+						<side>north|L</side>
+						<pos>(-0.00, 0.57)</pos>
+					</li>
+					<li>
+						<side>south</side>
+						<pos>(0.00, 2.66)</pos>
+					</li>
+					<li>
+						<side>south|L</side>
+						<pos>(0.00, 2.66)</pos>
+					</li>
+					<li>
+						<side>west</side>
+						<pos>(-1.05, 2.81)</pos>
+					</li>
+					<li>
+						<side>west|L</side>
+						<pos>(-1.05, 2.81)</pos>
+					</li>
+				</points>
+			</li>
+		</modExtensions>
+		<!-- firing sound: LIK.DefModExtension_ShotSound above (Tools/weapon_sounds.py). Reload sound: Tools/gen_knight_sounds.py. -->
+		<reloadSound>LIK_Snd_reload</reloadSound>
+		<projectile>LIK_Proj_thundershocksweep</projectile>
+		<reloadTimer>4</reloadTimer>
+		<warmUpTimer>1.5</warmUpTimer>
+		<magazineCapacity>999</magazineCapacity>
+		<autoSnapTargeting>false</autoSnapTargeting>
+		<rotationSpeed>2.30</rotationSpeed>
+		<projectileOffset>0.6</projectileOffset>
+		<minRange>1</minRange>
+		<maxRange>9</maxRange>
+		<recoil>
+			<distanceTotal>0.2</distanceTotal>
+			<distancePerTick>0.05</distancePerTick>
+			<speedMultiplierPostRecoil>0.1</speedMultiplierPostRecoil>
+		</recoil>
+		<fireModes>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>28</ticksBetweenBursts>
+				<label>Auto: strike one, sweep crowds</label>
+				<texPath>UI/Gizmos/FireRate_Auto</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>28</ticksBetweenBursts>
+				<label>Strike lance</label>
+				<texPath>UI/Gizmos/FireRate_Single</texPath>
+			</li>
+			<li>
+				<shotsPerBurst>1</shotsPerBurst>
+				<ticksBetweenShots>1</ticksBetweenShots>
+				<ticksBetweenBursts>28</ticksBetweenBursts>
+				<label>Sweep lance</label>
+				<texPath>UI/Gizmos/FireRate_Burst</texPath>
+			</li>
+		</fireModes>
+		<graphicData>
+			<texPath>Things/Knights/Weapons/destrier/turret_destrier_spear</texPath>
+			<graphicClass>Vehicles.Graphic_Turret</graphicClass>
+			<drawSize>(8.6,8.6)</drawSize>
+			<shaderType>CutoutComplexRGB</shaderType>
+			<color>(85,126,188)</color>
+			<colorTwo>(216,192,138)</colorTwo>
+			<colorThree>(255,255,255)</colorThree>
+		</graphicData>
+		<!-- melee: no ammunition (VF never reloads or hauls for it) -->
+	</Vehicles.VehicleTurretDef>
 </Defs>

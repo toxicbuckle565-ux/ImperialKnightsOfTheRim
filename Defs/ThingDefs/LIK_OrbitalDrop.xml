@@ -120,6 +120,12 @@
 		<uiIconScale>0.075</uiIconScale>	<!-- 2026-11-25: menu icon was drawn 12x size (1x1 thing, big picture) and covered the right-click menu -->
 	</ThingDef>
 	<ThingDef ParentName="LIK_KnightCraterBase">
+		<defName>LIK_KnightCrater_Destrier</defName>
+		<label>Destrier impact crater</label>
+		<graphicData><drawSize>(18,18)</drawSize></graphicData>
+		<uiIconScale>0.05</uiIconScale>	<!-- 2026-12-03: between the Armiger and the Questoris -->
+	</ThingDef>
+	<ThingDef ParentName="LIK_KnightCraterBase">
 		<defName>LIK_KnightCrater_Questoris</defName>
 		<label>Questoris impact crater</label>
 		<graphicData><drawSize>(22,22)</drawSize></graphicData>

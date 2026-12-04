@@ -38,6 +38,7 @@ namespace LIK
         {
             string c = KnightLoadout.ClassFor(v.VehicleDef)?.defName ?? "";
             if (c.Contains("Armiger")) return 300f;
+            if (c.Contains("Destrier")) return 450f;     // 2026-12-03: Bellatus class, between Armiger and Questoris
             if (c.Contains("Acastus")) return 1200f;
             if (c.Contains("Dominus")) return 800f;
             return 600f;                                    // Questoris, Cerastus

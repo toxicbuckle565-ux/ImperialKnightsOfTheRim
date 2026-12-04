@@ -53,6 +53,7 @@ namespace LIK
         {
             string c = KnightLoadout.ClassFor(v.VehicleDef)?.defName ?? "";
             if (c.Contains("Armiger")) return 350f;
+            if (c.Contains("Destrier")) return 550f;      // 2026-12-03: lighter than a Questoris, but it charges in on its ram jets
             if (c.Contains("Questoris")) return 600f;
             if (c.Contains("Cerastus")) return 650f;
             if (c.Contains("Dominus")) return 700f;

@@ -298,7 +298,7 @@ int doorOpenSnd = -1, doorCloseSnd = -1;                       // the door cycle
                 KnightClassDef cls = v != null ? KnightLoadout.ClassFor(v.VehicleDef) : null;
                 string n = cls?.defName ?? "";
                 if (n.Contains("Armiger")) return "open";
-                if (n.Contains("Questoris") || n.Contains("Dominus")) return "half";
+                if (n.Contains("Questoris") || n.Contains("Dominus") || n.Contains("Destrier")) return "half";
                 return "closed";
             }
         }

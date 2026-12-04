@@ -51,7 +51,7 @@ namespace LIK
             string side = o == Rot8.North ? "north" : o == Rot8.East ? "east" : o == Rot8.South ? "south" : o == Rot8.West ? "west" : null;
             string dn = t.def.defName;
             string key = t.key ?? "";
-            bool preOriented = dn.StartsWith("LIK_Turret_armiger_") || dn.StartsWith("LIK_Turret_questoris_") || dn.StartsWith("LIK_Turret_dominus_");
+            bool preOriented = dn.StartsWith("LIK_Turret_armiger_") || dn.StartsWith("LIK_Turret_questoris_") || dn.StartsWith("LIK_Turret_dominus_") || dn.StartsWith("LIK_Turret_destrier_");   // Destrier 2026-12-03 (shots left the gun centre)
             bool isRight = key.StartsWith("armR") || key.StartsWith("shoulderR") || key.StartsWith("headR");
             if (!preOriented && side == "south") isRight = !isRight;
 

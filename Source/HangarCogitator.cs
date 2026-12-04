@@ -341,6 +341,8 @@ namespace LIK
                 if (mf.ignite > 0f) l.Add("AFLAME: " + (mf.ignite * 100f).ToString("0") + "% set alight");
                 if (mf.antiArmour > 1f) l.Add("ARMOUR-BREAKER: x" + mf.antiArmour.ToString("0.#") + " vs war machines, buildings");
                 if (mf.reapingBlow > 1f) l.Add("REAPING BLOW: x" + mf.reapingBlow.ToString("0.#") + " when 3+ foes are caught");
+                if (mf.lance > 1f) l.Add("LANCE: x" + mf.lance.ToString("0.##") + " when struck while charging");
+                if (mf.thundercharge > 1f) l.Add("THUNDERCHARGE: x" + mf.thundercharge.ToString("0.##") + " with spear AND chainsword fitted");
                 if (mf.panic > 0f) l.Add("TERROR: " + (mf.panic * 100f).ToString("0") + "% of foes nearby flee");
             }
             if (l.Count == 0) l.Add("STANDARD PATTERN");

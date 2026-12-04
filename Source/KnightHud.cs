@@ -32,6 +32,7 @@ namespace LIK
         static readonly Dictionary<string, Vector2[]> Markers = new Dictionary<string, Vector2[]>
         {
             { "Armiger",   new[] { new Vector2(0.5f, 0.42f),  new Vector2(0.5f, 0.17f) } },
+            { "Destrier",  new[] { new Vector2(0.5f, 0.50f),  new Vector2(0.5f, 0.30f) } },     // 2026-12-03 (Tools/hud/mock.py CFG)
             { "Questoris", new[] { new Vector2(0.5f, 0.48f),  new Vector2(0.5f, 0.30f) } },
             { "Cerastus",  new[] { new Vector2(0.5f, 0.42f),  new Vector2(0.5f, 0.265f) } },
             { "Dominus",   new[] { new Vector2(0.5f, 0.28f),  new Vector2(0.5f, 0.455f) } },

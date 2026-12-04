@@ -28,6 +28,7 @@ namespace LIK
         static readonly Dictionary<string, (float cost, float minPoints, float weight)> Table = new Dictionary<string, (float, float, float)>
         {
             { "Armiger",   (700f,  1200f, 3.0f) },
+            { "Destrier",  (1100f, 1800f, 2.0f) },     // 2026-12-03: Bellatus class (tabletop 250 pts vs Questoris ~400)
             { "Questoris", (1500f, 2500f, 3.0f) },
             { "Cerastus",  (1700f, 2500f, 2.0f) },
             { "Dominus",   (2000f, 3000f, 1.5f) },
@@ -52,7 +53,7 @@ namespace LIK
         static readonly List<RaidType> Types = new List<RaidType>
         {
             new RaidType { name = "a Knight lance",              minPoints = 0f,     weight = 4f,   budget = 0.50f, max = 4, core = new string[0],
-                           fill = new[] { "Armiger", "Questoris", "Cerastus", "Dominus", "Acastus" } },
+                           fill = new[] { "Armiger", "Destrier", "Questoris", "Cerastus", "Dominus", "Acastus" } },
             // a pack of Armigers hunting ahead of the house (bondsmen of the War Dog / Helverin / Warglaive kind): many, light, fast
             new RaidType { name = "an Armiger hunting pack",     minPoints = 3800f,  weight = 1.5f, budget = 0.55f, max = 8, core = new[] { "Armiger", "Armiger", "Armiger" },
                            fill = new[] { "Armiger" } },

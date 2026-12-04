@@ -18,6 +18,7 @@ namespace LIK
         public float wrathMult = 1f;      // machine-spirit wrath: unfit pilots strain more, damage to the Knight lashes back
         public float ageMult = 1f;        // UNUSED since 2026-12-02 (ageing removed); kept for old settings files
         public bool requireSkill = true;  // a Knight needs a minimum Piloting level to be driven
+        public bool bondedPilots = false; // user 2026-12-03: each pilot bonded to one Knight (SteedBond.cs); off = pilots hop between Knights
         public float skillEffect = 1f;    // how much Piloting skill lessens tolls / raises speed and accuracy (0 = no effect)
         public float trainingMult = 1f;   // speed of Piloting training (squire drills, mentoring, driving, combat)
         public float sizeMult = 1f;       // how strongly the Knight's size scales every toll (0 = size ignored)
@@ -62,6 +63,7 @@ namespace LIK
             Scribe_Values.Look(ref sizeMult, "sizeMult", 1f);
             Scribe_Values.Look(ref combatMult, "combatMult", 1f);
             Scribe_Values.Look(ref requireSkill, "requireSkill", true);
+            Scribe_Values.Look(ref bondedPilots, "bondedPilots", false);
             Scribe_Values.Look(ref skillEffect, "skillEffect", 1f);
             Scribe_Values.Look(ref trainingMult, "trainingMult", 1f);
             Scribe_Values.Look(ref alignHelper, "alignHelper", false);
@@ -151,7 +153,9 @@ namespace LIK
             // ================= left column: piloting + tolls
             Header(l, "Piloting");
             l.CheckboxLabeled("Minimum Piloting skill to drive a Knight", ref s.requireSkill,
-                "Armiger 4, Questoris 8, Cerastus 10, Dominus 12, Acastus 14.");
+                "Armiger 4, Destrier 6, Questoris 8, Cerastus 10, Dominus 12, Acastus 14.");
+            l.CheckboxLabeled("Pilots bonded to one Knight", ref s.bondedPilots,
+                "On: like the Nobles of the lore, each Noble bonds with the first Throne Knight they pilot (or the Knight they sat the Ritual of Becoming in). They will pilot no other Throne Knight, and that Knight takes no other pilot. Armigers never bond: their Bondsmen use a Helm Mechanicum, not a Throne, so any qualified pilot can take any Armiger. The bond ends when the pilot dies, the Knight is destroyed, or with the Knight's Release rider button. Gunner seats are not bound.\nOff: any qualified pilot can take any Knight.");
             s.skillEffect = Slide(l, "Skill effect", X(s.skillEffect), s.skillEffect, 0f, 3f,
                 "How much Piloting skill lessens the tolls and raises Knight speed and gunnery. 0 = skill has no effect.");
             s.trainingMult = Slide(l, "Training speed", X(s.trainingMult), s.trainingMult, 0.1f, 5f,
@@ -162,9 +166,9 @@ namespace LIK
             s.strainMult = Slide(l, "Spirit pressure", X(s.strainMult), s.strainMult, 0f, 5f, "Builds on the pilot in battle (enemies near, damage, low Accord, the spirit's temperament). At the peak the spirit may seize the Throne. 0 = off (no Spirit Wrath).");
             s.wrathMult = Slide(l, "Damage feedback", X(s.wrathMult), s.wrathMult, 0f, 5f, "Psychostigmatic feedback: damage to a Knight part is mirrored on the pilot's matching body part as phantom agony.");
             s.wrathLength = Slide(l, "Spirit Wrath length", X(s.wrathLength), s.wrathLength, 0.1f, 3f, "How long the spirit keeps the Throne once it seizes it (20-40 seconds at x1). The Knight charges the nearest enemy and ignores orders.");
-            s.driftMult = Slide(l, "Drift into the Throne", X(s.driftMult), s.driftMult, 0f, 5f, "How fast pilots become Lost to the Throne (permanent) from wraths, long piloting and isolation. 0 = never.");
+            s.driftMult = Slide(l, "Drift into the Throne", X(s.driftMult), s.driftMult, 0f, 5f, "How fast pilots become Lost to the Throne (permanent) from wraths, long piloting and isolation. 0 = never. Armiger pilots (Bondsmen) drift at half speed into 'Lost in the Helm' instead, without the ancestors' trait changes.");
             s.isolationDays = Mathf.Round(Slide(l, "Isolation days", s.isolationDays.ToString("0") + " d", s.isolationDays, 3f, 60f, "Days in a row spent mostly inside the Knight before isolation starts feeding Lost to the Throne (Freeblade lore).", 1f));
-            s.ghostChance = Slide(l, "Throne fights on", Pct(s.ghostChance), s.ghostChance, 0f, 1f, "Chance that a pilot slain inside an intact Knight is avenged by the Throne itself: it takes control and fights on for a while.", 100f);
+            s.ghostChance = Slide(l, "Throne fights on", Pct(s.ghostChance), s.ghostChance, 0f, 1f, "Chance that a pilot slain inside an intact Knight is avenged by the Throne itself: it takes control and fights on for a while. Not Armigers: a Helm Mechanicum has no Throne.", 100f);
             s.sizeMult = Slide(l, "Knight size", X(s.sizeMult), s.sizeMult, 0f, 3f, "Bigger Knights hit their pilot harder through the feedback. 0 = size is ignored.");
             s.combatMult = Slide(l, "Combat stress", X(s.combatMult), s.combatMult, 0f, 3f, "Spirit pressure builds faster the more enemies are near.");
             s.traitMult = Slide(l, "Personality", X(s.traitMult), s.traitMult, 0f, 3f, "How much pilot traits (tough, iron-willed, nervous ...) change pressure and feedback. 0 = traits ignored.");
@@ -233,7 +237,7 @@ namespace LIK
                 }
             }
             l.Gap(12f);
-            if (l.ButtonText("Reset all to defaults")) { s.costTier = CostConfig.DefaultTier; s.costExtra = 1f; CostConfig.Apply(); s.ammoMult = 1f; AmmoConfig.Apply(); s.aimPictures = true; s.aimTurnBetween = false; s.strainMult = 1f; s.wrathMult = 1f; s.wrathLength = 1f; s.driftMult = 1f; s.isolationDays = 15f; s.ghostChance = 0.15f; s.traitMult = 1f; s.sizeMult = 1f; s.combatMult = 1f; s.requireSkill = true; s.skillEffect = 1f; s.trainingMult = 1f; s.alignHelper = false; s.alignTint = false; s.alignCross = false; s.stomp = true; s.friendlyFire = false; s.raidDropOnBase = false; s.dropWar = true; s.dropWarWaves = 1f; s.dropWarStrength = 1f; s.fxGlow = 0.35f; s.smokeAmount = 0.5f; s.craterDays = 5f; s.statusPanel = true; s.weaponGlow = 0.7f; s.weaponLight = true; s.instantBuild = false; s.devButtons = false; }
+            if (l.ButtonText("Reset all to defaults")) { s.costTier = CostConfig.DefaultTier; s.costExtra = 1f; CostConfig.Apply(); s.ammoMult = 1f; AmmoConfig.Apply(); s.aimPictures = true; s.aimTurnBetween = false; s.strainMult = 1f; s.wrathMult = 1f; s.wrathLength = 1f; s.driftMult = 1f; s.isolationDays = 15f; s.ghostChance = 0.15f; s.traitMult = 1f; s.sizeMult = 1f; s.combatMult = 1f; s.requireSkill = true; s.bondedPilots = false; s.skillEffect = 1f; s.trainingMult = 1f; s.alignHelper = false; s.alignTint = false; s.alignCross = false; s.stomp = true; s.friendlyFire = false; s.raidDropOnBase = false; s.dropWar = true; s.dropWarWaves = 1f; s.dropWarStrength = 1f; s.fxGlow = 0.35f; s.smokeAmount = 0.5f; s.craterDays = 5f; s.statusPanel = true; s.weaponGlow = 0.7f; s.weaponLight = true; s.instantBuild = false; s.devButtons = false; }
             float rightH = l.CurHeight;
             l.End();
             Widgets.EndScrollView();
@@ -430,6 +434,7 @@ namespace LIK
             if (now % Interval != 0) return;
             if (now % 2500 == 0) ClearStrain();             // 2026-12-02: the old time-based neural strain is gone (machine spirit rework)
             SpiritTick.Run(map);
+            SteedBond.ClaimPass(map);
         }
     }
 

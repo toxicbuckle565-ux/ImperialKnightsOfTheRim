@@ -32,6 +32,11 @@ namespace LIK
             HandlingType ht = h.role.HandlingTypes;
             if ((ht & HandlingType.Movement) != 0 && PilotingUtil.Incapable(p)) return n + " is incapable of violence and cannot pilot a Knight";
             if ((ht & HandlingType.Turret) != 0 && p.WorkTagIsDisabled(WorkTags.Violent)) return n + " is incapable of violence (this seat fires the weapons)";
+            if ((ht & HandlingType.Movement) != 0 && !h.thingOwner.Contains(p))
+            {
+                string bond = SteedBond.Why(p, h.vehicle);
+                if (bond != null) return bond;
+            }
             if ((ht & HandlingType.Movement) != 0 && LIKMod.I.requireSkill)
             {
                 if (PilotTraining.NeedsThrone(h.vehicle) && !PilotTraining.Bonded(p))

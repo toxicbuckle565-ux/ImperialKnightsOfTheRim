@@ -1,6 +1,6 @@
 # Infographics
 
-Overview pictures of the mod: what it adds, the five Knights, the buildings, every weapon and the roadmap.
+Overview pictures of the mod: what it adds, the six Knights, the buildings, every weapon and the roadmap.
 They are also used on the [Steam Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3844956726).
 
 ## Latest update

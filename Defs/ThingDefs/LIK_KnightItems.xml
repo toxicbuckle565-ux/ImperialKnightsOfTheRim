@@ -2123,4 +2123,266 @@
 		</comps>
 	</ThingDef>
 
+
+	<!-- ===== Knight Destrier (merged by Tools/merge_destrier_defs.py, 2026-12-03) ===== -->
+	<ThingCategoryDef>
+		<defName>LIK_KnightParts_Destrier</defName>
+		<label>Destrier parts</label>
+		<parent>LIK_KnightParts</parent>
+	</ThingCategoryDef>
+	<ThingCategoryDef>
+		<defName>LIK_KnightWeapons_Destrier</defName>
+		<label>Destrier weapons</label>
+		<parent>LIK_KnightWeapons</parent>
+	</ThingCategoryDef>
+	<ThingDef ParentName="ResourceBase">
+		<defName>LIK_Part_Destrier_legs</defName>
+		<label>Destrier leg assembly</label>
+		<description>A structural part of the Destrier Knight, forged at the Mechanicum manufactorum. Four parts (legs, carapace, reactor core and throne) plus weapons are assembled into a Knight at the hangar.</description>
+		<graphicData>
+			<texPath>Things/Knights/Parts/destrier_legs</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.41,1.41)</drawSize>
+		</graphicData>
+		<stackLimit>1</stackLimit>
+		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+		<useHitPoints>true</useHitPoints>
+		<tradeability>None</tradeability>
+		<statBases>
+			<MaxHitPoints>300</MaxHitPoints>
+			<Mass>25</Mass>
+			<Flammability>0.1</Flammability>
+			<MarketValue>403</MarketValue>
+		</statBases>
+		<thingCategories>
+			<li>LIK_KnightParts_Destrier</li>
+		</thingCategories>
+	</ThingDef>
+	<ThingDef ParentName="ResourceBase">
+		<defName>LIK_Part_Destrier_torso</defName>
+		<label>Destrier carapace</label>
+		<description>A structural part of the Destrier Knight, forged at the Mechanicum manufactorum. Four parts (legs, carapace, reactor core and throne) plus weapons are assembled into a Knight at the hangar.</description>
+		<graphicData>
+			<texPath>Things/Knights/Parts/destrier_torso</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.86,1.86)</drawSize>
+		</graphicData>
+		<stackLimit>1</stackLimit>
+		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+		<useHitPoints>true</useHitPoints>
+		<tradeability>None</tradeability>
+		<statBases>
+			<MaxHitPoints>300</MaxHitPoints>
+			<Mass>25</Mass>
+			<Flammability>0.1</Flammability>
+			<MarketValue>545</MarketValue>
+		</statBases>
+		<thingCategories>
+			<li>LIK_KnightParts_Destrier</li>
+		</thingCategories>
+	</ThingDef>
+	<ThingDef ParentName="ResourceBase">
+		<defName>LIK_Part_Destrier_core</defName>
+		<label>Destrier plasma reactor core</label>
+		<description>A structural part of the Destrier Knight, forged at the Mechanicum manufactorum. Four parts (legs, carapace, reactor core and throne) plus weapons are assembled into a Knight at the hangar.</description>
+		<graphicData>
+			<texPath>Things/Knights/Parts/destrier_core</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.23,1.23)</drawSize>
+		</graphicData>
+		<stackLimit>1</stackLimit>
+		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+		<useHitPoints>true</useHitPoints>
+		<tradeability>None</tradeability>
+		<statBases>
+			<MaxHitPoints>300</MaxHitPoints>
+			<Mass>25</Mass>
+			<Flammability>0.1</Flammability>
+			<MarketValue>163</MarketValue>
+		</statBases>
+		<thingCategories>
+			<li>LIK_KnightParts_Destrier</li>
+		</thingCategories>
+	</ThingDef>
+	<ThingDef ParentName="ResourceBase">
+		<defName>LIK_Part_Destrier_throne</defName>
+		<label>Destrier neural throne</label>
+		<description>A structural part of the Destrier Knight, forged at the Mechanicum manufactorum. Four parts (legs, carapace, reactor core and throne) plus weapons are assembled into a Knight at the hangar.</description>
+		<graphicData>
+			<texPath>Things/Knights/Parts/destrier_throne</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.48,1.48)</drawSize>
+		</graphicData>
+		<stackLimit>1</stackLimit>
+		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+		<useHitPoints>true</useHitPoints>
+		<tradeability>None</tradeability>
+		<statBases>
+			<MaxHitPoints>300</MaxHitPoints>
+			<Mass>25</Mass>
+			<Flammability>0.1</Flammability>
+			<MarketValue>136</MarketValue>
+		</statBases>
+		<thingCategories>
+			<li>LIK_KnightParts_Destrier</li>
+		</thingCategories>
+	</ThingDef>
+	<ThingDef ParentName="ResourceBase">
+		<defName>LIK_LifeSupport_Destrier</defName>
+		<label>Destrier life-support module</label>
+		<description>A sealed life-support module for the Destrier Knight, forged at the Mechanicum manufactorum. Fitted at the hangar (optional), it recycles air, fluids and neural coolant for the pilot and greatly slows neural strain and the shock of damage, so the Knight can fight for days.</description>
+		<graphicData>
+			<texPath>Things/Knights/LifeSupport/destrier</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.38,1.38)</drawSize>
+		</graphicData>
+		<stackLimit>1</stackLimit>
+		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+		<useHitPoints>true</useHitPoints>
+		<tradeability>None</tradeability>
+		<statBases>
+			<MaxHitPoints>400</MaxHitPoints>
+			<Mass>20</Mass>
+			<Flammability>0.1</Flammability>
+			<MarketValue>123</MarketValue>
+		</statBases>
+		<thingCategories>
+			<li>LIK_KnightParts_Destrier</li>
+		</thingCategories>
+	</ThingDef>
+	<ThingDef ParentName="ResourceBase">
+		<defName>LIK_Weapon_destrier_gatling</defName>
+		<label>Destrier chastiser gatling cannon</label>
+		<description>A hail of high-velocity shells at close and middle range. Knight weapon (arm), forged at the manufactorum and fitted at the hangar.</description>
+		<graphicData>
+			<texPath>Things/Knights/Weapons/destrier/item_destrier_gatling</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.36,1.36)</drawSize>
+		</graphicData>
+		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
+		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+		<useHitPoints>true</useHitPoints>
+		<tradeability>None</tradeability>
+		<statBases>
+			<MaxHitPoints>250</MaxHitPoints>
+			<Mass>18</Mass>
+			<Flammability>0.1</Flammability>
+			<MarketValue>383</MarketValue>
+		</statBases>
+		<thingCategories>
+			<li>LIK_KnightWeapons_Destrier</li>
+		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
+	</ThingDef>
+	<ThingDef ParentName="ResourceBase">
+		<defName>LIK_Weapon_destrier_bombard</defName>
+		<label>Destrier frag bombard</label>
+		<description>Lobs a storm of fragmentation shells that shred infantry in the open. Knight weapon (arm), forged at the manufactorum and fitted at the hangar.</description>
+		<graphicData>
+			<texPath>Things/Knights/Weapons/destrier/item_destrier_bombard</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.22,1.22)</drawSize>
+		</graphicData>
+		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
+		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+		<useHitPoints>true</useHitPoints>
+		<tradeability>None</tradeability>
+		<statBases>
+			<MaxHitPoints>250</MaxHitPoints>
+			<Mass>18</Mass>
+			<Flammability>0.1</Flammability>
+			<MarketValue>408</MarketValue>
+		</statBases>
+		<thingCategories>
+			<li>LIK_KnightWeapons_Destrier</li>
+		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
+	</ThingDef>
+	<ThingDef ParentName="ResourceBase">
+		<defName>LIK_Weapon_destrier_chainsword</defName>
+		<label>Destrier bellatus reaper chainsword</label>
+		<description>A versatile blade that grinds through tough targets or sweeps squads aside. Knight weapon (arm), forged at the manufactorum and fitted at the hangar.</description>
+		<graphicData>
+			<texPath>Things/Knights/Weapons/destrier/item_destrier_chainsword</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.72,1.72)</drawSize>
+		</graphicData>
+		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
+		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+		<useHitPoints>true</useHitPoints>
+		<tradeability>None</tradeability>
+		<statBases>
+			<MaxHitPoints>250</MaxHitPoints>
+			<Mass>18</Mass>
+			<Flammability>0.1</Flammability>
+			<MarketValue>321</MarketValue>
+		</statBases>
+		<thingCategories>
+			<li>LIK_KnightWeapons_Destrier</li>
+		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
+	</ThingDef>
+	<ThingDef ParentName="ResourceBase">
+		<defName>LIK_Weapon_destrier_spear</defName>
+		<label>Destrier thundershock spear</label>
+		<description>An enormous rocket-assisted power lance that punches through the heaviest armour. Knight weapon (arm), forged at the manufactorum and fitted at the hangar.</description>
+		<graphicData>
+			<texPath>Things/Knights/Weapons/destrier/item_destrier_spear</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(2.06,2.06)</drawSize>
+		</graphicData>
+		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
+		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+		<useHitPoints>true</useHitPoints>
+		<tradeability>None</tradeability>
+		<statBases>
+			<MaxHitPoints>250</MaxHitPoints>
+			<Mass>18</Mass>
+			<Flammability>0.1</Flammability>
+			<MarketValue>394</MarketValue>
+		</statBases>
+		<thingCategories>
+			<li>LIK_KnightWeapons_Destrier</li>
+		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
+	</ThingDef>
+	<ThingDef ParentName="ResourceBase">
+		<defName>LIK_Weapon_destrier_stubber</defName>
+		<label>Destrier heavy stubber</label>
+		<description>Rapid fire against light infantry, from the carapace beside the head. Knight weapon (carapace), forged at the manufactorum and fitted at the hangar.</description>
+		<graphicData>
+			<texPath>Things/Knights/Weapons/destrier/item_destrier_stubber</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1.75,1.75)</drawSize>
+		</graphicData>
+		<stackLimit>1</stackLimit>
+		<relicChance>1</relicChance>      <!-- ideoligion relic (KnightRelics.cs, 2026-12-03) -->
+		<resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+		<useHitPoints>true</useHitPoints>
+		<tradeability>None</tradeability>
+		<statBases>
+			<MaxHitPoints>250</MaxHitPoints>
+			<Mass>18</Mass>
+			<Flammability>0.1</Flammability>
+			<MarketValue>116</MarketValue>
+		</statBases>
+		<thingCategories>
+			<li>LIK_KnightWeapons_Destrier</li>
+		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Styleable" />
+		</comps>
+	</ThingDef>
 </Defs>

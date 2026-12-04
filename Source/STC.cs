@@ -243,6 +243,8 @@ namespace LIK
         static void SpawnArmiger() { SpawnKnight("LIK_Armiger"); }
         [DebugAction("Imperial Knights", "Spawn Questoris (click map)", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         static void SpawnQuestoris() { SpawnKnight("LIK_Questoris"); }
+        [DebugAction("Imperial Knights", "Spawn Destrier (click map)", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        static void SpawnDestrier() { SpawnKnight("LIK_Destrier"); }
         [DebugAction("Imperial Knights", "Spawn Cerastus (click map)", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         static void SpawnCerastus() { SpawnKnight("LIK_Cerastus"); }
         [DebugAction("Imperial Knights", "Spawn Dominus (click map)", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]

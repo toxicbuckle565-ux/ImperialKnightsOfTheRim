@@ -229,6 +229,7 @@ namespace LIK
 
     public class CompKnightHead : ThingComp, IThingHolder
     {
+        public int lastMovedTick;      // last tick the Knight was walking (not saved; Destrier Lance charge check)
         // relic weapons fitted on this Knight (KnightRelics.cs, user 2026-12-03): kept aboard, not used up
         ThingOwner<Thing> relics;
         public ThingOwner<Thing> Relics { get { return relics ?? (relics = new ThingOwner<Thing>(this, false, LookMode.Deep)); } }
@@ -256,6 +257,7 @@ namespace LIK
         public int lastHornTick = -99999;   // war horn (KnightSound); not saved
         public bool groundAttack;           // the player allowed this Knight's weapons to be aimed at bare ground (GroundAttack.cs); saved
         public bool rocketsOpen;            // Acastus: the top rocket launcher is raised (open body picture)
+        public bool ramJets = true;         // Destrier: ram jets lit (faster, more chemfuel; RamJets.cs) - user 2026-12-04
         public bool rocketsAuto;            // raised by Seek & destroy, so it may stow it again (a launcher the player raised stays up); saved
         public RetextureDef skinBeforeRockets; // livery to restore when the launcher is stowed
         public bool paintInit;              // paintable Knight: its colours were set up (KnightPaint.EnsureInitial)
@@ -286,6 +288,7 @@ namespace LIK
         {
             base.CompTick();
             KnightSound.StepTick(this);
+            if (parent is VehiclePawn mv0 && mv0.vehiclePather != null && mv0.vehiclePather.Moving) lastMovedTick = Find.TickManager.TicksGame;   // Destrier Lance (DestrierRules)
             if (parent.IsHashIntervalTick(30) && parent is VehiclePawn iv && iv.Spawned && IonShield.Fitted(iv)) IonShield.Tick(iv, this);
             if (parent.IsHashIntervalTick(60) && parent is VehiclePawn tv && tv.Spawned) IonShieldTorso.AutoAim(tv, this);
             if (lifeSupport && parent.IsHashIntervalTick(250) && parent is VehiclePawn lv && lv.Spawned) LifeSupport.Tick(lv, this);   // feeds, rests, tends, sedates (LifeSupport.cs)
@@ -334,6 +337,7 @@ namespace LIK
             Scribe_Values.Look(ref ionCharge, "ionCharge", -1f);
             Scribe_Values.Look(ref ionDownUntil, "ionDownUntil", 0);
             Scribe_Values.Look(ref rocketsOpen, "rocketsOpen", false);
+            Scribe_Values.Look(ref ramJets, "ramJets", true);
             Scribe_Values.Look(ref rocketsAuto, "rocketsAuto", false);
             Scribe_Values.Look(ref groundAttack, "groundAttack", false);
             Scribe_Values.Look(ref protectHome, "protectHome", true);
@@ -350,6 +354,7 @@ namespace LIK
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
+            KnightPaint.FixFlag(parent as VehiclePawn);   // Destrier pennant: older saves carry white colour three (2026-12-04)
             base.PostSpawnSetup(respawningAfterLoad);
             // Saves spawn things on a loader thread; GraphicOverlay must be created on the main thread.
             LongEventHandler.ExecuteWhenFinished(delegate { KnightPaint.EnsureInitial(parent as VehiclePawn); Apply(); });

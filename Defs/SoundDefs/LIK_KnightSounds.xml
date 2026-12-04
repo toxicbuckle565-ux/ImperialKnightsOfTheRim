@@ -702,4 +702,129 @@
 		</subSounds>
 	</SoundDef>
 
+
+	<!-- ===== Knight Destrier (merged by Tools/merge_destrier_defs.py, 2026-12-03) ===== -->
+	<SoundDef>
+		<defName>LIK_Snd_hum_Destrier</defName>
+		<context>MapOnly</context>
+		<sustain>True</sustain>
+		<sustainFadeoutTime>1.2</sustainFadeoutTime>
+		<priorityMode>PrioritizeNearest</priorityMode>
+		<maxVoices>3</maxVoices>
+		<subSounds>
+			<li>
+				<grains>
+					<li Class="AudioGrain_Clip">
+						<clipPath>Knights/Body/reactor_hum_loop</clipPath>
+					</li>
+				</grains>
+				<volumeRange>20~20</volumeRange>
+				<pitchRange>1.120~1.120</pitchRange>
+				<distRange>8~50</distRange>
+				<sustainLoop>True</sustainLoop>
+				<sustainAttack>1.0</sustainAttack>
+				<sustainRelease>1.2</sustainRelease>
+				<muteWhenPaused>True</muteWhenPaused>
+			</li>
+		</subSounds>
+	</SoundDef>
+	<SoundDef>
+		<defName>LIK_Snd_startup_Destrier</defName>
+		<context>MapOnly</context>
+		<maxSimultaneous>1</maxSimultaneous>
+		<maxVoices>4</maxVoices>
+		<subSounds>
+			<li>
+				<grains>
+					<li Class="AudioGrain_Clip">
+						<clipPath>Knights/Body/reactor_startup</clipPath>
+					</li>
+				</grains>
+				<volumeRange>66~66</volumeRange>
+				<pitchRange>1.086~1.154</pitchRange>
+				<distRange>20~82</distRange>
+				<sustainLoop>False</sustainLoop>
+			</li>
+		</subSounds>
+	</SoundDef>
+	<SoundDef>
+		<defName>LIK_Snd_shutdown_Destrier</defName>
+		<context>MapOnly</context>
+		<maxSimultaneous>1</maxSimultaneous>
+		<maxVoices>4</maxVoices>
+		<subSounds>
+			<li>
+				<grains>
+					<li Class="AudioGrain_Clip">
+						<clipPath>Knights/Body/reactor_shutdown</clipPath>
+					</li>
+				</grains>
+				<volumeRange>66~66</volumeRange>
+				<pitchRange>1.086~1.154</pitchRange>
+				<distRange>20~82</distRange>
+				<sustainLoop>False</sustainLoop>
+			</li>
+		</subSounds>
+	</SoundDef>
+	<SoundDef>
+		<defName>LIK_Snd_step_Destrier</defName>
+		<context>MapOnly</context>
+		<maxSimultaneous>1</maxSimultaneous>
+		<maxVoices>6</maxVoices>
+		<subSounds>
+			<li>
+				<grains>
+					<li Class="AudioGrain_Clip">
+						<clipPath>Knights/Body/step_1</clipPath>
+					</li>
+					<li Class="AudioGrain_Clip">
+						<clipPath>Knights/Body/step_2</clipPath>
+					</li>
+					<li Class="AudioGrain_Clip">
+						<clipPath>Knights/Body/step_3</clipPath>
+					</li>
+					<li Class="AudioGrain_Clip">
+						<clipPath>Knights/Body/step_4</clipPath>
+					</li>
+					<li Class="AudioGrain_Clip">
+						<clipPath>Knights/Body/step_5</clipPath>
+					</li>
+				</grains>
+				<volumeRange>66~66</volumeRange>
+				<pitchRange>1.064~1.176</pitchRange>
+				<distRange>15~79</distRange>
+				<sustainLoop>False</sustainLoop>
+			</li>
+		</subSounds>
+	</SoundDef>
+	<SoundDef>
+		<defName>LIK_Snd_horn_Destrier</defName>
+		<context>MapOnly</context>
+		<maxSimultaneous>1</maxSimultaneous>
+		<maxVoices>3</maxVoices>
+		<subSounds>
+			<li>
+				<grains>
+					<li Class="AudioGrain_Clip">
+						<clipPath>Knights/Body/horn_destrier</clipPath>
+					</li>
+				</grains>
+				<volumeRange>100~100</volumeRange>
+				<pitchRange>1.000~1.000</pitchRange>
+				<distRange>500~1000</distRange>
+				<sustainLoop>False</sustainLoop>
+			</li>
+			<li>
+				<grains>
+					<li Class="AudioGrain_Clip">
+						<clipPath>Knights/Body/horn_destrier</clipPath>
+					</li>
+				</grains>
+				<volumeRange>100~100</volumeRange>
+				<pitchRange>1.000~1.000</pitchRange>
+				<distRange>500~1000</distRange>
+				<sustainLoop>False</sustainLoop>
+			</li>
+		</subSounds>
+	</SoundDef>
 </Defs>

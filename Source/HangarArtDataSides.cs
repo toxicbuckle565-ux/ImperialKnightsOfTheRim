@@ -13,7 +13,7 @@ namespace LIK
             bayX = 0.29414f, bayZ = -1.18050f,
             clipZ = true, hole0 = -9.14501f, hole1 = -1.31738f,
             slide = 3.98130f, drop = 0.32766f, lip = 3.82382f,
-            feetZ = new Dictionary<string, float> { { "Armiger", 2.0749f }, { "Questoris", 3.1938f }, { "Dominus", 3.4729f }, { "Cerastus", 4.4059f }, { "Acastus", 6.8684f } },
+            feetZ = new Dictionary<string, float> { { "Armiger", 2.0749f }, { "Destrier", 3.2644f }, { "Questoris", 3.1938f }, { "Dominus", 3.4729f }, { "Cerastus", 4.4059f }, { "Acastus", 6.8684f } },
             layers = new Dictionary<string, float[]>
             {
                 { "doorL", new float[] { 0.29688f, -3.30469f, 11.92969f, 4.15625f } },
@@ -42,7 +42,7 @@ namespace LIK
             bayX = -0.29414f, bayZ = 1.51889f,
             clipZ = true, hole0 = -6.44583f, hole1 = 1.38180f,
             slide = 3.98130f, drop = 0.32766f, lip = 3.82382f,
-            feetZ = new Dictionary<string, float> { { "Armiger", 2.0626f }, { "Questoris", 3.1781f }, { "Dominus", 3.4729f }, { "Cerastus", 4.4202f }, { "Acastus", 6.8684f } },
+            feetZ = new Dictionary<string, float> { { "Armiger", 2.0626f }, { "Destrier", 3.2644f }, { "Questoris", 3.1781f }, { "Dominus", 3.4729f }, { "Cerastus", 4.4202f }, { "Acastus", 6.8684f } },
             layers = new Dictionary<string, float[]>
             {
                 { "doorL", new float[] { -0.29688f, -4.36328f, 11.92969f, 4.19531f } },

@@ -119,6 +119,7 @@ namespace LIK
                 VehiclePawn k = h.ServicedKnight;
                 MachineSpirit sp = k != null ? SpiritUtil.Of(k) : null;
                 if (sp != null) SpiritUtil.Imprint(sp, p);
+                if (k != null && SteedBond.On) { GameComponent_SteedBond.Instance?.Bind(p, k); }   // bonded-pilots setting: the Becoming Knight is their steed
                 IdeoKnights.Becoming(p);                                          // knightly code ideology
                 Find.LetterStack.ReceiveLetter("Ritual of Becoming: " + p.LabelShort,
                     p.LabelShortCap + " sat the night alone in the Throne Mechanicum" + (sp != null ? " of " + sp.name + ", the " + k.LabelShort + "," : "") + " and imprinted their psyche upon it. They rise changed, their childhood left behind - a Noble of the house, bonded to the Throne." + (sp != null ? " That Knight's spirit answers them fully. They may sit other Thrones too, but each machine spirit's Accord must be won." : ""),
@@ -165,6 +166,14 @@ namespace LIK
                     {
                         if (Bonded(p)) continue;
                         string why = RitualProblem(p);
+                        if (why == null && SteedBond.On && h.ServicedKnight != null)
+                        {
+                            var gcb = GameComponent_SteedBond.Instance;
+                            Pawn rider = gcb?.RiderOf(h.ServicedKnight);
+                            VehiclePawn own = gcb?.SteedOf(p);
+                            if (rider != null && rider != p) why = h.ServicedKnight.LabelShort + " is bonded to " + rider.LabelShort;
+                            else if (own != null && own != h.ServicedKnight) why = "bonded to " + own.LabelShort + " (release that bond first)";
+                        }
                         if (why != null) { opts.Add(new FloatMenuOption(p.LabelShortCap + ": " + why, null)); continue; }
                         Pawn pp = p;
                         opts.Add(new FloatMenuOption(pp.LabelShortCap + " (readiness " + Mathf.RoundToInt(Readiness(pp) * 100f) + "%, failure risk " + Mathf.RoundToInt(FailChance(pp) * 100f) + "%)", delegate

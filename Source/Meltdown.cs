@@ -81,7 +81,7 @@ namespace LIK
                 if (p != knight && !p.Dead && !p.Downed && p.HostileTo(side ?? Faction.OfPlayer) && p.Position.InHorDistOf(c, radius)) enemies.Add(p);
             FleckMaker.Static(cv, map, FleckDefOf.ExplosionFlash, radius * 2.2f);
             // user 2026-11-22: exposure flash, darkness, glowing fireball + crater, mushroom cloud on the bigger Knights (MeltdownFx.cs)
-            map.GetComponent<MapComponent_MeltdownFx>()?.Start(cv, radius, cls == "Armiger" ? 0f : (cls == "Questoris" || cls == "Cerastus") ? 0.6f : 1f);
+            map.GetComponent<MapComponent_MeltdownFx>()?.Start(cv, radius, cls == "Armiger" ? 0f : (cls == "Questoris" || cls == "Cerastus" || cls == "Destrier") ? 0.6f : 1f);
             FleckDef wave = DefDatabase<FleckDef>.GetNamedSilentFail("LIK_Shockwave_L");
             if (wave != null) FleckMaker.Static(cv, map, wave, radius * 1.3f);
             for (int i = 0; i < 12; i++) FleckMaker.ThrowSmoke(cv + Gen.RandomHorizontalVector(radius * 0.5f), map, radius * 0.35f);

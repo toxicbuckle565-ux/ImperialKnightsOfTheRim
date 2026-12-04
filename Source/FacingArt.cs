@@ -199,7 +199,7 @@ namespace LIK
             return false;
         }
 
-        public static readonly HashSet<string> UpperHullClasses = new HashSet<string> { "cerastus", "dominus", "questoris", "armiger" };   // questoris + armiger: pauldron hull 2026-11-20 (occluders retired)   // hull overlay in all four facings (see Patch_TurretFacingArt)
+        public static readonly HashSet<string> UpperHullClasses = new HashSet<string> { "cerastus", "dominus", "questoris", "armiger", "destrier" };   // questoris + armiger: pauldron hull 2026-11-20 (occluders retired)   // hull overlay in all four facings (see Patch_TurretFacingArt)
         public static readonly HashSet<string> HullClasses = new HashSet<string>();       // class keys (lower case) with a Hull overlay (body minus legs) drawn over the arm weapons
         public static readonly HashSet<string> OccluderClasses = new HashSet<string>();   // class keys (lower case) that ship Occluder overlays
 
@@ -493,7 +493,7 @@ namespace LIK
             // Only the newer sets (Armiger/Questoris/Dominus) are drawn already facing the right way. Cerastus/Acastus pictures are still the old
             // convention (muzzle UP in every picture, the game turns them), so they keep VF's own rotation.
             string dn = __instance.def.defName;
-            bool preOriented = dn.StartsWith("LIK_Turret_armiger_") || dn.StartsWith("LIK_Turret_questoris_") || dn.StartsWith("LIK_Turret_dominus_");
+            bool preOriented = dn.StartsWith("LIK_Turret_armiger_") || dn.StartsWith("LIK_Turret_questoris_") || dn.StartsWith("LIK_Turret_dominus_") || dn.StartsWith("LIK_Turret_destrier_");   // Destrier 2026-12-03
             // Acastus socket guns have ONE picture, drawn as a south view (muzzle pointing down); VF expects muzzle up, so it turned them the wrong way: add 180
             if (!hasFacingPic && dn.StartsWith("LIK_Turret_acastus_") && __instance.key != null && __instance.key.StartsWith("socket"))
                 __result.quaternion = Quaternion.AngleAxis(180f, Vector3.up) * __result.quaternion;
