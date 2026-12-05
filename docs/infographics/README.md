@@ -21,6 +21,7 @@ They are also used on the [Steam Workshop page](https://steamcommunity.com/share
 ![Cerastus arsenal](06_arsenal_cerastus.png)
 ![Dominus arsenal](07_arsenal_dominus.png)
 ![Acastus arsenal](08_arsenal_acastus.png)
+![Destrier arsenal](15_arsenal_destrier.png)
 
 ## Requirements and FAQ
 
